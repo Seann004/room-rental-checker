@@ -136,21 +136,31 @@ function parseDeposits(text: string): Pick<Details, "security" | "advance" | "ut
   };
 }
 
-const BILLS = "(?:utilit\\w*|water|electric\\w*|elektrik|letrik|air,? ?(?:dan |& ?)?api|api air|电费|水费|bills?\\b|\\bbil\\b|水电)";
+export const BILLS = "(?:utilit\\w*|water|electric\\w*|elektrik|letrik|air,? ?(?:dan |& ?)?api|api air|电费|水费|bills?\\b|\\bbil\\b|水电)";
 
-function parseUtilities(text: string): Utilities {
+function firstMatch(text: string, patterns: string[]): string | null {
+  for (const pattern of patterns) {
+    const match = text.match(new RegExp(`(?:${pattern})[a-z]*`, "i"));
+    if (match) return match[0];
+  }
+  return null;
+}
+
+export function findUtilities(text: string): { value: Utilities; phrase: string } {
   const no = [
     `(?:exclud\\w*|\\bexcl\\b\\.?|not includ\\w*|not incl\\b\\.?|(?:tak|tidak|\\bx) ?termasuk|不包括?|不含)[^\\n.;。\\d]{0,25}${BILLS}`,
     `${BILLS}[^,\\n.;。\\d]{0,20}(?:exclud|\\bexcl\\b|not incl|(?:tak|tidak|\\bx) ?termasuk|asing|不包|另计|另算|自付)`,
   ];
-  if (no.some((pattern) => new RegExp(pattern, "i").test(text))) return "no";
+  const excluded = firstMatch(text, no);
+  if (excluded) return { value: "no", phrase: excluded };
 
   const yes = [
     `(?<!not )(?<!(?:tak|tidak) )(?:\\binclud\\w*|\\bincl?\\b\\.?|termasuk|(?<!不)包括?|(?<!不)含)[^\\n.;。\\d]{0,30}${BILLS}`,
     `${BILLS}[^\\n.;。\\d]{0,30}(?<!not )(?<!(?:tak|tidak) )(?:\\binclud|\\bincl?\\b|termasuk|(?<!不)包)`,
     "\\ball[ -]in\\b(?! one)|全包",
   ];
-  return yes.some((pattern) => new RegExp(pattern, "i").test(text)) ? "yes" : "unknown";
+  const included = firstMatch(text, yes);
+  return included ? { value: "yes", phrase: included } : { value: "unknown", phrase: "" };
 }
 
 const ROOM_TYPES: [RoomType, RegExp][] = [
@@ -223,7 +233,7 @@ export function parseAd(input: string): Details {
     rent: parseRent(text),
     area: findArea(text)?.name ?? null,
     roomType: parseRoomType(text),
-    utilities: parseUtilities(text),
+    utilities: findUtilities(text).value,
     ...parseDeposits(noPhones),
     tenancyMonths: parseTenancy(noPhones),
     claimedWalkMin: parseWalk(noPhones),

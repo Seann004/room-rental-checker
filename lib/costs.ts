@@ -6,7 +6,7 @@ function toRm(part: Part, rent: number | null): number | null {
   return rent === null ? null : part.value * rent;
 }
 
-function getStampDuty(rent: number | null, months: number | null): number | null {
+export function getStampDuty(rent: number | null, months: number | null): number | null {
   if (!rent || !months) return null;
   const rate = months <= 12 ? 1 : months <= 36 ? 3 : months <= 60 ? 5 : 7;
   return Math.max(10, Math.ceil((rent * 12) / 250) * rate);
