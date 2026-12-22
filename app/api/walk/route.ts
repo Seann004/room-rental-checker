@@ -1,0 +1,23 @@
+import { fail } from "@/lib/http";
+import { geocode, walkTimes } from "@/lib/ors";
+import { nearestStations } from "@/lib/stations";
+
+export async function POST(request: Request) {
+  const body = await request.json().catch(() => null);
+  const area = typeof body?.area === "string" ? body.area.trim() : "";
+  if (!area || area.length > 100) return fail(400, "no_area", "Add an area to see the walk.");
+
+  const key = process.env.ORS_API_KEY;
+  const unavailable = () => fail(503, "unavailable", "Walking time is unavailable.");
+  if (!key) return unavailable();
+
+  try {
+    const point = await geocode(area, key);
+    const stations = point ? nearestStations(point) : [];
+    const walk = point && stations.length ? await walkTimes(point, stations, key) : null;
+    if (!point || !walk) return fail(404, "no_station", "No station found within walking range.");
+    return Response.json({ ...walk, from: point.label });
+  } catch {
+    return unavailable();
+  }
+}
