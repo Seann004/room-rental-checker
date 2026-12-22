@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-archivo), Arial, sans-serif;
+}
+
+@theme {
+  --color-wall: #e4eceb;
+  --color-paper: #ffffff;
+  --color-ink: #14213d;
+  --color-muted: #4a5670;
+  --color-banner: #ffd23f;
+  --color-blue: #1746a2;
+  --color-bluedark: #103477;
+  --color-red: #b3261e;
+  --color-redtint: #fdecea;
+  --color-line: #6b7890;
+}
+
+@layer base {
+  body {
+    background: var(--color-wall);
+    color: var(--color-ink);
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  .sign {
+    font-weight: 800;
+    font-stretch: 75%;
+  }
+
+  h1:focus {
+    outline: none;
+  }
+
+  button,
+  summary,
+  label:has(input) {
+    cursor: pointer;
+  }
+
+  :focus-visible,
+  label:has(input:focus-visible) {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .field {
+    @apply min-h-12 w-full rounded-md border border-line bg-paper px-3 py-2;
+  }
+
+  .primary {
+    @apply min-h-12 w-full rounded-md bg-blue px-6 py-2 font-semibold text-white hover:bg-bluedark aria-disabled:opacity-60 sm:w-auto;
+  }
+
+  .secondary {
+    @apply min-h-12 rounded-md border border-blue bg-paper px-4 py-2 font-semibold text-blue hover:border-bluedark hover:text-bluedark;
+  }
+
+  .link {
+    @apply text-blue underline hover:text-bluedark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
