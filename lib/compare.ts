@@ -1,0 +1,35 @@
+import { getCosts, getStampDuty } from "./costs";
+import type { Details } from "./types";
+
+// SPEEDHOME range, see data/bands.ts.
+const UTILITIES_A_MONTH = [100, 250];
+export const WALKS_A_YEAR = 44 * 5 * 2;
+
+export type Range = { low: number; high: number };
+export type YearCost = Range & { rent: number; utilities: Range; stampDuty: number };
+export type MoveIn = { total: number; partial: boolean; deposits: number | null };
+
+// The first 12 months without deposits. Null when the rent is unknown.
+export function getYearCost({ rent, utilities }: Details): YearCost | null {
+  const stampDuty = getStampDuty(rent, 12);
+  if (!rent || stampDuty === null) return null;
+  const [low, high] = utilities === "yes" ? [0, 0] : UTILITIES_A_MONTH.map((amount) => amount * 12);
+  const fixed = rent * 12 + stampDuty;
+  return { low: fixed + low, high: fixed + high, rent: rent * 12, utilities: { low, high }, stampDuty };
+}
+
+export function getMoveIn(details: Details): MoveIn | null {
+  const { security, advance, utilityDeposit, moveIn, moveInPartial } = getCosts(details);
+  if (security === null && advance === null && utilityDeposit === null) return null;
+  const deposits = security === null && utilityDeposit === null ? null : (security ?? 0) + (utilityDeposit ?? 0);
+  return { total: moveIn, partial: moveInPartial, deposits };
+}
+
+export function getCheaper(a: Range | null, b: Range | null): "a" | "b" | "close" | "unknown" {
+  if (!a || !b) return "unknown";
+  if (a.high < b.low) return "a";
+  if (b.high < a.low) return "b";
+  return "close";
+}
+
+export const walkHours = (minutes: number) => Math.round((minutes * WALKS_A_YEAR) / 60);

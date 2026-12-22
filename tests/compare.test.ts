@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { getCheaper, getMoveIn, getYearCost, walkHours } from "@/lib/compare";
+import type { Details } from "@/lib/types";
+
+const room: Details = {
+  rent: 650,
+  area: "Bangsar",
+  roomType: "single",
+  utilities: "yes",
+  security: { value: 2, unit: "months" },
+  advance: { value: 1, unit: "months" },
+  utilityDeposit: { value: 0.5, unit: "months" },
+  tenancyMonths: 24,
+  claimedWalkMin: null,
+};
+const cheaper = (a: Partial<Details>, b: Partial<Details>) =>
+  getCheaper(getYearCost({ ...room, ...a }), getYearCost({ ...room, ...b }));
+
+describe("getYearCost", () => {
+  it("adds rent and 12 month stamp duty when utilities are included", () => {
+    expect(getYearCost(room)).toEqual({ low: 7832, high: 7832, rent: 7800, utilities: { low: 0, high: 0 }, stampDuty: 32 });
+  });
+
+  it.each(["no", "unknown"] as const)("gives a range when utilities are %s", (utilities) => {
+    expect(getYearCost({ ...room, utilities })).toMatchObject({ low: 9032, high: 10832 });
+  });
+
+  it("leaves deposits out", () => {
+    expect(getYearCost({ ...room, security: null, advance: null, utilityDeposit: null })).toEqual(getYearCost(room));
+  });
+
+  it("is unknown without rent", () => {
+    expect(getYearCost({ ...room, rent: null })).toBeNull();
+  });
+});
+
+describe("getCheaper", () => {
+  it("names a room only when the ranges are apart", () => {
+    expect(cheaper({}, { utilities: "no" })).toBe("a");
+    expect(cheaper({ rent: 900 }, {})).toBe("b");
+    expect(cheaper({ utilities: "no" }, { rent: 1000, utilities: "no" })).toBe("a");
+  });
+
+  it("is too close when the ranges overlap or touch", () => {
+    expect(cheaper({ rent: 800 }, { utilities: "no" })).toBe("close");
+    expect(cheaper({ utilities: "no" }, { rent: 700, utilities: "unknown" })).toBe("close");
+    expect(cheaper({}, {})).toBe("close");
+    expect(getCheaper({ low: 1, high: 5 }, { low: 5, high: 9 })).toBe("close");
+  });
+
+  it("is unknown when a cost is missing", () => {
+    expect(cheaper({ rent: null }, {})).toBe("unknown");
+    expect(cheaper({}, { rent: null })).toBe("unknown");
+  });
+});
+
+describe("getMoveIn", () => {
+  it("adds the parts and shows the deposits", () => {
+    expect(getMoveIn(room)).toEqual({ total: 2275, partial: false, deposits: 1625 });
+  });
+
+  it("marks missing parts", () => {
+    expect(getMoveIn({ ...room, utilityDeposit: null })).toEqual({ total: 1950, partial: true, deposits: 1300 });
+    expect(getMoveIn({ ...room, security: null, utilityDeposit: null })).toEqual({ total: 650, partial: true, deposits: null });
+  });
+
+  it("is unknown, not zero, when every part is missing", () => {
+    expect(getMoveIn({ ...room, security: null, advance: null, utilityDeposit: null })).toBeNull();
+  });
+});
+
+it("turns minutes into yearly walking hours", () => {
+  expect(walkHours(15)).toBe(110);
+  expect(walkHours(13)).toBe(95);
+});
