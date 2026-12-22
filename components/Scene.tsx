@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { createContext, useContext, useRef } from "react";
+import type { Item as Mentioned, Mentions } from "@/lib/mentions";
 import type { RoomType, Utilities } from "@/lib/types";
 import { gsap, isStill, useGSAP } from "./motion";
-import { Block, Plane, Shadow, type Tone } from "./Plane";
+import { Block, Ghost, Plane, Shadow, type Tone } from "./Plane";
 
 const OAK: Tone = ["#d3b48e", "#bf9d75", "#a98861"];
 const LINEN: Tone = ["#faf6ee", "#ece4d7", "#ddd2c2"];
@@ -22,14 +23,36 @@ const VIEW: Record<RoomType, { x: number; y: number; scale: number }> = {
   unknown: { x: 1.4, y: 1.2, scale: 1 },
 };
 
-function Item({ children }: { children: React.ReactNode }) {
-  return <div className="item">{children}</div>;
+// Set only inside the "In the ad" copy of the room.
+const Ad = createContext<Mentions | null>(null);
+
+function Item({
+  name,
+  outline,
+  children,
+}: {
+  name?: Mentioned;
+  outline?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const ad = useContext(Ad);
+  const state = ad && (name ? ad[name].state : "excluded");
+  if (state === "excluded") return null;
+  return <div className="item">{state === "not mentioned" ? outline : children}</div>;
 }
 
 function Bed({ x, y, w, pillows = 1 }: { x: number; y: number; w: number; pillows?: number }) {
   const each = (w - 0.16) / pillows;
   return (
-    <Item>
+    <Item
+      name="bed"
+      outline={
+        <>
+          <Ghost at={[x, y, 0]} size={[w, 0.05, 0.95]} />
+          <Ghost at={[x, y + 0.05, 0]} size={[w, 1.97, 0.5]} />
+        </>
+      }
+    >
       <Shadow at={[x - 0.02, y]} size={[w + 0.14, 2.12]} />
       <Block at={[x, y, 0]} size={[w, 0.05, 0.95]} tone={OAK} />
       <Block at={[x, y + 0.05, 0.08]} size={[w, 1.97, 0.2]} tone={OAK} />
@@ -79,7 +102,7 @@ function Books({ x, z }: { x: number; z: number }) {
 function Desk({ x }: { x: number }) {
   return (
     <>
-      <Item>
+      <Item name="desk" outline={<Ghost at={[x, 0.04, 0]} size={[1.08, 0.54, 0.74]} />}>
         <Shadow at={[x, 0.1]} size={[1.14, 0.56]} />
         <Block at={[x + 0.02, 0.06, 0]} size={[0.04, 0.04, 0.71]} tone={OAK} />
         <Block at={[x + 1.02, 0.06, 0]} size={[0.04, 0.04, 0.71]} tone={OAK} />
@@ -96,7 +119,7 @@ function Desk({ x }: { x: number }) {
           style={{ borderRadius: "0.012em" }}
         />
       </Item>
-      <Item>
+      <Item name="desk" outline={<Ghost at={[x + 0.34, 0.68, 0]} size={[0.43, 0.41, 0.475]} />}>
         <Shadow at={[x + 0.36, 0.72]} size={[0.44, 0.42]} />
         {[
           [0.36, 0.7],
@@ -114,7 +137,7 @@ function Desk({ x }: { x: number }) {
 
 function Wardrobe({ x }: { x: number }) {
   return (
-    <Item>
+    <Item name="wardrobe" outline={<Ghost at={[x, 0.02, 0]} size={[1, 0.56, 2.01]} />}>
       <Shadow at={[x, 0.08]} size={[1.06, 0.6]} />
       <Block at={[x, 0.02, 0.06]} size={[1, 0.56, 1.95]} tone={["#e2d3bd", "#d3c1a7", "#bca98d"]} />
       <Plane facing="left" at={[x + 0.497, 0.584, 1.98]} size={[0.006, 1.88]} fill="#a08a6b" />
@@ -126,7 +149,10 @@ function Wardrobe({ x }: { x: number }) {
 
 function Bathroom({ x }: { x: number }) {
   return (
-    <Item>
+    <Item
+      name="bathroom"
+      outline={<Plane facing="left" at={[x, 0.01, 2.05]} size={[0.8, 2.05]} className="ghost" />}
+    >
       <Plane facing="left" at={[x - 0.07, 0.006, 2.12]} size={[0.94, 2.12]} fill="#f7f1e6" />
       <Plane facing="left" at={[x, 0.01, 2.05]} size={[0.8, 2.05]} fill="#d6d3c9">
         <svg viewBox="0 0 80 205" className="size-full">
@@ -157,14 +183,14 @@ function Bathroom({ x }: { x: number }) {
 function Kitchen({ x }: { x: number }) {
   return (
     <>
-      <Item>
+      <Item name="kitchen" outline={<Ghost at={[x, 0.03, 0]} size={[0.56, 0.58, 1.53]} />}>
         <Shadow at={[x, 0.1]} size={[0.62, 0.62]} />
         <Block at={[x, 0.03, 0.03]} size={[0.56, 0.58, 1.5]} tone={STONE} />
         <Plane facing="left" at={[x, 0.614, 1.06]} size={[0.56, 0.01]} fill="#a99d8c" />
         <Plane facing="left" at={[x + 0.05, 0.616, 1.4]} size={[0.018, 0.26]} fill="#857868" />
         <Plane facing="left" at={[x + 0.05, 0.616, 0.98]} size={[0.018, 0.26]} fill="#857868" />
       </Item>
-      <Item>
+      <Item name="kitchen" outline={<Ghost at={[x + 0.6, 0.02, 0]} size={[1.74, 0.6, 0.895]} />}>
         <Shadow at={[x + 0.62, 0.1]} size={[1.74, 0.58]} />
         <Block at={[x + 0.62, 0.02, 0.08]} size={[1.7, 0.56, 0.78]} tone={OAK} />
         <Block at={[x + 0.6, 0.02, 0.86]} size={[1.74, 0.6, 0.035]} tone={LINEN} />
@@ -225,7 +251,18 @@ function Plant({ at: [x, y] }: { at: [number, number] }) {
 
 function Fan({ at: [x, y] }: { at: [number, number] }) {
   return (
-    <Item>
+    <Item
+      name="fan"
+      outline={
+        <Plane facing="camera" at={[x, y, 1.22]} size={[0.5, 1.22]}>
+          <svg viewBox="0 0 50 122" className="ghost-lines size-full">
+            <circle cx="25" cy="25" r="22" />
+            <path d="M25 47V113" />
+            <ellipse cx="25" cy="117" rx="15" ry="4" />
+          </svg>
+        </Plane>
+      }
+    >
       <Shadow at={[x - 0.2, y - 0.2]} size={[0.36, 0.36]} />
       <Plane facing="camera" at={[x, y, 1.22]} size={[0.5, 1.22]}>
         <svg viewBox="0 0 50 122" className="size-full">
@@ -254,13 +291,56 @@ function Fan({ at: [x, y] }: { at: [number, number] }) {
   );
 }
 
-function Furniture({ type }: { type: RoomType }) {
+function Aircond() {
+  return (
+    <Item name="aircond" outline={<Ghost at={[1.4, 0, 2.2]} size={[0.86, 0.2, 0.26]} />}>
+      <Block at={[1.4, 0, 2.2]} size={[0.86, 0.2, 0.26]} tone={["#fffdf8", "#faf6ee", "#e4dacb"]} soft={0.02} />
+      <Plane facing="left" at={[1.44, 0.204, 2.265]} size={[0.78, 0.035]} fill="#c8bdad" />
+    </Item>
+  );
+}
+
+type Extra = "wardrobe" | "desk" | "bathroom";
+
+// Where each layout ends, and what it already has.
+const LAYOUT: Record<RoomType, { end: number; has: Extra[] }> = {
+  single: { end: 2.7, has: ["desk"] },
+  medium: { end: 3.6, has: ["wardrobe"] },
+  master: { end: 4.3, has: ["bathroom"] },
+  studio: { end: 4, has: [] },
+  unknown: { end: 0, has: [] },
+};
+const WIDTH: Record<Extra, number> = { wardrobe: 1.15, desk: 1.3, bathroom: 1 };
+
+// Things the ad states that the usual layout does not have.
+function getExtras(type: RoomType, ad: Mentions | null): Extra[] {
+  if (!ad) return [];
+  return (["wardrobe", "desk", "bathroom"] as const).filter(
+    (item) => ad[item].state === "stated" && !LAYOUT[type].has.includes(item),
+  );
+}
+
+function Extras({ type, extras }: { type: RoomType; extras: Extra[] }) {
+  return extras.map((item, index) => {
+    const x = extras.slice(0, index).reduce((sum, before) => sum + WIDTH[before], LAYOUT[type].end);
+    if (item === "wardrobe") return <Wardrobe key={item} x={x} />;
+    return item === "desk" ? <Desk key={item} x={x} /> : <Bathroom key={item} x={x + 0.1} />;
+  });
+}
+
+function getView(type: RoomType, extras: Extra[]) {
+  if (!extras.length) return VIEW[type];
+  const end = extras.reduce((sum, item) => sum + WIDTH[item], LAYOUT[type].end);
+  return { x: end * 0.46, y: VIEW[type].y, scale: 3.3 / end };
+}
+
+function Furniture({ type, extras }: { type: RoomType; extras: Extra[] }) {
   if (type === "single") {
     return (
       <>
         <Bed x={0.08} y={0.04} w={0.98} />
         <Desk x={1.45} />
-        <Plant at={[2.95, 0.4]} />
+        {!extras.length && <Plant at={[2.95, 0.4]} />}
         <Fan at={[0.42, 2.4]} />
       </>
     );
@@ -302,24 +382,14 @@ function Furniture({ type }: { type: RoomType }) {
   return null;
 }
 
-function Shell() {
+function Window() {
+  const state = useContext(Ad)?.window.state;
+  if (state === "excluded") return null;
+  if (state === "not mentioned") {
+    return <Plane facing="right" at={[0.02, 0.72, 2.24]} size={[1.36, 1.24]} className="ghost" />;
+  }
   return (
     <>
-      <Plane facing="up" at={[0, 0, 0]} size={[8, 8]} fill="#d0b795" className="planks" />
-      <Plane
-        facing="left"
-        at={[0, 0, 10]}
-        size={[8, 10]}
-        fill="#efe8db"
-        style={{ borderBottom: "0.09em solid #faf6ee" }}
-      />
-      <Plane
-        facing="right"
-        at={[0, 0, 10]}
-        size={[8, 10]}
-        fill="#e2d8c8"
-        style={{ borderBottom: "0.09em solid #f1eade" }}
-      />
       <Plane facing="right" at={[0.02, 0.72, 2.24]} size={[1.36, 1.24]} fill="#faf6ee">
         <svg viewBox="0 0 136 124" className="size-full">
           <path d="M8 8H128V116H8Z" fill="#fffdf4" />
@@ -343,14 +413,38 @@ function Shell() {
   );
 }
 
+function Shell({ size }: { size: number }) {
+  return (
+    <>
+      <Plane facing="up" at={[0, 0, 0]} size={[size, size]} fill="#d0b795" className="planks" />
+      <Plane
+        facing="left"
+        at={[0, 0, 10]}
+        size={[size, 10]}
+        fill="#efe8db"
+        style={{ borderBottom: "0.09em solid #faf6ee" }}
+      />
+      <Plane
+        facing="right"
+        at={[0, 0, 10]}
+        size={[size, 10]}
+        fill="#e2d8c8"
+        style={{ borderBottom: "0.09em solid #f1eade" }}
+      />
+      <Window />
+    </>
+  );
+}
+
 function Notices({ count }: { count: number }) {
+  const inAd = useContext(Ad);
   return Array.from({ length: Math.min(count, 6) }, (_, index) => (
     <Plane
       key={index}
       facing="left"
-      at={[1.28 + (index % 3) * 0.42, 0.014, 2.15 - Math.floor(index / 3) * 0.52]}
+      at={[1.28 + (index % 3) * 0.42, 0.014, 2.06 - Math.floor(index / 3) * 0.52]}
       size={[0.33, 0.43]}
-      className="notice"
+      className={inAd ? "" : "notice"}
     >
       <svg
         viewBox="0 0 28 36"
@@ -367,6 +461,15 @@ function Notices({ count }: { count: number }) {
 }
 
 function Pendant({ lit }: { lit: boolean }) {
+  if (useContext(Ad)?.utilities.state === "not mentioned") {
+    return (
+      <Plane facing="camera" at={[1.33, 1.03, 5]} size={[0.5, 3.37]}>
+        <svg viewBox="0 -305 50 337" className="ghost-lines size-full">
+          <path d="M25 -305V1M21 1H29C38 6 46 16 47 27C38 31 12 31 3 27C4 16 12 6 21 1Z" />
+        </svg>
+      </Plane>
+    );
+  }
   return (
     <>
       <Plane facing="camera" at={[1.3, 1, 2.5]} size={[1.5, 1.5]} className={`light ${lit ? "" : "opacity-0"}`}>
@@ -410,27 +513,65 @@ function Layer({ view, children }: { view: (typeof VIEW)[RoomType]; children: Re
   );
 }
 
-type Props = { type: RoomType; utilities: Utilities; warnings: number; step: number };
+type RoomProps = { type: RoomType; extras: Extra[]; lit: boolean; warnings: number; report: boolean };
 
-export function Scene({ type, utilities, warnings, step }: Props) {
+function Room({ type, extras, lit, warnings, report }: RoomProps) {
+  const view = getView(type, extras);
+  const inAd = useContext(Ad);
+  return (
+    <div className="lens" aria-hidden="true">
+      <Layer view={view}>
+        <Shell size={Math.max(8, 6.4 / view.scale)} />
+        <Notices count={warnings} />
+      </Layer>
+      {inAd && <div className="absolute inset-0 bg-paper opacity-45" />}
+      <Layer view={view}>
+        {report && <Aircond />}
+        <Furniture key={type} type={type} extras={extras} />
+        <Extras type={type} extras={extras} />
+      </Layer>
+      <Layer view={view}>
+        <Pendant lit={lit} />
+      </Layer>
+    </div>
+  );
+}
+
+type Props = {
+  type: RoomType;
+  utilities: Utilities;
+  warnings: number;
+  step: number;
+  mentions?: Mentions | null;
+  // Set for the two smaller rooms in a comparison.
+  name?: string;
+};
+
+export function Scene({ type: roomType, utilities, warnings, step, mentions = null, name }: Props) {
+  const type = roomType === "unknown" && (mentions || name) ? "single" : roomType;
   const frame = useRef<HTMLDivElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
   const shown = useRef({ type, utilities, warnings });
   const turn = useRef({ now: 0, to: (value: number) => void value });
   const lit = utilities === "yes";
-  const view = VIEW[type];
+  const hasAd = !!mentions;
+  const room = { type, extras: getExtras(type, mentions), lit, warnings, report: hasAd };
 
   useGSAP(
     () => {
+      const layers = gsap.utils.toArray<HTMLElement>(".turn");
+      gsap.killTweensOf(layers);
+      gsap.set(layers, { rotation: turn.current.now });
       const quick = isStill()
-        ? (value: number) => gsap.set(".turn", { rotation: value })
-        : gsap.quickTo(".turn", "rotation", { duration: 0.7, ease: "power3.out" });
+        ? (value: number) => gsap.set(layers, { rotation: value })
+        : gsap.quickTo(layers, "rotation", { duration: 0.7, ease: "power3.out" });
       turn.current.to = (value) => {
         turn.current.now = Math.max(-MAX_TURN, Math.min(MAX_TURN, value));
-        frame.current?.setAttribute("aria-valuenow", String(Math.round(turn.current.now)));
+        scene.current?.setAttribute("aria-valuenow", String(Math.round(turn.current.now)));
         quick(turn.current.now);
       };
     },
-    { scope: frame },
+    { scope: frame, dependencies: [hasAd] },
   );
 
   useGSAP(() => turn.current.to([0, 7, -7][step]), { scope: frame, dependencies: [step] });
@@ -476,6 +617,14 @@ export function Scene({ type, utilities, warnings, step }: Props) {
     { scope: frame, dependencies: [warnings], revertOnUpdate: true },
   );
 
+  useGSAP(
+    () => {
+      if (hasAd && !isStill())
+        gsap.from(".reveal, .divider, .split", { opacity: 0, duration: 0.6, delay: 0.5, clearProps: "opacity" });
+    },
+    { scope: frame, dependencies: [hasAd], revertOnUpdate: true },
+  );
+
   function press(event: React.KeyboardEvent) {
     const change = { ArrowLeft: -6, ArrowDown: -6, ArrowRight: 6, ArrowUp: 6 }[event.key];
     if (event.key === "Home") turn.current.to(-MAX_TURN);
@@ -486,38 +635,64 @@ export function Scene({ type, utilities, warnings, step }: Props) {
   }
 
   return (
-    <div
-      ref={frame}
-      role="slider"
-      tabIndex={0}
-      aria-label="Turn the room"
-      aria-valuemin={-24}
-      aria-valuemax={24}
-      aria-valuenow={0}
-      className="scene"
-      onKeyDown={press}
-      onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
-      onPointerMove={(event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId))
-          turn.current.to(turn.current.now - event.movementX * 0.15);
-      }}
-    >
-      <div className="lens" aria-hidden="true">
-        <Layer view={view}>
-          <Shell />
-          <Notices count={warnings} />
-        </Layer>
-        <Layer view={view}>
-          <Furniture key={type} type={type} />
-        </Layer>
-        <Layer view={view}>
-          <Pendant lit={lit} />
-        </Layer>
-      </div>
+    <div ref={frame} className="view" data-side={!name}>
       <div
-        aria-hidden="true"
-        className={`light absolute inset-0 bg-[#4b3a2a] ${utilities === "no" ? "opacity-20" : "opacity-0"}`}
-      />
+        ref={scene}
+        role="slider"
+        tabIndex={0}
+        aria-label={name ? `Turn ${name.replace("R", "r")}` : "Turn the room"}
+        aria-valuemin={-24}
+        aria-valuemax={24}
+        aria-valuenow={0}
+        className="scene"
+        onKeyDown={press}
+        onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+        onPointerMove={(event) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId))
+            turn.current.to(turn.current.now - event.movementX * 0.15);
+        }}
+      >
+        <Room {...room} />
+        <div
+          aria-hidden="true"
+          className={`light absolute inset-0 bg-[#4b3a2a] ${utilities === "no" ? "opacity-20" : "opacity-0"}`}
+        />
+        {mentions && (
+          <div className="stage" aria-hidden="true">
+            <p className="sign tag left-3">Example room</p>
+            <div className="reveal">
+              <Ad value={mentions}>
+                <Room {...room} />
+              </Ad>
+              <p className="sign tag right-3">In the ad</p>
+            </div>
+            <div className="divider" />
+          </div>
+        )}
+        {name && (
+          <p aria-hidden="true" className="sign tag left-3">
+            {name}
+          </p>
+        )}
+      </div>
+      {mentions && (
+        <div className="stage pointer-events-none">
+          <input
+            type="range"
+            min={0}
+            max={100}
+            defaultValue={50}
+            aria-label="Example room or in the ad"
+            className="split"
+            aria-valuetext="50% example room"
+            onChange={(event) => {
+              const { value } = event.target;
+              frame.current?.style.setProperty("--split", String(Number(value) / 100));
+              event.target.setAttribute("aria-valuetext", `${value}% example room`);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import listings from "@/data/listings.json";
+import { getMentions } from "@/lib/mentions";
 import { parseAd } from "@/lib/parse";
 import { comparePrice } from "@/lib/price";
 import type { Details, Listing, Walk } from "@/lib/types";
 import { findWarnings } from "@/lib/warnings";
 import { AdStep, type Screenshot } from "./AdStep";
+import { CompareStep } from "./CompareStep";
 import { DetailsStep } from "./DetailsStep";
 import { gsap, isStill, useGSAP } from "./motion";
 import { ReportFooter, ReportStep } from "./ReportStep";
@@ -19,25 +21,42 @@ export type WalkStatus =
   | { state: "error"; message: string; retry: boolean };
 
 const STEPS = ["ad", "details", "report"] as const;
-type Look = Pick<Details, "roomType" | "utilities">;
-const WELCOME: Look = { roomType: "single", utilities: "yes" };
+const NAMES = ["Room A", "Room B"] as const;
+const WELCOME = { roomType: "single", utilities: "yes" } as const;
 
 const NETWORK_ERROR = "Could not finish the check. Try again.";
 
+type Slot = 0 | 1;
+type Draft = {
+  text: string;
+  screenshot: Screenshot | null;
+  adText: string;
+  details: Details | null;
+  // Choices made in the details form, shown in the room before they are saved.
+  look: Pick<Details, "roomType" | "utilities"> | null;
+};
+export type Room = Draft & { id: number; details: Details; walk: WalkStatus };
+
+const EMPTY: Draft = { text: "", screenshot: null, adText: "", details: null, look: null };
+
+export function getRoomChecks({ adText, details }: Room) {
+  const price = comparePrice(details, listings as Listing[]);
+  return { price, warnings: findWarnings(adText, details, price), mentions: getMentions(adText) };
+}
+
 export function Checker({ aiReading }: { aiReading: boolean }) {
-  const [step, setStep] = useState<(typeof STEPS)[number]>("ad");
-  const [text, setText] = useState("");
-  const [screenshot, setScreenshot] = useState<Screenshot | null>(null);
-  const [adText, setAdText] = useState("");
-  const [details, setDetails] = useState<Details | null>(null);
+  const [step, setStep] = useState<(typeof STEPS)[number] | "compare">("ad");
+  const [rooms, setRooms] = useState<(Room | null)[]>([null, null]);
+  const [slot, setSlot] = useState<Slot>(0);
+  const [draft, setDraft] = useState(EMPTY);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState("");
-  const [edited, setEdited] = useState<Look | null>(null);
-  const [walk, setWalk] = useState<WalkStatus>({ state: "none" });
-  const walkRequest = useRef(0);
+  const lastId = useRef(0);
+  const readRequest = useRef(0);
   const lastStep = useRef(step);
   const drawnStep = useRef(step);
   const sheet = useRef<HTMLElement>(null);
+  const comparing = !!rooms[0] && !!rooms[1];
 
   useEffect(() => {
     if (lastStep.current === step) return;
@@ -64,46 +83,53 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     { dependencies: [step], revertOnUpdate: true },
   );
 
-  function changeAd(nextText: string, nextScreenshot: Screenshot | null) {
-    if (screenshot && screenshot !== nextScreenshot) URL.revokeObjectURL(screenshot.url);
-    setText(nextText);
-    setScreenshot(nextScreenshot);
-    setDetails(null);
-    setEdited(null);
+  // Keeps a screenshot that a finished room still uses.
+  function dropScreenshot(screenshot: Screenshot | null, kept: (Room | null)[]) {
+    if (screenshot && !kept.some((room) => room?.screenshot === screenshot)) URL.revokeObjectURL(screenshot.url);
+  }
+
+  function changeAd(text: string, screenshot: Screenshot | null) {
+    if (draft.screenshot !== screenshot) dropScreenshot(draft.screenshot, rooms);
+    setDraft({ ...EMPTY, text, screenshot });
     setError("");
   }
 
   async function readAd() {
     if (reading) return;
+    const { text, screenshot, details } = draft;
     if (details) return setStep("details");
     if (!text.trim() && !screenshot) return setError("Paste the ad or upload a screenshot first.");
 
+    const id = ++readRequest.current;
     setReading(true);
     setError("");
+    let problem = "";
     try {
       const form = new FormData();
       if (screenshot) form.set("image", screenshot.file);
       else form.set("text", text);
       const response = await fetch("/api/extract", { method: "POST", body: form });
       const body = await response.json();
+      if (id !== readRequest.current) return;
       if (response.ok) {
-        setDetails(body.details);
-        setAdText(body.adText);
+        setDraft({ text, screenshot, adText: body.adText, details: body.details, look: null });
         setStep("details");
       } else {
-        setError(body.error.message);
+        problem = body.error.message;
       }
     } catch {
-      setError(NETWORK_ERROR);
+      problem = NETWORK_ERROR;
     }
+    if (id !== readRequest.current) return;
+    setError(problem);
     setReading(false);
   }
 
-  async function findWalk(area: string | null) {
-    const id = ++walkRequest.current;
-    if (!area) return setWalk({ state: "none" });
-    setWalk({ state: "loading" });
-    let next: WalkStatus;
+  async function findWalk(id: number, area: string | null) {
+    const save = (walk: WalkStatus) =>
+      setRooms((current) => current.map((room) => (room?.id === id ? { ...room, walk } : room)));
+    if (!area) return save({ state: "none" });
+    save({ state: "loading" });
     try {
       const response = await fetch("/api/walk", {
         method: "POST",
@@ -111,34 +137,81 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
         body: JSON.stringify({ area }),
       });
       const body = await response.json();
-      next = response.ok
-        ? { state: "done", walk: body }
-        : { state: "error", message: body.error.message, retry: response.status >= 500 };
+      save(
+        response.ok
+          ? { state: "done", walk: body }
+          : { state: "error", message: body.error.message, retry: response.status >= 500 },
+      );
     } catch {
-      next = { state: "error", message: "Walking time is unavailable.", retry: true };
+      save({ state: "error", message: "Walking time is unavailable.", retry: true });
     }
-    if (id === walkRequest.current) setWalk(next);
   }
 
-  function checkRoom(next: Details) {
-    setDetails(next);
-    setStep("report");
-    findWalk(next.area);
+  function checkRoom(details: Details) {
+    const room: Room = { ...draft, details, look: null, id: ++lastId.current, walk: { state: "none" } };
+    const next = rooms.map((old, index) => (index === slot ? room : old));
+    dropScreenshot(rooms[slot]?.screenshot ?? null, next);
+    setRooms(next);
+    setStep(next[0] && next[1] ? "compare" : "report");
+    findWalk(room.id, details.area);
   }
 
-  function reset() {
-    walkRequest.current++;
-    changeAd("", null);
-    setAdText("");
-    setWalk({ state: "none" });
+  function openAd(nextSlot: Slot) {
+    readRequest.current++;
+    setReading(false);
+    setError("");
+    setSlot(nextSlot);
+    setDraft(EMPTY);
     setStep("ad");
   }
 
-  const stepIndex = STEPS.indexOf(step);
+  function openDetails() {
+    setDraft(rooms[slot]!);
+    setStep("details");
+  }
+
+  function openReport(nextSlot: Slot) {
+    setSlot(nextSlot);
+    setStep("report");
+  }
+
+  // Leaves an unfinished room and keeps the finished ones.
+  function cancel() {
+    dropScreenshot(draft.screenshot, rooms);
+    openAd(comparing ? slot : 0);
+    setStep(comparing ? "compare" : "report");
+  }
+
+  function reset() {
+    rooms.forEach((room) => dropScreenshot(room?.screenshot ?? null, []));
+    setRooms([null, null]);
+    openAd(0);
+  }
+
+  if (step === "compare" && rooms[0] && rooms[1]) {
+    return (
+      <div className="overflow-x-clip">
+        <main ref={sheet}>
+          <CompareStep
+            rooms={[rooms[0], rooms[1]]}
+            onReport={openReport}
+            onReplace={openAd}
+            onRetryWalk={(room) => findWalk(room.id, room.details.area)}
+            onBack={openDetails}
+            onReset={reset}
+          />
+        </main>
+      </div>
+    );
+  }
+
+  const room = step === "report" ? rooms[slot] : null;
+  const checks = room && getRoomChecks(room);
+  const stepIndex = STEPS.indexOf(step as (typeof STEPS)[number]);
+  const { text, screenshot, adText, details } = draft;
   const preview = text.trim().length > 20 ? parseAd(text) : WELCOME;
-  const look = { ad: preview, details: edited ?? details ?? WELCOME, report: details ?? WELCOME }[step];
-  const price = details && comparePrice(details, listings as Listing[]);
-  const warnings = step === "report" && details && price ? findWarnings(adText, details, price) : [];
+  const look = room?.details ?? (step === "ad" ? preview : (draft.look ?? details ?? WELCOME));
+  const canCancel = !room && (comparing || slot === 1);
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
@@ -161,6 +234,16 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
                 ))}
               </div>
             </header>
+            {(slot === 1 || comparing) && (
+              <div className="mx-4 mt-4 flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-edge py-2 sm:mx-8">
+                <p className="sign text-xl">{NAMES[slot]}</p>
+                {canCancel && (
+                  <button type="button" className="secondary press" onClick={cancel}>
+                    {comparing ? "Back to comparison" : "Back to room A"}
+                  </button>
+                )}
+              </div>
+            )}
             {step === "ad" && (
               <AdStep
                 text={text}
@@ -177,31 +260,44 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
               <DetailsStep
                 details={details}
                 adText={adText}
-                onLook={setEdited}
+                onLook={(look) => setDraft({ ...draft, look })}
                 onBack={(changed) => {
-                  setDetails(changed);
+                  setDraft({ ...draft, details: changed, look: null });
                   setStep("ad");
                 }}
                 onCheck={checkRoom}
               />
             )}
-            {step === "report" && details && price && (
+            {room && checks && (
               <ReportStep
-                details={details}
-                price={price}
-                warnings={warnings}
-                walk={walk}
-                onRetryWalk={() => findWalk(details.area)}
+                details={room.details}
+                walk={room.walk}
+                {...checks}
+                onRetryWalk={() => findWalk(room.id, room.details.area)}
               />
             )}
           </div>
-          {step === "report" && details && (
-            <ReportFooter details={details} price={price} onBack={() => setStep("details")} onReset={reset} />
+          {room && checks && (
+            <ReportFooter
+              details={room.details}
+              price={checks.price}
+              mentions={checks.mentions}
+              comparing={comparing}
+              onBack={openDetails}
+              onCompare={() => (comparing ? setStep("compare") : openAd(1))}
+              onReset={reset}
+            />
           )}
         </main>
       </div>
       <div className="order-first h-[270px] sm:h-[380px] lg:fixed lg:inset-0 lg:h-auto *:size-full">
-        <Scene type={look.roomType} utilities={look.utilities} warnings={warnings.length} step={stepIndex} />
+        <Scene
+          type={look.roomType}
+          utilities={look.utilities}
+          warnings={checks?.warnings.length ?? 0}
+          step={stepIndex}
+          mentions={checks?.mentions}
+        />
       </div>
     </div>
   );

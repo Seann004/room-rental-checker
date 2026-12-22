@@ -68,6 +68,17 @@ export function Block({
   );
 }
 
+// Dotted outline of a box. Each visible edge is drawn once.
+export function Ghost({ at: [x, y, z], size: [w, d, h] }: { at: Point; size: Point }) {
+  return (
+    <>
+      <Plane facing="left" at={[x, y + d, z + h]} size={[w, h]} className="ghost border-t-0!" />
+      <Plane facing="right" at={[x + w, y, z + h]} size={[d, h]} className="ghost border-t-0! border-l-0!" />
+      <Plane facing="up" at={[x, y, z + h]} size={[w, d]} className="ghost" />
+    </>
+  );
+}
+
 export function Shadow({ at: [x, y], size: [w, d] }: { at: [number, number]; size: [number, number] }) {
   return (
     <Plane
