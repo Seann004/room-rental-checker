@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   const image = form?.get("image");
   const field = form?.get("text");
-  // Form posts turn line breaks into \\r\\n.
+  // Form posts turn line breaks into \r\n.
   const text = typeof field === "string" ? field.replace(/\r\n/g, "\n") : "";
   const key = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;

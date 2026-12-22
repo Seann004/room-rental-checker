@@ -6,7 +6,7 @@ const LOW_RENT = 0.6;
 
 const PAY_FIRST = [
   /\bpay(?:ment)? first\b(?! month|\s*\d)/i,
-  /(?:\bpay\w*|transfer|bank in|deposit|booking fee)[^\n.;!]{0,40}\b(?:before|prior to)\b[^\n.;!,]{0,15}\bview/i,
+  /(?:\bpay\w*|transfer|bank in|deposit|booking fee)[^\n.;!]{0,40}\b(?:before|prior to)\b[^\n.;!,]{0,15}\bview\w*/i,
   /(?:deposit|booking fee|payment) (?:is )?(?:required|needed) (?:to|for) (?:a )?view/i,
   /\bno viewing (?:before|until|without)[^\n.;!]{0,15}(?:pay|deposit|booking)/i,
   /(?:bayar(?:an)?|deposit|booking) (?:dulu|dahulu)\b/i,
