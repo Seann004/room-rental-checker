@@ -138,6 +138,8 @@ describe("parseAd", () => {
     ["1 month deposit + 1 month rental", 1, 1],
     ["Deposit 2 month + 1 month", 2, 1],
     ["2 months security", 2, undefined],
+    ["Deposit 1+1.", 1, 1],
+    ["Deposit 2+1+0.5. Near LRT", 2, 1],
     ["RM500, deposit sebulan", 1, undefined],
     ["2+1 utilities deposit, 2+1 deposit", 2, 1],
     ["24h security RM650", undefined, undefined],

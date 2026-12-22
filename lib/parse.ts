@@ -110,7 +110,7 @@ function parsePart(text: string, label: string): Part {
 function parseDeposits(text: string): Pick<Details, "security" | "advance" | "utilityDeposit"> {
   const unit = "\\s*(?:months?\\b|mths?\\b|bulan\\b|bln\\b|个月)?";
   const count = "(\\d(?:\\.\\d+)?)";
-  const plus = new RegExp(`(?<![\\d+.])${count}${unit}\\s*\\+\\s*${count}(?![\\d.])${unit}(?:\\s*\\+\\s*${count}${unit})?(?![\\d+])`, "gi");
+  const plus = new RegExp(`(?<![\\d+.])${count}${unit}\\s*\\+\\s*${count}(?!\\d|\\.\\d)${unit}(?:\\s*\\+\\s*${count}${unit})?(?![\\d+])`, "gi");
   for (const match of text.matchAll(plus)) {
     const start = Math.max(0, match.index - 25);
     const nearby = text.slice(start, match.index + match[0].length + 25);
