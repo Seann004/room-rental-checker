@@ -56,7 +56,7 @@ Phone numbers are removed from pasted text before it goes to Gemini. Screenshots
 
 ## Comparing two rooms
 
-The 12 month cost is rent, utilities and stamp duty. Deposits are shown separately. Utilities are RM 0 when included, and RM 1,200 to 3,000 a year when not included or not known. A cheaper room is named only when the two ranges do not overlap. Yearly walking hours assume 44 weeks x 5 days x 2 trips. The comparison is gone when you close or reload the page.
+The 12 month cost is rent, utilities and stamp duty. Deposits are shown separately. Utilities are RM 0 when included, RM 1,200 to 3,000 a year when not included, and RM 0 to 3,000 when not known. A cheaper room is named only when the two ranges do not overlap. Yearly walking hours assume 44 weeks x 5 days x 2 trips. The comparison is gone when you close or reload the page.
 
 ## Data sources
 
