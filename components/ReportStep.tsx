@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { bandSource } from "@/data/bands";
 import { getCosts } from "@/lib/costs";
+import { ITEMS, type Item, type Mention, type Mentions } from "@/lib/mentions";
 import { getQuestions } from "@/lib/questions";
 import type { Details, PriceResult, Warning } from "@/lib/types";
 import type { WalkStatus } from "./Checker";
@@ -9,7 +10,7 @@ import { gsap, isStill, useGSAP, useReveal } from "./motion";
 import type { Tone } from "./Solid";
 import { Title } from "./Title";
 
-const rm = (value: number) =>
+export const rm = (value: number) =>
   `RM\u00a0${value.toLocaleString("en-MY", { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`;
 
 function Section({
@@ -190,6 +191,54 @@ function WalkResult({ walk, claimed, onRetry }: { walk: WalkStatus; claimed: num
   );
 }
 
+const ITEM_NAMES: Record<Item, string> = {
+  bed: "Bed",
+  desk: "Desk",
+  wardrobe: "Wardrobe",
+  fan: "Fan",
+  aircond: "Aircond",
+  window: "Window",
+  bathroom: "Private bathroom",
+  kitchen: "Kitchen",
+  utilities: "Utilities",
+};
+
+function MentionText({ mention }: { mention: Mention }) {
+  if (mention.state === "not mentioned") return <span className="whitespace-nowrap text-muted">Not mentioned</span>;
+  const quote = <>&ldquo;{mention.phrase}&rdquo;</>;
+  if (mention.state === "stated") return <span className="font-semibold">{quote}</span>;
+  return (
+    <>
+      <span className="block font-semibold">Ad says {mention.says}</span>
+      {mention.phrase.toLowerCase() !== mention.says && <span className="block text-sm">{quote}</span>}
+    </>
+  );
+}
+
+const MARKS: Record<Mention["state"], string> = {
+  stated: "bg-oak shadow-[0_3px_0_#a5835c]",
+  excluded: "h-[3px]! bg-ink",
+  "not mentioned": "border-2 border-dotted border-line",
+};
+
+function InTheAd({ mentions }: { mentions: Mentions }) {
+  return (
+    <dl className="divide-y divide-edge">
+      {ITEMS.map((item) => (
+        <div key={item} className="flex justify-between gap-4 py-2">
+          <dt className="flex shrink-0 items-center gap-2.5 self-start">
+            <span aria-hidden="true" className={`size-4 rounded-[3px] ${MARKS[mentions[item].state]}`} />
+            {ITEM_NAMES[item]}
+          </dt>
+          <dd className="min-w-0 text-right break-words">
+            <MentionText mention={mentions[item]} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function Questions({ questions }: { questions: string[] }) {
   const [copied, setCopied] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -265,10 +314,11 @@ type Props = {
   price: PriceResult;
   warnings: Warning[];
   walk: WalkStatus;
+  mentions: Mentions;
   onRetryWalk: () => void;
 };
 
-export function ReportStep({ details, price, warnings, walk, onRetryWalk }: Props) {
+export function ReportStep({ details, price, warnings, walk, mentions, onRetryWalk }: Props) {
   const rent = details.rent ?? 0;
   const costs = getCosts(details);
   const noParts = costs.security === null && costs.advance === null && costs.utilityDeposit === null;
@@ -344,16 +394,27 @@ export function ReportStep({ details, price, warnings, walk, onRetryWalk }: Prop
       <Section title="Walk to the train">
         <WalkResult walk={walk} claimed={details.claimedWalkMin} onRetry={onRetryWalk} />
       </Section>
+      <Section title="In the ad">
+        <InTheAd mentions={mentions} />
+      </Section>
     </>
   );
 }
 
-type FooterProps = { details: Details; price: PriceResult | null; onBack: () => void; onReset: () => void };
+type FooterProps = {
+  details: Details;
+  price: PriceResult | null;
+  mentions: Mentions;
+  comparing: boolean;
+  onBack: () => void;
+  onCompare: () => void;
+  onReset: () => void;
+};
 
-export function ReportFooter({ details, price, onBack, onReset }: FooterProps) {
+export function ReportFooter({ details, price, mentions, comparing, onBack, onCompare, onReset }: FooterProps) {
   return (
     <>
-      <Questions questions={getQuestions(details)} />
+      <Questions questions={getQuestions(details, mentions)} />
       <div className="sheet mt-9 p-4 sm:p-8">
         <details className="text-sm">
           <summary className="font-semibold">About this check</summary>
@@ -373,12 +434,17 @@ export function ReportFooter({ details, price, onBack, onReset }: FooterProps) {
             <li>KTM and the LRT Shah Alam Line are not covered.</li>
           </ul>
         </details>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <button type="button" className="primary press" onClick={onReset}>
-            Check another room
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <button type="button" className="primary press" onClick={onCompare}>
+            {comparing ? "Back to comparison" : "Compare with another room"}
           </button>
+          {!comparing && (
+            <button type="button" className="secondary press" onClick={onReset}>
+              Check another room
+            </button>
+          )}
           <button type="button" className="secondary press" onClick={onBack}>
-            Back
+            {comparing ? "Change details" : "Back"}
           </button>
         </div>
       </div>
