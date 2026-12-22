@@ -60,7 +60,7 @@ Licences are in `THIRD_PARTY.md`.
 
 ## Limits
 
-- The guide covers single and master rooms in some areas only. Which areas count as inner or outer is our own assumption.
+- The guide covers single and master rooms in some areas only. The source names Shah Alam, Kajang and Puchong as outer. The other inner and outer areas are our own choice.
 - The source gives two ranges for inner master rooms, so the app shows the widest one, RM 700 to 1,400.
 - Stamp duty is an estimate and was not confirmed with LHDN.
 - KTM and the LRT Shah Alam Line are missing from the station data.

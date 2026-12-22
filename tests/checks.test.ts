@@ -149,6 +149,27 @@ describe("findWarnings", () => {
   });
 });
 
+describe("warning wording", () => {
+  const ids = (text: string) => findWarnings(text, parseAd(text), { kind: "none" }).map(({ id }) => id);
+
+  it.each([
+    ["Transfer deposit first then I send the key", "pay-first"],
+    ["Pay deposit first to book viewing", "pay-first"],
+    ["Viewing only after deposit is paid", "pay-first"],
+    ["Overseas owner", "overseas"],
+  ])("flags %s", (text, id) => expect(ids(text)).toEqual([id]));
+
+  it.each([
+    "Cannot view after 9pm",
+    "Owner not overseas",
+    "property agent please don't call",
+    "I am a property agent, REN: E12345",
+    "No need to pay deposit first",
+    "Viewing after 6pm, deposit 2+1",
+    "Pay deposit after viewing",
+  ])("does not flag %s", (text) => expect(ids(text)).toEqual([]));
+});
+
 describe("getQuestions", () => {
   it("adds one question per missing detail", () => {
     expect(getQuestions(base)).toHaveLength(4);

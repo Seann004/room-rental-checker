@@ -8,14 +8,15 @@ export function normalise(text: string): string {
     .replace(/½/g, "0.5")
     .normalize("NFKC")
     .replace(/\+\s*1\/2(?!\d)/g, "+0.5")
+    .replace(/(rm ?)(\d(?:\.\d{1,2})?)k\b/gi, (_, unit, value) => unit + Math.round(Number(value) * 1000))
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[ \t\u00a0]+/g, " ");
 }
 
 const PHONES = [
-  /(?<!\d)\+\d[\d -]{7,14}\d/g,
-  /(?<!\d)(?:6[ -]?)?01\d[ -]?\d{3,4}[ -]?\d{4}(?!\d)/g,
-  /(?<!\d)(?:6[ -]?)?0[3-9]\d?[ -]?\d{3,4}[ -]?\d{4}(?!\d)/g,
+  /(?<!\d)\+\d[\d .()-]{7,14}\d/g,
+  /(?<!\d)\(?(?:6[ .-]?)?\(?01\d\)?[ .-]{0,2}\d{3,4}[ .-]?\d{4}(?!\d)/g,
+  /(?<!\d)\(?(?:6[ .-]?)?\(?0[3-9]\d?\)?[ .-]{0,2}\d{3,4}[ .-]?\d{4}(?!\d)/g,
 ];
 
 export function removePhones(text: string): string {
@@ -61,10 +62,11 @@ function parseRent(text: string): number | null {
 
       const before = clause.slice(0, match.index);
       const after = clause.slice(match.index + match[0].length);
+      if (/(?:\bbefore|\bwas|\basal|原价)\s*$/i.test(before)) continue;
       const rentAt = lastIndex(RENT_WORD, before);
       const otherAt = lastIndex(OTHER_WORD, before);
       const billsIncluded =
-        /(?:incl|termasuk|包)/i.test(before) && !/(?:excl|not incl|tak termasuk|tidak termasuk|不包)/i.test(before);
+        /(?:incl|termasuk|包)/i.test(before) && !/(?:excl|not incl|(?:tak|tidak|\bx) ?termasuk|不包)/i.test(before);
       if (otherAt > rentAt && !billsIncluded) continue;
 
       const besideRent =
@@ -106,13 +108,15 @@ function parsePart(text: string, label: string): Part {
 }
 
 function parseDeposits(text: string): Pick<Details, "security" | "advance" | "utilityDeposit"> {
-  const plus = /(?<![\d+.])(\d(?:\.\d+)?)\s*\+\s*(\d(?:\.\d+)?)(?:\s*\+\s*(\d(?:\.\d+)?))?(?![\d+])/g;
+  const unit = "\\s*(?:months?\\b|mths?\\b|bulan\\b|bln\\b|个月)?";
+  const count = "(\\d(?:\\.\\d+)?)";
+  const plus = new RegExp(`(?<![\\d+.])${count}${unit}\\s*\\+\\s*${count}(?![\\d.])${unit}(?:\\s*\\+\\s*${count}${unit})?(?![\\d+])`, "gi");
   for (const match of text.matchAll(plus)) {
     const start = Math.max(0, match.index - 25);
     const nearby = text.slice(start, match.index + match[0].length + 25);
     const next = text.slice(match.index + match[0].length);
     if (!/deposit|\bdepo\b|cagaran|押|move[- ]?in|upfront|month|bulan/i.test(nearby)) continue;
-    if (/^\s*(?:bed)?(?:rooms?|bilik|房)/i.test(next)) continue;
+    if (/^\s*(?:(?:bed)?(?:rooms?|bilik|房)|utilit\w* deposit|contract|tenancy|free)/i.test(next)) continue;
     return { security: months(match[1]), advance: months(match[2]), utilityDeposit: months(match[3]) };
   }
 
@@ -122,23 +126,27 @@ function parseDeposits(text: string): Pick<Details, "security" | "advance" | "ut
   }
 
   return {
-    security: parsePart(text, `(?<!(?:utility|utilities|utiliti|booking) )(?:security |rental )?${DEPOSIT}(?! utilit)`),
-    advance: parsePart(text, "(?:advance(?: rental| rent)?|pendahuluan)"),
+    security: parsePart(text, `(?<!(?:utility|utilities|utiliti|booking) )(?:security |rental )?${DEPOSIT}(?! utilit)`) ??
+      months(text.match(new RegExp(`(${NUM})\\s*${MONTH}\\s*(?:of )?security\\b`, "i"))?.[1]) ??
+      (/\b(?:deposit|cagaran)[\s:]*sebulan\b/i.test(text) ? { value: 1, unit: "months" } : null),
+    advance:
+      parsePart(text, "(?:advance(?: rental| rent)?|pendahuluan)") ??
+      months(text.match(new RegExp(`\\+\\s*(${NUM})\\s*${MONTH}\\s*(?:of )?(?:rental|rent|sewa)\\b`, "i"))?.[1]),
     utilityDeposit: parsePart(text, "(?:(?:utility|utilities|utiliti) deposit|deposit utilit(?:i|y|ies)|水电押金)"),
   };
 }
 
-const BILLS = "(?:utilit\\w*|water|electric\\w*|elektrik|letrik|air,? ?(?:dan |& ?)?api|api air|bills?\\b|\\bbil\\b|水电)";
+const BILLS = "(?:utilit\\w*|water|electric\\w*|elektrik|letrik|air,? ?(?:dan |& ?)?api|api air|电费|水费|bills?\\b|\\bbil\\b|水电)";
 
 function parseUtilities(text: string): Utilities {
   const no = [
-    `(?:exclud\\w*|\\bexcl\\b|not includ\\w*|not incl\\b|(?:tak|tidak) termasuk|不包括?|不含)[^\\n.;。\\d]{0,25}${BILLS}`,
-    `${BILLS}[^,\\n.;。\\d]{0,20}(?:exclud|\\bexcl\\b|not incl|(?:tak|tidak) termasuk|asing|不包|另计|自付)`,
+    `(?:exclud\\w*|\\bexcl\\b\\.?|not includ\\w*|not incl\\b\\.?|(?:tak|tidak|\\bx) ?termasuk|不包括?|不含)[^\\n.;。\\d]{0,25}${BILLS}`,
+    `${BILLS}[^,\\n.;。\\d]{0,20}(?:exclud|\\bexcl\\b|not incl|(?:tak|tidak|\\bx) ?termasuk|asing|不包|另计|另算|自付)`,
   ];
   if (no.some((pattern) => new RegExp(pattern, "i").test(text))) return "no";
 
   const yes = [
-    `(?<!not )(?<!(?:tak|tidak) )(?:\\binclud\\w*|\\bincl?\\b|termasuk|(?<!不)包括?|(?<!不)含)[^\\n.;。\\d]{0,30}${BILLS}`,
+    `(?<!not )(?<!(?:tak|tidak) )(?:\\binclud\\w*|\\bincl?\\b\\.?|termasuk|(?<!不)包括?|(?<!不)含)[^\\n.;。\\d]{0,30}${BILLS}`,
     `${BILLS}[^\\n.;。\\d]{0,30}(?<!not )(?<!(?:tak|tidak) )(?:\\binclud|\\bincl?\\b|termasuk|(?<!不)包)`,
     "\\ball[ -]in\\b(?! one)|全包",
   ];

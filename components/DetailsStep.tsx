@@ -67,7 +67,7 @@ function Field({ id, label, missing, error, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className={`border-l-4 pl-3 ${missing ? "border-banner" : "border-transparent"}`}>
+    <div className={`-ml-4 border-l-4 pl-3 ${missing ? "border-banner" : "border-transparent"}`}>
       <div className="mb-2 flex justify-between gap-2">
         <label htmlFor={id} className="font-semibold">
           {label}
@@ -93,7 +93,7 @@ function Choices<T extends string>({ name, label, options, value, compact, onCha
   onChange: (value: T) => void;
 }) {
   return (
-    <fieldset className={compact ? "shrink-0" : `border-l-4 pl-3 ${value === "unknown" ? "border-banner" : "border-transparent"}`}>
+    <fieldset className={compact ? "shrink-0" : `-ml-4 border-l-4 pl-3 ${value === "unknown" ? "border-banner" : "border-transparent"}`}>
       <legend className={compact ? "sr-only" : "mb-2 font-semibold"}>{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map(([option, text]) => (

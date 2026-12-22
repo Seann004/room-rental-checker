@@ -11,13 +11,15 @@ const PAY_FIRST = [
   /\bno viewing (?:before|until|without)[^\n.;!]{0,15}(?:pay|deposit|booking)/i,
   /(?:bayar(?:an)?|deposit|booking) (?:dulu|dahulu)\b/i,
   /(?:bayar|deposit)[^\n.;!]{0,25}sebelum (?:tengok|lihat|viewing|melawat)/i,
+  /(?:deposit|booking(?: fee)?) first\b(?! month)/i,
+  /\bview\w*[^\n.;!,\d]{0,15}\bafter\b[^\n.;!,\d]{0,15}(?:deposit|pay\w*|booking)/i,
   /先(?:付|交|转账|汇款)(?:款|钱|订金|定金|押金)?/,
   /付(?:款|订金|定金|押金)后[^\n。,]{0,4}看房/,
 ];
 
 const NO_VIEWING = [
   /\bno viewings?\b(?! (?:fee|charge|deposit|before|until|without))/i,
-  /(?:cannot|can't|can not|unable to) (?:arrange )?view/i,
+  /(?:cannot|can't|can not|unable to) (?:arrange )?view(?:ing)?\b(?! (?:after|before|at|on|during))/i,
   /viewing (?:is )?(?:not (?:possible|available|allowed)|unavailable)/i,
   /(?:online|video|virtual) (?:viewing|tour)s? only/i,
   /viewing (?:is )?(?:by |via )?(?:online|video) only/i,
@@ -26,7 +28,8 @@ const NO_VIEWING = [
 ];
 
 const OVERSEAS = [
-  /(?:\bi am|\bi'm|\bowner|\blandlord|\bcurrently)[^\n.;!]{0,25}(?:overseas|abroad|outside malaysia|out of (?:the )?country)(?! (?:student|tenant))/i,
+  /(?:\bi am|\bi'm|\bowner|\blandlord|\bcurrently)(?:(?!\bnot\b)[^\n.;!]){0,25}(?:overseas|abroad|outside malaysia|out of (?:the )?country)(?! (?:student|tenant))/i,
+  /\boverseas (?:owner|landlord)\b/i,
   /\b(?:based|living|working|staying) (?:in )?(?:overseas|abroad)\b/i,
   /\biban\b|western union|moneygram/i,
   /di luar negara/i,
@@ -35,11 +38,11 @@ const OVERSEAS = [
 
 const AGENT = [
   /\b(?:i am|i'm) (?:an? )?(?:registered |licensed |property |real estate |housing )*(?:agent|negotiator)\b/i,
-  /\b(?:registered|licensed|property|real estate) (?:agent|negotiator)\b/i,
+  /\b(?:registered|licensed|property|real estate) (?:agent|negotiator)\b(?![^\n.;!]{0,15}(?:don't|do not|excuse|skip))/i,
   /\b(?:saya ejen|ejen (?:hartanah|berdaftar))\b/i,
   /(?:房产|地产|房屋)(?:中介|经纪)|我是(?:中介|经纪)/,
 ];
-const AGENT_NUMBER = /\b(?:ren|rea|pea)[^\na-z\d]{0,4}(?:no\.?|number)?[^\na-z\d]{0,4}\d{3,}/i;
+const AGENT_NUMBER = /\b(?:ren|rea|pea)[^\na-z\d]{0,4}(?:no\.?|number)?[^\na-z\d]{0,4}e?\d{3,}/i;
 
 const URGENT = [
   /\burgent(?:ly)?\b|\blast (?:unit|room)\b|many (?:people )?(?:interested|asking)|act fast|\bhurry\b|today only/i,
