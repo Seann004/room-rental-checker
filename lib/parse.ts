@@ -1,0 +1,223 @@
+import { areas, type Area } from "@/data/areas";
+import type { Details, Part, RoomType, Utilities } from "./types";
+
+export function normalise(text: string): string {
+  return text
+    .replace(/，/g, ", ")
+    .replace(/(\d)½/g, "$1.5")
+    .replace(/½/g, "0.5")
+    .normalize("NFKC")
+    .replace(/\+\s*1\/2(?!\d)/g, "+0.5")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[ \t\u00a0]+/g, " ");
+}
+
+const PHONES = [
+  /(?<!\d)\+\d[\d -]{7,14}\d/g,
+  /(?<!\d)(?:6[ -]?)?01\d[ -]?\d{3,4}[ -]?\d{4}(?!\d)/g,
+  /(?<!\d)(?:6[ -]?)?0[3-9]\d?[ -]?\d{3,4}[ -]?\d{4}(?!\d)/g,
+];
+
+export function removePhones(text: string): string {
+  return PHONES.reduce((result, pattern) => result.replace(pattern, " "), text);
+}
+
+const NUM = "\\d+(?:\\.\\d+)?|half|setengah|one|two|three|satu|dua|tiga|半|一|二|两|三";
+const WORD_NUMBERS: Record<string, number> = {
+  half: 0.5, setengah: 0.5, 半: 0.5,
+  one: 1, satu: 1, 一: 1,
+  two: 2, dua: 2, 二: 2, 两: 2,
+  three: 3, tiga: 3, 三: 3,
+};
+
+function toNumber(word: string): number {
+  return WORD_NUMBERS[word.toLowerCase()] ?? Number(word);
+}
+
+const RENT_WORD = /rental|\brent\b|\bsewa\b|\bprice\b|\bharga\b|monthly|bulanan|月租|租金|房租/gi;
+const OTHER_WORD =
+  /deposit|\bdepo\b|cagaran|utilit|\bbil\b|\bbills?\b|water|electric|elektrik|wifi|booking|parking|parkir|agent fee|agreement|move[- ]?in|total|upfront|advance|pendahuluan|押金|订金|定金|水电|停车/gi;
+const OTHER_AFTER =
+  /^[\s(]*(?:for |as |untuk )?(?:refundable )?(?:security |utility |booking )?(?:deposit|depo\b|cagaran|utilit|\bbills?\b|booking|parking|agent fee|advance|押金|订金|定金|水电|停车)(?!\w*[\s:]*(?:\d|rm|incl|free|termasuk))/i;
+const PER_MONTH =
+  /^\s*(?:\/|per |a |each |se|一个|每)?\s*(?:months?\b|mth\b|mo\b|bulan\b|bln\b|monthly\b|pm\b|月)/i;
+
+function lastIndex(pattern: RegExp, text: string): number {
+  return [...text.matchAll(pattern)].at(-1)?.index ?? -1;
+}
+
+function parseRent(text: string): number | null {
+  const strong = new Set<number>();
+  const weak = new Set<number>();
+  const clauses = removePhones(text).split(/[\n;|。!?]|,(?!\d{3}(?!\d))|\.(?!\d)/);
+
+  for (const clause of clauses) {
+    const amounts = clause.matchAll(
+      /(?<![\d.+])(rm ?|myr ?)?(\d{1,2},\d{3}|\d{3,5})(?:\.\d{1,2})?(?![\d+])/gi,
+    );
+    for (const match of amounts) {
+      const value = Number(match[2].replace(",", ""));
+      if (value < 200 || value > 10000) continue;
+
+      const before = clause.slice(0, match.index);
+      const after = clause.slice(match.index + match[0].length);
+      const rentAt = lastIndex(RENT_WORD, before);
+      const otherAt = lastIndex(OTHER_WORD, before);
+      const billsIncluded =
+        /(?:incl|termasuk|包)/i.test(before) && !/(?:excl|not incl|tak termasuk|tidak termasuk|不包)/i.test(before);
+      if (otherAt > rentAt && !billsIncluded) continue;
+
+      const besideRent =
+        rentAt >= 0 && /^\S+[\s:=-]*(?:is|only|from|dari|是|为)?[\s:=-]*$/i.test(before.slice(rentAt));
+      const range = /^\s*(?:-|–|to|hingga)\s*(?:rm ?)?\d{3}/i.test(after);
+      if (!besideRent && OTHER_AFTER.test(after)) continue;
+
+      if (besideRent || PER_MONTH.test(after) || (match[1] && (rentAt >= 0 || range))) {
+        strong.add(value);
+      } else if (match[1]) {
+        weak.add(value);
+      }
+    }
+  }
+
+  const found = strong.size ? strong : weak;
+  return found.size === 1 ? [...found][0] : null;
+}
+
+const DEPOSIT = "(?:deposit|depo\\b|cagaran|押金)";
+const MONTH = "(?:months?|mths?|bulan|bln|个月)";
+
+function months(value: string | undefined): Part {
+  if (!value) return null;
+  const number = toNumber(value);
+  return number <= 12 ? { value: number, unit: "months" } : null;
+}
+
+function parsePart(text: string, label: string): Part {
+  const inMonths =
+    text.match(new RegExp(`(?<![\\d.+])(${NUM})\\s*${MONTH}\\s*(?:of |for )?(?:rental |rent )?${label}`, "i")) ??
+    text.match(new RegExp(`${label}[\\s:=-]*(?:is )?(${NUM})\\s*${MONTH}`, "i"));
+  if (inMonths) return months(inMonths[1]);
+
+  const inRm =
+    text.match(new RegExp(`${label}[\\s:=-]*(?:is )?rm ?(\\d{1,2},\\d{3}|\\d{2,5})(?!\\d)`, "i")) ??
+    text.match(new RegExp(`rm ?(\\d{1,2},\\d{3}|\\d{2,5})\\s*${label}(?!\\s*:?\\s*(?:\\d|rm))`, "i"));
+  return inRm ? { value: Number(inRm[1].replace(",", "")), unit: "rm" } : null;
+}
+
+function parseDeposits(text: string): Pick<Details, "security" | "advance" | "utilityDeposit"> {
+  const plus = /(?<![\d+.])(\d(?:\.\d+)?)\s*\+\s*(\d(?:\.\d+)?)(?:\s*\+\s*(\d(?:\.\d+)?))?(?![\d+])/g;
+  for (const match of text.matchAll(plus)) {
+    const start = Math.max(0, match.index - 25);
+    const nearby = text.slice(start, match.index + match[0].length + 25);
+    const next = text.slice(match.index + match[0].length);
+    if (!/deposit|\bdepo\b|cagaran|押|move[- ]?in|upfront|month|bulan/i.test(nearby)) continue;
+    if (/^\s*(?:bed)?(?:rooms?|bilik|房)/i.test(next)) continue;
+    return { security: months(match[1]), advance: months(match[2]), utilityDeposit: months(match[3]) };
+  }
+
+  const chinese = text.match(/押([\d一二两三半])\s*付([\d一二两三半])/);
+  if (chinese) {
+    return { security: months(chinese[1]), advance: months(chinese[2]), utilityDeposit: null };
+  }
+
+  return {
+    security: parsePart(text, `(?<!(?:utility|utilities|utiliti|booking) )(?:security |rental )?${DEPOSIT}(?! utilit)`),
+    advance: parsePart(text, "(?:advance(?: rental| rent)?|pendahuluan)"),
+    utilityDeposit: parsePart(text, "(?:(?:utility|utilities|utiliti) deposit|deposit utilit(?:i|y|ies)|水电押金)"),
+  };
+}
+
+const BILLS = "(?:utilit\\w*|water|electric\\w*|elektrik|letrik|air,? ?(?:dan |& ?)?api|api air|bills?\\b|\\bbil\\b|水电)";
+
+function parseUtilities(text: string): Utilities {
+  const no = [
+    `(?:exclud\\w*|\\bexcl\\b|not includ\\w*|not incl\\b|(?:tak|tidak) termasuk|不包括?|不含)[^\\n.;。\\d]{0,25}${BILLS}`,
+    `${BILLS}[^,\\n.;。\\d]{0,20}(?:exclud|\\bexcl\\b|not incl|(?:tak|tidak) termasuk|asing|不包|另计|自付)`,
+  ];
+  if (no.some((pattern) => new RegExp(pattern, "i").test(text))) return "no";
+
+  const yes = [
+    `(?<!not )(?<!(?:tak|tidak) )(?:\\binclud\\w*|\\bincl?\\b|termasuk|(?<!不)包括?|(?<!不)含)[^\\n.;。\\d]{0,30}${BILLS}`,
+    `${BILLS}[^\\n.;。\\d]{0,30}(?<!not )(?<!(?:tak|tidak) )(?:\\binclud|\\bincl?\\b|termasuk|(?<!不)包)`,
+    "\\ball[ -]in\\b(?! one)|全包",
+  ];
+  return yes.some((pattern) => new RegExp(pattern, "i").test(text)) ? "yes" : "unknown";
+}
+
+const ROOM_TYPES: [RoomType, RegExp][] = [
+  ["single", /\bsingle\b(?! (?:bed|storey|female|male|lady|ladies|person|tenant))|\bsmall room|bilik (?:kecil|bujang|single)|单人房|单房|小房/i],
+  ["medium", /\bmedium\b|\bmiddle room|\bqueen room|bilik (?:sederhana|tengah)|中房/i],
+  ["master", /\bmaster\b|bilik utama|主人房|大房|套房/i],
+  ["studio", /\bstudio\b/i],
+];
+
+function parseRoomType(text: string): RoomType {
+  const found = ROOM_TYPES.filter(([, pattern]) => pattern.test(text));
+  return found.length === 1 ? found[0][0] : "unknown";
+}
+
+function parseTenancy(text: string): number | null {
+  const period = `(${NUM})[ -]*(months?|mths?|bulan|years?|yrs?|tahun|个月|年)`;
+  const match =
+    text.match(new RegExp(`(?:minimum|\\bmin\\b|tenancy|contract|kontrak|lease|租期|合约|最少)[^\\n\\d.;,]{0,15}?${period}`, "i")) ??
+    text.match(new RegExp(`(?<![\\d.+])${period}\\s*(?:minimum|\\bmin\\b|tenancy|contract|kontrak|lease|合约|起租)`, "i"));
+  if (!match) return null;
+  const total = toNumber(match[1]) * (/^(?:y|tahun|年)/i.test(match[2]) ? 12 : 1);
+  return Number.isInteger(total) && total >= 1 && total <= 120 ? total : null;
+}
+
+function parseWalk(text: string): number | null {
+  const match =
+    text.match(/(?<!\d)(\d{1,2})[ -]*(?:minutes?|mins?|minit)\b[ -]*(?:by )?(?:walk|on foot|(?:ber)?jalan kaki)/i) ??
+    text.match(/(?:\bwalk(?:ing)?(?: distance)?|jalan kaki|步行|走路)[\s:(]*(?:about |around |only |lebih kurang |约|大约|只需)?(\d{1,2})\s*(?:min|分钟)/i);
+  const value = match ? Number(match[1]) : 0;
+  return value > 0 ? value : null;
+}
+
+const NOT_HERE = /(?:\b(?:near|nearby|to|dekat|dengan|ke|lrt|mrt|old|station|stesen)|近|靠近|到)\s*$/i;
+
+export function findArea(text: string): Area | null {
+  const matches: { area: Area; start: number; end: number }[] = [];
+  for (const area of areas) {
+    if (area.name.startsWith("Section") && (!/\bpj\b|petaling jaya|八打灵/i.test(text) || /shah alam/i.test(text))) {
+      continue;
+    }
+    for (const alias of area.aliases) {
+      const pattern = /^[a-z]/.test(alias) ? `(?<![a-z\\d])${alias}(?![a-z\\d])(?! (?:valley|lama|road))` : alias;
+      for (const match of text.matchAll(new RegExp(pattern, "gi"))) {
+        matches.push({ area, start: match.index, end: match.index + match[0].length });
+      }
+    }
+  }
+  matches.sort((a, b) => a.start - b.start || b.end - a.end);
+
+  const here: typeof matches = [];
+  let skippedEnd = -1;
+  let lastEnd = -1;
+  for (const match of matches) {
+    if (match.start < lastEnd) continue;
+    lastEnd = match.end;
+    const inSkippedList =
+      skippedEnd >= 0 && /^\s*(?:,|\/|&|、|and|dan|和)\s*$/i.test(text.slice(skippedEnd, match.start));
+    if (NOT_HERE.test(text.slice(0, match.start)) || inSkippedList) skippedEnd = match.end;
+    else here.push(match);
+  }
+
+  here.sort((a, b) => Number(!!a.area.broad) - Number(!!b.area.broad) || b.end - b.start - (a.end - a.start));
+  return here[0]?.area ?? null;
+}
+
+export function parseAd(input: string): Details {
+  const text = normalise(input);
+  const noPhones = removePhones(text);
+  return {
+    rent: parseRent(text),
+    area: findArea(text)?.name ?? null,
+    roomType: parseRoomType(text),
+    utilities: parseUtilities(text),
+    ...parseDeposits(noPhones),
+    tenancyMonths: parseTenancy(noPhones),
+    claimedWalkMin: parseWalk(noPhones),
+  };
+}
