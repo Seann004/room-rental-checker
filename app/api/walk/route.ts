@@ -17,7 +17,8 @@ export async function POST(request: Request) {
     const walk = point && stations.length ? await walkTimes(point, stations, key) : null;
     if (!point || !walk) return fail(404, "no_station", "No station found within walking range.");
     return Response.json({ ...walk, from: point.label });
-  } catch {
+  } catch (error) {
+    console.warn("Walk failed:", error instanceof Error ? error.message : error);
     return unavailable();
   }
 }

@@ -1,7 +1,8 @@
 import type { Point, Station } from "./stations";
 import type { Walk } from "./types";
 
-const BASE = "https://api.openrouteservice.org";
+const GEOCODE = "https://api.heigit.org/pelias/v1/search";
+const MATRIX = "https://api.heigit.org/openrouteservice/v2/matrix/foot-walking";
 const BOX = { minLat: 2.6, maxLat: 3.5, minLon: 101.2, maxLon: 102.0 };
 
 async function getJson(url: string, key: string, body?: unknown) {
@@ -11,7 +12,7 @@ async function getJson(url: string, key: string, body?: unknown) {
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(10_000),
   });
-  if (!response.ok) throw new Error(`openrouteservice returned ${response.status}`);
+  if (!response.ok) throw new Error(`openrouteservice returned ${response.status} for ${new URL(url).pathname}`);
   return response.json();
 }
 
@@ -25,7 +26,7 @@ export async function geocode(area: string, key: string): Promise<(Point & { lab
     "boundary.rect.min_lon": String(BOX.minLon),
     "boundary.rect.max_lon": String(BOX.maxLon),
   });
-  const data = await getJson(`${BASE}/geocode/search?${query}`, key);
+  const data = await getJson(`${GEOCODE}?${query}`, key);
   if (!Array.isArray(data?.features)) throw new Error("Unexpected geocode response");
   if (!data.features.length) return null;
 
@@ -42,7 +43,7 @@ export async function walkTimes(
   stations: Station[],
   key: string,
 ): Promise<Omit<Walk, "from"> | null> {
-  const data = await getJson(`${BASE}/v2/matrix/foot-walking`, key, {
+  const data = await getJson(MATRIX, key, {
     locations: [point, ...stations].map(({ lon, lat }) => [lon, lat]),
     sources: [0],
     destinations: stations.map((_, index) => index + 1),
