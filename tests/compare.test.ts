@@ -21,8 +21,12 @@ describe("getYearCost", () => {
     expect(getYearCost(room)).toEqual({ low: 7832, high: 7832, rent: 7800, utilities: { low: 0, high: 0 }, stampDuty: 32 });
   });
 
-  it.each(["no", "unknown"] as const)("gives a range when utilities are %s", (utilities) => {
-    expect(getYearCost({ ...room, utilities })).toMatchObject({ low: 9032, high: 10832 });
+  it("gives a range when utilities are not included", () => {
+    expect(getYearCost({ ...room, utilities: "no" })).toMatchObject({ low: 9032, high: 10832 });
+  });
+
+  it("starts from zero when utilities are unknown, as they may be included", () => {
+    expect(getYearCost({ ...room, utilities: "unknown" })).toMatchObject({ low: 7832, high: 10832 });
   });
 
   it("leaves deposits out", () => {
@@ -44,6 +48,7 @@ describe("getCheaper", () => {
   it("is too close when the ranges overlap or touch", () => {
     expect(cheaper({ rent: 800 }, { utilities: "no" })).toBe("close");
     expect(cheaper({ utilities: "no" }, { rent: 700, utilities: "unknown" })).toBe("close");
+    expect(cheaper({ rent: 700 }, { utilities: "unknown" })).toBe("close");
     expect(cheaper({}, {})).toBe("close");
     expect(getCheaper({ low: 1, high: 5 }, { low: 5, high: 9 })).toBe("close");
   });

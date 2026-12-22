@@ -13,7 +13,9 @@ export type MoveIn = { total: number; partial: boolean; deposits: number | null 
 export function getYearCost({ rent, utilities }: Details): YearCost | null {
   const stampDuty = getStampDuty(rent, 12);
   if (!rent || stampDuty === null) return null;
-  const [low, high] = utilities === "yes" ? [0, 0] : UTILITIES_A_MONTH.map((amount) => amount * 12);
+  const [least, most] = UTILITIES_A_MONTH.map((amount) => amount * 12);
+  const low = utilities === "no" ? least : 0;
+  const high = utilities === "yes" ? 0 : most;
   const fixed = rent * 12 + stampDuty;
   return { low: fixed + low, high: fixed + high, rent: rent * 12, utilities: { low, high }, stampDuty };
 }
