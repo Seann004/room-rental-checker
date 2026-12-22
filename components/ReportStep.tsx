@@ -147,16 +147,15 @@ function Questions({ questions }: { questions: string[] }) {
         {questions.map((question) => (
           <li
             key={question}
-            className={`flex flex-col justify-between gap-3 border-r border-b border-dashed border-ink p-4 ${copied === question || copied === all ? "bg-banner" : ""}`}
+            className={`border-r border-b border-dashed border-ink ${copied === question || copied === all ? "bg-banner" : ""}`}
           >
-            <p className="font-semibold">{question}</p>
             <button
               type="button"
-              className="link min-h-12 self-start font-semibold"
-              aria-label={`Copy: ${question}`}
+              className="flex h-full min-h-12 w-full cursor-pointer items-start justify-between gap-4 p-4 text-left font-semibold"
               onClick={() => copy(question)}
             >
-              {copied === question ? "Copied" : "Copy"}
+              {question}
+              <span className="shrink-0 text-blue underline">{copied === question ? "Copied" : "Copy"}</span>
             </button>
           </li>
         ))}
@@ -220,7 +219,7 @@ export function ReportStep({ details, adText, walk, onRetryWalk, onBack, onReset
                 <CostRow label="Security deposit" value={costs.security} />
                 <CostRow label="Advance rent" value={costs.advance} />
                 <CostRow label="Utility deposit" value={costs.utilityDeposit} />
-                <CostRow label="Stamp duty (estimate, separate)" value={costs.stampDuty} unknown="Add tenancy" />
+                <CostRow label="Stamp duty (estimate, separate)" value={costs.stampDuty} unknown="Length needed" />
               </dl>
             </Section>
           </div>
@@ -257,7 +256,7 @@ export function ReportStep({ details, adText, walk, onRetryWalk, onBack, onReset
         <details className="border-t border-ink px-4 py-3 text-sm sm:px-8">
           <summary className="font-semibold">About this check</summary>
           <ul className="mt-2 max-w-[65ch] list-disc space-y-1 pl-5">
-            <li>We decide which areas count as inner or outer for the rough guide. The source does not list them.</li>
+            <li>The rough guide source names Shah Alam, Kajang and Puchong as outer. The other inner and outer areas are our own choice.</li>
             {price.kind === "guide" && price.note && <li>{price.note}</li>}
             <li>
               The rough guide and the RM 100 to 250 for utilities come from{" "}

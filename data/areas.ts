@@ -2,7 +2,7 @@ export type Zone = "inner" | "outer" | null;
 
 export type Area = { name: string; aliases: string[]; zone: Zone; broad?: boolean };
 
-// Zones are our own assumption, not from the price source.
+// The price source names Shah Alam, Kajang and Puchong as outer. Other zones are our own choice.
 export const areas: Area[] = [
   { name: "KLCC", aliases: ["klcc"], zone: "inner" },
   { name: "Bukit Bintang", aliases: ["bukit bintang", "武吉免登"], zone: "inner" },

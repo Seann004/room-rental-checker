@@ -1,4 +1,4 @@
-import { findArea, removePhones } from "./parse";
+import { normalise, findArea, removePhones } from "./parse";
 import type { Details, Part, RoomType, Utilities } from "./types";
 
 export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
@@ -78,7 +78,7 @@ export async function readWithGemini(
 ): Promise<{ details: Details; adText: string }> {
   const ad =
     "text" in input
-      ? { text: removePhones(input.text) }
+      ? { text: removePhones(normalise(input.text)) }
       : { inline_data: { mime_type: input.image.mimeType, data: input.image.base64 } };
 
   const response = await fetch(

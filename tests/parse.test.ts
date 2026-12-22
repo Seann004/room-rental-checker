@@ -102,6 +102,8 @@ describe("parseAd", () => {
     ["47500 Subang, 650/mth", 650],
     ["押金1300，650/月", 650],
     ["RM100 only", null],
+    ["Rent rm1.1k", 1100],
+    ["rm 350 (before rm 450)", 350],
   ])("finds the rent in %s", (text, rent) => {
     expect(parseAd(text).rent).toBe(rent);
   });
@@ -124,8 +126,30 @@ describe("parseAd", () => {
     ["Utilities included, parking not included", "yes"],
     ["Including wifi, water and electricity", "yes"],
     ["Rent exclude water, electricity", "no"],
+    ["x termasuk bil", "no"],
+    ["水电另算", "no"],
+    ["电费自付", "no"],
+    ["incl. water", "yes"],
   ])("reads utilities in %s", (text, utilities) => {
     expect(parseAd(text).utilities).toBe(utilities);
+  });
+
+  it.each([
+    ["1 month deposit + 1 month rental", 1, 1],
+    ["Deposit 2 month + 1 month", 2, 1],
+    ["2 months security", 2, undefined],
+    ["RM500, deposit sebulan", 1, undefined],
+    ["2+1 utilities deposit, 2+1 deposit", 2, 1],
+    ["24h security RM650", undefined, undefined],
+    ["6 months + 1 month free", undefined, undefined],
+  ])("reads the deposit in %s", (text, security, advance) => {
+    const details = parseAd(text);
+    expect(details.security?.value).toBe(security);
+    expect(details.advance?.value).toBe(advance);
+  });
+
+  it.each(["012.345.6789", "(012) 345 6789", "+60 (12) 345-6789"])("removes %s", (phone) => {
+    expect(removePhones(`Call ${phone} now`)).not.toMatch(/\d/);
   });
 
   it("does not read a room count as a deposit", () => {
