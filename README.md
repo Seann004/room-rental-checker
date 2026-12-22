@@ -14,6 +14,10 @@ It reads ads in English, Malay and Chinese, then shows:
 
 Room ads leave out details that matter. The deposit may be written as "2+1+0.5", the walk to the train may be optimistic, and some ads ask for money before a viewing. This app puts those checks in one place.
 
+## Stack
+
+Next.js, React, TypeScript, Tailwind CSS and GSAP for motion. The room is built with CSS 3D transforms and the charts are SVG.
+
 ## Setup
 
 You need Node 22.12 or newer.
@@ -36,7 +40,7 @@ All keys are optional. Put them in `.env.local`.
 
 Other commands: `npm test`, `npm run lint`, `npm run build`.
 
-**Live Gemini and openrouteservice calls have not been tested yet.** The tests use mocked replies.
+Gemini and openrouteservice were checked by hand with real keys on 22 December 2026. The automated tests use mocked replies.
 
 ## How it works
 
