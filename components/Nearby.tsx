@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { RADIUS, walkMinutes, type Category, type Nearby as Places } from "@/lib/nearby";
+import { NO_HINTS, type PlaceHints } from "@/lib/place";
 import { gsap, useReveal } from "./motion";
 
 type Result<T> = { state: "done"; data: T } | { state: "error"; message: string; retry: boolean };
@@ -152,10 +153,13 @@ function summarise(status: Status<{ places: Places }>) {
   return counts.length ? `${counts.join(", ")} in ${RADIUS} m` : `Nothing found within ${RADIUS} m`;
 }
 
-export function Nearby({ area, onSummary }: { area: string | null; onSummary?: (text: string) => void }) {
+type Props = { area: string | null; hints?: PlaceHints; onSummary?: (text: string) => void };
+
+export function Nearby({ area, hints = NO_HINTS, onSummary }: Props) {
+  const { link, stations } = hints;
   const { status, retry } = usePost<{ places: Places; from: string }>(
     "/api/nearby",
-    area ? JSON.stringify({ area }) : null,
+    area || link ? JSON.stringify({ area: area ?? "", link, stations }) : null,
   );
   const summary = summarise(status);
 

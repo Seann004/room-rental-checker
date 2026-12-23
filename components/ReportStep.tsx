@@ -3,6 +3,7 @@ import { bandSource } from "@/data/bands";
 import { getCosts } from "@/lib/costs";
 import { ITEMS, type Item, type Mention, type Mentions } from "@/lib/mentions";
 import { getQuestions } from "@/lib/questions";
+import type { PlaceHints } from "@/lib/place";
 import type { Rule } from "@/lib/rules";
 import type { Details, PriceResult, RoomType, Warning } from "@/lib/types";
 import type { WalkStatus } from "./Checker";
@@ -113,13 +114,37 @@ function WalkResult({ walk, claimed, onRetry }: { walk: WalkStatus; claimed: num
         {walk.state === "none" && <p>Add an area to see the walk.</p>}
         {walk.state === "loading" && <p className="animate-pulse motion-reduce:animate-none">Finding the walk...</p>}
         {walk.state === "error" && <p>{walk.message}</p>}
-        {walk.state === "done" && (
+        {walk.state === "done" && walk.walk.unchecked && (
+          <>
+            <p className="font-semibold">
+              The ad names {walk.walk.station}, {walk.walk.line}
+            </p>
+            <p className="text-sm text-muted">
+              Only the area is known, so the walk is not checked. Put the condo or street in Area, or paste the
+              map link from the ad.
+            </p>
+          </>
+        )}
+        {walk.state === "done" && !walk.walk.unchecked && (
           <>
             <p className="font-semibold">
               About {walk.walk.minutes} min to {walk.walk.station}, {walk.walk.line}
             </p>
-            {claimed !== null && <WalkPath minutes={walk.walk.minutes} claimed={claimed} />}
-            <p className="text-sm text-muted">From the map point for {walk.walk.from}</p>
+            {walk.walk.named && (
+              <p className="font-semibold">
+                About {walk.walk.named.minutes} min to {walk.walk.named.station}, the station the ad names
+              </p>
+            )}
+            {claimed !== null && (
+              <WalkPath minutes={walk.walk.named?.minutes ?? walk.walk.minutes} claimed={claimed} />
+            )}
+            <p className="text-sm text-muted">
+              {walk.walk.precise === false
+                ? `Rough: from the middle of ${walk.walk.from}. Put the condo or street in Area for an exact walk.`
+                : walk.walk.precise
+                  ? `From ${walk.walk.from}`
+                  : `From the map point for ${walk.walk.from}`}
+            </p>
           </>
         )}
       </div>
@@ -138,13 +163,32 @@ function WalkResult({ walk, claimed, onRetry }: { walk: WalkStatus; claimed: num
   );
 }
 
+function summaryWalk(walk: WalkStatus, claimed: number | null) {
+  if (walk.state === "none") return "Add an area";
+  if (walk.state === "loading") return "Finding...";
+  if (walk.state === "error") return walk.far ? "None nearby" : walk.pathless ? "Path unclear" : "Not available";
+  const { unchecked, station, precise, minutes, named } = walk.walk;
+  if (unchecked) return `Near ${station}, not checked`;
+  const claim = !named && claimed !== null && claimed !== minutes ? `, ad says ${claimed}` : "";
+  return `${precise === false ? "Rough " : ""}${minutes} min walk${claim}`;
+}
+
 function walkPreview(walk: WalkStatus, claimed: number | null) {
-  if (walk.state === "done")
-    return claimed !== null ? `About ${walk.walk.minutes} min, ad says ${claimed}` : walk.walk.line;
-  if (claimed !== null) return `Ad says ${claimed} min`;
-  if (walk.state === "loading") return "Finding the walk...";
-  if (walk.state === "none") return "Add an area first";
-  return walk.far ? "No station within a 45 min walk" : "Not available right now";
+  if (walk.state === "done" && walk.walk.unchecked) return `Not checked. The ad names ${walk.walk.station}`;
+  if (walk.state === "done") {
+    const { named, minutes, line, precise } = walk.walk;
+    const text = named
+      ? `${named.minutes} min to ${named.station}${claimed !== null ? `, ad says ${claimed}` : ""}`
+      : claimed !== null
+        ? `About ${minutes} min, ad says ${claimed}`
+        : line;
+    return precise === false ? `Rough: ${text}` : text;
+  }
+  const claim = claimed !== null ? `, ad says ${claimed} min` : "";
+  if (walk.state === "loading") return `Finding the walk...${claim}`;
+  if (walk.state === "none") return claimed !== null ? `Ad says ${claimed} min` : "Add an area first";
+  if (walk.pathless) return `No clear path on the map${claim}`;
+  return `${walk.far ? "No station within 45 min" : "Not available right now"}${claim}`;
 }
 
 const ITEM_NAMES: Record<Item, string> = {
@@ -264,10 +308,11 @@ type Props = {
   walk: WalkStatus;
   mentions: Mentions;
   rules: Rule[];
+  hints: PlaceHints;
   onRetryWalk: () => void;
 };
 
-export function ReportStep({ details, price, warnings, walk, mentions, rules, onRetryWalk }: Props) {
+export function ReportStep({ details, price, warnings, walk, mentions, rules, hints, onRetryWalk }: Props) {
   const [commute, setCommute] = useState<string>();
   const [nearby, setNearby] = useState<string>();
   const rent = details.rent ?? 0;
@@ -277,14 +322,7 @@ export function ReportStep({ details, price, warnings, walk, mentions, rules, on
   const moveIn = noParts ? "Ask landlord" : `${costs.moveInPartial ? "At least " : ""}${rm(costs.moveIn)}`;
   const signs = `${warnings.length} warning ${warnings.length === 1 ? "sign" : "signs"}`;
   const mentioned = ITEMS.filter((item) => mentions[item].state !== "not mentioned").length;
-  const walkLine =
-    walk.state === "done"
-      ? `${walk.walk.minutes} min walk${details.claimedWalkMin !== null && details.claimedWalkMin !== walk.walk.minutes ? `, ad says ${details.claimedWalkMin}` : ""}`
-      : walk.state === "error"
-        ? walk.far
-          ? "None nearby"
-          : "Not available"
-        : { none: "Add an area", loading: "Finding..." }[walk.state];
+  const walkLine = summaryWalk(walk, details.claimedWalkMin);
   const monthly = {
     yes: `${rm(rent)} a month, utilities included`,
     no: `${rm(rent)} + RM 100 to 250 utilities`,
@@ -363,10 +401,10 @@ export function ReportStep({ details, price, warnings, walk, mentions, rules, on
         <WalkResult walk={walk} claimed={details.claimedWalkMin} onRetry={onRetryWalk} />
       </Drawer>
       <Drawer id="commute" title="Commute" preview={commute ?? (details.area ? undefined : "Add an area first")}>
-        <Commute area={details.area} onSummary={setCommute} />
+        <Commute area={details.area} hints={hints} onSummary={setCommute} />
       </Drawer>
       <Drawer id="nearby" title="Nearby" preview={nearby ?? (details.area ? undefined : "Add an area first")}>
-        <Nearby area={details.area} onSummary={setNearby} />
+        <Nearby area={details.area} hints={hints} onSummary={setNearby} />
       </Drawer>
       <Drawer id="ad" title="In the ad" preview={`${mentioned} of ${ITEMS.length} items mentioned`}>
         <InTheAd mentions={mentions} />

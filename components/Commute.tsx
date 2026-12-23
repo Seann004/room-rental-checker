@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { NO_HINTS, type PlaceHints } from "@/lib/place";
 import type { Journey, Leg } from "@/lib/transit";
 import { gsap, useReveal } from "./motion";
 import { usePost, type Status } from "./Nearby";
@@ -149,14 +150,17 @@ function summarise(status: Status<Journey>, area: string | null, destination: st
   return "Add your office to see it";
 }
 
-export function Commute({ area, onSummary }: { area: string | null; onSummary?: (text: string) => void }) {
+type Props = { area: string | null; hints?: PlaceHints; onSummary?: (text: string) => void };
+
+export function Commute({ area, hints = NO_HINTS, onSummary }: Props) {
+  const { link, stations } = hints;
   const destination = useSyncExternalStore(subscribe, readDestination, () => null);
   const [editing, setEditing] = useState(false);
   const { status, retry } = usePost<Journey>(
     "/api/commute",
-    area && destination && !editing ? JSON.stringify({ from: area, to: destination }) : null,
+    (area || link) && destination && !editing ? JSON.stringify({ from: area ?? "", to: destination, link, stations }) : null,
   );
-  const summary = summarise(status, area, destination);
+  const summary = summarise(status, area || link, destination);
 
   useEffect(() => {
     onSummary?.(summary);
