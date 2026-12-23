@@ -454,7 +454,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
         </main>
       </div>
       <div
-        className={`order-first ${room ? "h-[180px] sm:h-[300px]" : "h-[270px] sm:h-[380px]"} lg:fixed lg:inset-0 lg:h-auto *:size-full`}
+        className={`order-first ${room || step === "details" ? "h-[180px] sm:h-[300px]" : "h-[270px] sm:h-[380px]"} lg:fixed lg:inset-0 lg:h-auto *:size-full`}
       >
         <Scene
           type={look.roomType}

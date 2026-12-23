@@ -73,7 +73,7 @@ function Price({ price, rent, area, roomType }: { price: PriceResult; rent: numb
       <RangeBar low={price.low} high={price.high} rent={rent} />
       {price.kind === "guide" ? (
         <p className="text-sm text-muted">
-          Rough guide:{" "}
+          Rough guide{price.basis && ` for ${price.basis}`}:{" "}
           <a className="link" href={price.source} target="_blank" rel="noreferrer">
             SPEEDHOME
           </a>
