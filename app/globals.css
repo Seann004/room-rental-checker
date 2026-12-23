@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-archivo), Arial, sans-serif;
+  --font-sans: var(--font-josefin), Arial, sans-serif;
 }
 
 @theme {
@@ -29,8 +29,7 @@
   h1,
   h2,
   .sign {
-    font-weight: 800;
-    font-stretch: 75%;
+    font-weight: 700;
   }
 
   h1:focus {

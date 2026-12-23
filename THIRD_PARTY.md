@@ -28,9 +28,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Archivo font
+## Josefin Sans font
 
-`app/fonts/archivo.woff2` is Archivo by The Archivo Project Authors, taken from the npm package `@fontsource-variable/archivo` 5.3.1. It is under the SIL Open Font License 1.1. The full licence is in `app/fonts/OFL.txt`.
+Josefin Sans by Santiago Orozco (The Josefin Sans Project Authors) is loaded with `next/font/google`, which downloads it at build time and serves it from this app. It is under the SIL Open Font License 1.1. The full licence is in `app/fonts/OFL.txt`.
 
 ## GSAP
 
