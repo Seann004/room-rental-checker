@@ -40,6 +40,8 @@ export type PriceResult =
       source: string;
       date: string;
       note: string;
+      // Empty when the guide is for this room type and zone, otherwise what it covers instead.
+      basis: string;
     }
   | { kind: "none" };
 

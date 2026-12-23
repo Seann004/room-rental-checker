@@ -63,15 +63,25 @@ describe("comparePrice", () => {
   });
 
   it.each([
-    { area: "Cheras" },
-    { area: "Somewhere else" },
-    { area: null },
-    { rent: null },
-    { roomType: "medium" as const },
-    { roomType: "unknown" as const },
-  ])("has no result for %o", (change) => {
-    expect(comparePrice({ ...base, ...change }, [])).toEqual({ kind: "none" });
+    [{ roomType: "medium" as const }, 700, 1400, "single to master rooms"],
+    [{ area: "Cheras" }, 550, 1000, "all of the Klang Valley"],
+    [{ area: "Somewhere else", roomType: "master" as const }, 700, 1400, "all of the Klang Valley"],
+    [{ area: "Kajang", roomType: "medium" as const }, 550, 1100, "single to master rooms"],
+    [{ area: "Cheras", roomType: "medium" as const }, 550, 1400, "single to master rooms, all of the Klang Valley"],
+  ])("widens the guide for %o", (change, low, high, basis) => {
+    expect(comparePrice({ ...base, ...change }, [])).toMatchObject({ kind: "guide", low, high, basis });
   });
+
+  it("says nothing extra when the guide fits exactly", () => {
+    expect(comparePrice(base, [])).toMatchObject({ basis: "" });
+  });
+
+  it.each([{ area: null }, { rent: null }, { roomType: "studio" as const }, { roomType: "unknown" as const }])(
+    "has no result for %o",
+    (change) => {
+      expect(comparePrice({ ...base, ...change }, [])).toEqual({ kind: "none" });
+    },
+  );
 });
 
 describe("getCosts", () => {
