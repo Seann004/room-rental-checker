@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { areas } from "@/data/areas";
 import type { Details, Part, RoomType, Utilities } from "@/lib/types";
 import { Title } from "./Title";
@@ -37,24 +38,34 @@ const UTILITIES: [Utilities, string][] = [
 
 const show = (value: number | null | undefined) => (value == null ? "" : String(value));
 
+const amount = (value: string, unit: Unit) =>
+  unit === "rm" ? `RM ${value}` : `${value} month${value === "1" ? "" : "s"}`;
+
 // Blank gives null, bad input gives NaN.
 function toNumber(value: string): number | null {
   const clean = value.replace(/rm|[\s,]/gi, "");
   if (!clean) return null;
-  return /^\d+(\.\d+)?$/.test(clean) ? Number(clean) : NaN;
+  return /^(\d+(\.\d*)?|\.\d+)$/.test(clean) ? Number(clean) : NaN;
 }
 
-function findErrors(form: Form): Partial<Record<NumberName, string>> {
+const TOO_MANY = "That is over 12 months.";
+
+function findErrors(form: Form, units: Record<PartName, Unit>): Partial<Record<NumberName, string>> {
   const errors: Partial<Record<NumberName, string>> = {};
   const rent = toNumber(form.rent);
-  if (!rent) errors.rent = "Enter the monthly rent to continue.";
-  else if (rent > 100000) errors.rent = "Check this amount.";
+  if (rent === null) errors.rent = "Enter the monthly rent to continue.";
+  else if (Number.isNaN(rent)) errors.rent = "Enter a number.";
+  else if (rent < 50 || rent > 100000) errors.rent = "Check this amount.";
   const months = toNumber(form.tenancyMonths);
   if (months !== null && !(Number.isInteger(months) && months >= 1 && months <= 120)) {
     errors.tenancyMonths = "Enter 1 to 120 months.";
   }
   for (const [name] of PARTS) {
-    if (Number.isNaN(toNumber(form[name]))) errors[name] = "Enter a number.";
+    const value = toNumber(form[name]);
+    if (Number.isNaN(value)) errors[name] = "Enter a number.";
+    else if (value !== null && units[name] === "months" && value > 12) {
+      errors[name] = TOO_MANY;
+    }
   }
   return errors;
 }
@@ -64,12 +75,14 @@ function Field({
   label,
   missing,
   error,
+  fix,
   children,
 }: {
   id: string;
   label: string;
   missing: boolean;
   error?: string;
+  fix?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -83,7 +96,7 @@ function Field({
       {children}
       {error && (
         <p id={`${id}-error`} className="mt-1 text-sm font-semibold text-red">
-          {error}
+          {error} {fix}
         </p>
       )}
     </div>
@@ -158,7 +171,14 @@ export function DetailsStep({ details, adText, onLook, onBack, onCheck }: Props)
     utilityDeposit: details.utilityDeposit?.unit ?? "months",
   });
   const [submitted, setSubmitted] = useState(false);
-  const errors = submitted ? findErrors(form) : {};
+  const [moreOpen, setMoreOpen] = useState(false);
+  const errors = submitted ? findErrors(form, units) : {};
+  const valid = (name: NumberName) => Number.isFinite(toNumber(form[name]) ?? NaN);
+  const filled = PARTS.filter(([name]) => valid(name)).map(
+    ([name, label]) => `${label.split(" ")[0]} ${amount(form[name], units[name])}`,
+  );
+  if (valid("tenancyMonths")) filled.push(`${form.tenancyMonths} month tenancy`);
+  const missing = PARTS.length + 1 - filled.length;
 
   function set(change: Partial<Form>) {
     const next = { ...form, ...change };
@@ -188,9 +208,10 @@ export function DetailsStep({ details, adText, onLook, onBack, onCheck }: Props)
   function submit(event: React.FormEvent) {
     event.preventDefault();
     setSubmitted(true);
-    const found = findErrors(form);
+    const found = findErrors(form, units);
     const order: NumberName[] = ["rent", "tenancyMonths", "security", "advance", "utilityDeposit"];
     const first = order.find((name) => found[name]);
+    if (first && first !== "rent") flushSync(() => setMoreOpen(true));
     if (first) document.getElementById(first)?.focus();
     else onCheck(getDetails());
   }
@@ -216,21 +237,6 @@ export function DetailsStep({ details, adText, onLook, onBack, onCheck }: Props)
         <summary className="font-semibold">Original ad</summary>
         <p className="mt-2 max-h-60 overflow-y-auto break-words whitespace-pre-wrap">{adText}</p>
       </details>
-      <Choices
-        name="roomType"
-        label="Room type"
-        options={ROOM_TYPES}
-        value={form.roomType}
-        onChange={(roomType) => set({ roomType })}
-      />
-      <Choices
-        name="utilities"
-        label="Utilities included"
-        options={UTILITIES}
-        value={form.utilities}
-        onChange={(utilities) => set({ utilities })}
-      />
-
       <div className="grid gap-6 sm:grid-cols-2">
         <Field id="rent" label="Monthly rent (RM)" missing={!form.rent} error={errors.rent}>
           {numberInput("rent")}
@@ -252,29 +258,88 @@ export function DetailsStep({ details, adText, onLook, onBack, onCheck }: Props)
           </datalist>
         </Field>
       </div>
+      <Choices
+        name="roomType"
+        label="Room type"
+        options={ROOM_TYPES}
+        value={form.roomType}
+        onChange={(roomType) => set({ roomType })}
+      />
+      <Choices
+        name="utilities"
+        label="Utilities included"
+        options={UTILITIES}
+        value={form.utilities}
+        onChange={(utilities) => set({ utilities })}
+      />
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        {PARTS.map(([name, label]) => (
-          <Field key={name} id={name} label={label} missing={!form[name]} error={errors[name]}>
-            <div className="flex gap-2">
-              <div className="min-w-0 flex-1">{numberInput(name)}</div>
-              <Choices<Unit>
-                compact
-                name={`${name}-unit`}
-                label={`${label} unit`}
-                options={[
-                  ["months", "months"],
-                  ["rm", "RM"],
-                ]}
-                value={units[name]}
-                onChange={(unit) => setUnits((current) => ({ ...current, [name]: unit }))}
-              />
-            </div>
+      <div className="rounded-md border border-line">
+        <button
+          type="button"
+          aria-expanded={moreOpen}
+          aria-controls="deposits"
+          className="flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left"
+          onClick={() => setMoreOpen(!moreOpen)}
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Deposits and tenancy</span>
+            <span className="block text-sm text-muted">
+              {[...filled, missing && `${missing} missing`].filter(Boolean).join(" · ")}
+            </span>
+          </span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={`size-5 shrink-0 text-accent transition-transform duration-150 motion-reduce:transition-none ${moreOpen ? "rotate-180" : ""}`}
+          >
+            <path d="M4 7.5l6 6 6-6" />
+          </svg>
+        </button>
+        <div id="deposits" hidden={!moreOpen} className="grid gap-6 border-t border-line p-3 pl-4 sm:grid-cols-2">
+          {PARTS.map(([name, label]) => (
+            <Field
+              key={name}
+              id={name}
+              label={label}
+              missing={!form[name]}
+              error={errors[name]}
+              fix={
+                errors[name] === TOO_MANY && (
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => setUnits((current) => ({ ...current, [name]: "rm" }))}
+                  >
+                    Use RM
+                  </button>
+                )
+              }
+            >
+              <div className="flex gap-2">
+                <div className="min-w-0 flex-1">{numberInput(name)}</div>
+                <Choices<Unit>
+                  compact
+                  name={`${name}-unit`}
+                  label={`${label} unit`}
+                  options={[
+                    ["months", "months"],
+                    ["rm", "RM"],
+                  ]}
+                  value={units[name]}
+                  onChange={(unit) => setUnits((current) => ({ ...current, [name]: unit }))}
+                />
+              </div>
+            </Field>
+          ))}
+          <Field id="tenancyMonths" label="Tenancy (months)" missing={!form.tenancyMonths} error={errors.tenancyMonths}>
+            {numberInput("tenancyMonths")}
           </Field>
-        ))}
-        <Field id="tenancyMonths" label="Tenancy (months)" missing={!form.tenancyMonths} error={errors.tenancyMonths}>
-          {numberInput("tenancyMonths")}
-        </Field>
+        </div>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">

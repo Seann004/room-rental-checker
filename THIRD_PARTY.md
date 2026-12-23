@@ -28,10 +28,18 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Archivo font
+## Josefin Sans font
 
-`app/fonts/archivo.woff2` is Archivo by The Archivo Project Authors, taken from the npm package `@fontsource-variable/archivo` 5.3.1. It is under the SIL Open Font License 1.1. The full licence is in `app/fonts/OFL.txt`.
+Josefin Sans by Santiago Orozco (The Josefin Sans Project Authors) is loaded with `next/font/google`, which downloads it at build time and serves it from this app. It is under the SIL Open Font License 1.1. The full licence is in `app/fonts/OFL.txt`.
 
 ## GSAP
 
 `gsap` 3.15.1 and `@gsap/react` 2.1.2, Copyright GreenSock. All rights reserved. They are installed from npm under GreenSock's standard "no charge" licence: https://gsap.com/standard-license. This is free for commercial sites but is not an open source licence.
+
+## Leaflet
+
+`leaflet` 1.9.4, Copyright (c) 2010-2023 Volodymyr Agafonkin and (c) 2010-2011 CloudMade, under the BSD 2-Clause License. The full licence is in `node_modules/leaflet/LICENSE` and is kept in the bundled CSS and JavaScript.
+
+## OpenStreetMap map tiles
+
+The pin map shows tiles from tile.openstreetmap.org, © OpenStreetMap contributors, under the Open Database License. Use follows the OpenStreetMap tile usage policy: https://operations.osmfoundation.org/policies/tiles/. A busy public deployment should move to a paid or self-hosted tile service.

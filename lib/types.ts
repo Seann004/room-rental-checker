@@ -40,6 +40,8 @@ export type PriceResult =
       source: string;
       date: string;
       note: string;
+      // Empty when the guide is for this room type and zone, otherwise what it covers instead.
+      basis: string;
     }
   | { kind: "none" };
 
@@ -60,4 +62,11 @@ export type Walk = {
   minutes: number;
   metres: number;
   from: string;
+  // False when the walk starts from the middle of an area.
+  precise?: boolean;
+  // The station the ad names, when it is not the closest.
+  named?: { station: string; line: string; minutes: number };
+  // Only the area is known, so the room is placed at the station the ad names.
+  unchecked?: boolean;
+  start?: { lat: number; lon: number };
 };

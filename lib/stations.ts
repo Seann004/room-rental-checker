@@ -4,9 +4,9 @@ export type Point = { lat: number; lon: number };
 export type Station = Point & { name: string; line: string };
 
 const MAX_KM = 5;
-const RENAMED: Record<string, string> = { PWTC: "WTC KL", Maharajalela: "Merdeka 118" };
+export const RENAMED: Record<string, string> = { PWTC: "WTC KL", Maharajalela: "Merdeka 118" };
 
-function distanceKm(a: Point, b: Point): number {
+export function distanceKm(a: Point, b: Point): number {
   const rad = Math.PI / 180;
   const h =
     Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +

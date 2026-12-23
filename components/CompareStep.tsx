@@ -1,46 +1,48 @@
-import { useRef } from "react";
 import { bandSource } from "@/data/bands";
-import { getCheaper, getMoveIn, getYearCost, walkHours, type Range, type YearCost } from "@/lib/compare";
-import { getRoomChecks, type Room } from "./Checker";
-import { gsap, useReveal } from "./motion";
+import { getCheapest, getMoveIn, getYearCost, walkHours, type Range, type YearCost } from "@/lib/compare";
+import { MAX_ROOMS } from "@/lib/shortlist";
+import { getRoomChecks, roomName, type Room } from "./Checker";
 import { rm } from "./ReportStep";
 import { Scene } from "./Scene";
 import { Title } from "./Title";
 
-const NAMES = ["Room A", "Room B"] as const;
-const VERDICTS = {
-  a: "Room A costs less",
-  b: "Room B costs less",
-  close: "Too close to call",
-  unknown: "Ask landlord",
-};
+const LETTERS = "ABCDE";
+const COLUMNS = ["", "", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4", "lg:grid-cols-5"];
+const BARS = ["bg-oak shadow-[0_5px_0_#a5835c]", "bg-accent shadow-[0_5px_0_#16303a]"];
 
 const span = ({ low, high }: Range) => (low === high ? rm(low) : `${rm(low)} to ${rm(high)}`);
 
-// Both rooms on one scale. An overlap means too close to call.
+function getVerdict(costs: (YearCost | null)[]) {
+  const cheapest = getCheapest(costs);
+  if (!cheapest) return "Ask landlord";
+  if (cheapest.length === costs.length) return "Too close to call";
+  if (cheapest.length > 1) return `Rooms ${cheapest.map((index) => LETTERS[index]).join(" and ")} cost least`;
+  return `${roomName(cheapest[0])} costs ${costs.length > 2 ? "least" : "less"}`;
+}
+
+// The cheapest rooms get the dark bar.
 function CostBars({ costs }: { costs: YearCost[] }) {
-  const bars = useRef<HTMLDivElement>(null);
-  useReveal(bars, () => {
-    gsap.from(".bar", { scaleX: 0, duration: 0.5, stagger: 0.1, ease: "power2.out" });
-  });
-  const start = Math.min(...costs.map((cost) => cost.low));
-  const size = Math.max(...costs.map((cost) => cost.high)) - start || 1;
+  const most = Math.max(...costs.map((cost) => cost.high)) || 1;
+  const cheapest = getCheapest(costs) ?? [];
+  const lead = cheapest.length < costs.length ? cheapest : [];
   return (
-    <div ref={bars} aria-hidden="true" className="my-5 space-y-3">
+    <div aria-hidden="true" className="my-5 space-y-3">
       {costs.map((cost, index) => (
         <div key={index} className="flex items-center gap-3">
-          <span className="sign w-4 text-lg leading-5">{"AB"[index]}</span>
+          <span className="sign w-4 text-lg leading-5">{LETTERS[index]}</span>
           <div className="relative h-5 flex-1 rounded-sm bg-[#e6dccd] shadow-[inset_0_2px_3px_rgb(75_58_42/0.25)]">
             <div
-              className={`bar absolute -top-1 h-5 min-w-2 origin-left ${index ? "bg-accent shadow-[0_5px_0_#16303a]" : "bg-oak shadow-[0_5px_0_#a5835c]"}`}
-              style={{
-                left: `${2 + ((cost.low - start) / size) * 94}%`,
-                width: `${((cost.high - cost.low) / size) * 94}%`,
-              }}
-            />
+              className={`absolute -top-1 left-0 flex h-5 ${BARS[lead.includes(index) ? 1 : 0]}`}
+              style={{ width: `${(cost.high / most) * 100}%` }}
+            >
+              <span className="ml-auto h-full bg-paper/55" style={{ width: `${(1 - cost.low / cost.high) * 100}%` }} />
+            </div>
           </div>
         </div>
       ))}
+      {costs.some((cost) => cost.low !== cost.high) && (
+        <p className="text-sm text-muted">The light end is the utilities range.</p>
+      )}
     </div>
   );
 }
@@ -54,19 +56,28 @@ function Row({
   title: string;
   note?: React.ReactNode;
   live?: boolean;
-  children: [React.ReactNode, React.ReactNode];
+  children: React.ReactNode[];
 }) {
+  const tagged = children.length > 2;
   return (
     <tbody className="border-t border-edge">
       <tr>
-        <th scope="rowgroup" colSpan={2} className="px-4 pt-6 text-left font-normal sm:px-8">
-          <h2 className="text-2xl leading-7">{title}</h2>
-          {note}
+        <th scope="rowgroup" colSpan={children.length} className="pt-6 text-left font-normal">
+          {/* Stays in view while the columns scroll sideways on phones. */}
+          <div className="sticky left-0 max-w-[calc(100vw-1.5rem)] px-4 sm:max-w-[calc(100vw-3rem)] sm:px-8">
+            <h2 className="text-2xl leading-7">{title}</h2>
+            {note}
+          </div>
         </th>
       </tr>
       <tr aria-live={live ? "polite" : undefined}>
         {children.map((child, index) => (
           <td key={index} className="px-4 pt-2 pb-6 align-top sm:px-8">
+            {tagged && (
+              <span aria-hidden="true" className="sign mb-1 block text-lg leading-5 text-muted">
+                {LETTERS[index]}
+              </span>
+            )}
             {child}
           </td>
         ))}
@@ -112,13 +123,27 @@ function MoveIn({ room }: { room: Room }) {
 }
 
 function WalkTime({ room, onRetry }: { room: Room; onRetry: () => void }) {
+  const claimed = room.details.claimedWalkMin;
+  return (
+    <>
+      <Walked room={room} onRetry={onRetry} />
+      {claimed !== null && <p className="mt-2">Ad says {claimed} min</p>}
+    </>
+  );
+}
+
+function Walked({ room, onRetry }: { room: Room; onRetry: () => void }) {
   const { walk } = room;
   if (walk.state === "none") return <Big>Ask landlord</Big>;
-  if (walk.state === "loading") return <p>Finding the walk...</p>;
+  if (walk.state === "loading") return <p className="animate-pulse motion-reduce:animate-none">Finding the walk...</p>;
   if (walk.state === "error") {
     return (
       <>
-        <p>{walk.message}</p>
+        {walk.pathless || walk.far ? (
+          <Big>{walk.pathless ? "Path unclear" : "None nearby"}</Big>
+        ) : (
+          <p>{walk.message}</p>
+        )}
         {walk.retry && (
           <button type="button" className="secondary press mt-3" onClick={onRetry}>
             Try again
@@ -127,6 +152,13 @@ function WalkTime({ room, onRetry }: { room: Room; onRetry: () => void }) {
       </>
     );
   }
+  if (walk.walk.unchecked)
+    return (
+      <>
+        <Big>Not checked</Big>
+        <p className="mt-2 font-semibold">Ad names {walk.walk.station}</p>
+      </>
+    );
   return (
     <>
       <Big>About {walk.walk.minutes} min</Big>
@@ -134,105 +166,157 @@ function WalkTime({ room, onRetry }: { room: Room; onRetry: () => void }) {
         {walk.walk.station}, {walk.walk.line}
       </p>
       <p>About {walkHours(walk.walk.minutes)} hours a year</p>
+      {walk.walk.precise === false && <p className="text-sm text-muted">Rough: from the middle of the area</p>}
     </>
   );
 }
 
 type Props = {
-  rooms: [Room, Room];
-  onReport: (slot: 0 | 1) => void;
-  onReplace: (slot: 0 | 1) => void;
+  rooms: Room[];
+  onReport: (key: string) => void;
+  onReplace: (key: string) => void;
   onRetryWalk: (room: Room) => void;
-  onBack: () => void;
+  onEdit: (key: string) => void;
+  onRemove: (key: string) => void;
+  onAdd: () => void;
   onReset: () => void;
 };
 
-export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onBack, onReset }: Props) {
-  const warnings = rooms.map((room) => getRoomChecks(room).warnings.length);
+export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, onRemove, onAdd, onReset }: Props) {
+  const checks = rooms.map(getRoomChecks);
+  const warnings = checks.map((check) => check.warnings.length);
+  const ruled = checks.some((check) => check.rules.length);
   const costs = rooms.map((room) => getYearCost(room.details));
   const known = costs.filter((cost) => cost !== null);
   const hasWalk = rooms.some((room) => room.walk.state === "done");
+  const many = rooms.length > 2;
 
   return (
     <div className="pb-14">
-      <div className="grid gap-1.5 bg-paper sm:grid-cols-2">
-        {rooms.map((room, slot) => (
-          <div key={slot} className={`${slot ? "h-[232px]" : "h-[200px]"} sm:h-[380px] *:size-full`}>
+      {/* Below sm, three or more scenes would cost a full screen of scrolling. */}
+      <div
+        className={
+          many
+            ? `hidden snap-x snap-mandatory gap-1.5 overflow-x-auto bg-paper sm:flex lg:grid ${COLUMNS[rooms.length]}`
+            : "grid grid-cols-2 gap-1.5 bg-paper"
+        }
+      >
+        {rooms.map((room, index) => (
+          <div
+            key={room.key}
+            className={`${many ? "w-[46vw] shrink-0 snap-start lg:w-auto" : "h-[120px]"} sm:h-[380px] *:size-full`}
+          >
             <Scene
               type={room.details.roomType}
               utilities={room.details.utilities}
-              warnings={warnings[slot]}
-              step={slot + 1}
-              name={NAMES[slot]}
+              warnings={warnings[index]}
+              step={(index % 2) + 1}
+              name={roomName(index)}
             />
           </div>
         ))}
       </div>
-      <div className="relative z-10 mx-auto -mt-8 max-w-[1040px] px-3 sm:px-6">
+      <div className={`relative z-10 mx-auto max-w-[1040px] px-3 sm:-mt-8 sm:px-6 ${many ? "mt-3" : "-mt-8"}`}>
         <div className="sheet">
           <div className="p-4 pt-6 sm:p-8">
             <p className="sign mb-4 text-xl">Room Rental Checker</p>
-            <Title>Room A or room B?</Title>
+            <Title>{many ? "Which room?" : "Room A or room B?"}</Title>
+            {many && <p className="mt-2 text-muted sm:hidden">Swipe to see all {rooms.length} rooms →</p>}
           </div>
-          <table className="w-full table-fixed">
-            <thead className="border-t border-edge">
-              <tr>
-                {rooms.map(({ details }, slot) => (
-                  <th key={slot} scope="col" className="px-4 py-5 text-left align-top font-normal break-words sm:px-8">
-                    <span className="sign block text-2xl leading-7">{NAMES[slot]}</span>
-                    {rm(details.rent ?? 0)} a month{details.area && ` in ${details.area}`}
-                  </th>
+          <div className={many ? "snap-x snap-mandatory overflow-x-auto overscroll-x-contain" : undefined}>
+            <table className="w-full table-fixed" style={many ? { minWidth: `${rooms.length * 10.5}rem` } : undefined}>
+              <thead className="border-t border-edge">
+                <tr>
+                  {rooms.map((room, index) => (
+                    <th
+                      key={room.key}
+                      scope="col"
+                      className="snap-start py-5 pr-1 pl-4 text-left align-top font-normal break-words sm:pl-8"
+                    >
+                      <div className="flex items-start justify-between gap-1">
+                        <span className="sign block text-2xl leading-7">{roomName(index)}</span>
+                        <button
+                          type="button"
+                          className="-mt-2.5 grid size-11 shrink-0 place-items-center rounded-full text-2xl leading-none text-muted hover:bg-sand hover:text-red"
+                          aria-label={`Remove ${roomName(index)}`}
+                          onClick={() => onRemove(room.key)}
+                        >
+                          <span aria-hidden="true">×</span>
+                        </button>
+                      </div>
+                      {rm(room.details.rent ?? 0)} a month{room.details.area && ` in ${room.details.area}`}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <Row
+                title="12 month cost"
+                note={
+                  <>
+                    <p className="sign mt-1 text-[34px] leading-9">{getVerdict(costs)}</p>
+                    {known.length === rooms.length && <CostBars costs={known} />}
+                  </>
+                }
+              >
+                {rooms.map((room, index) => (
+                  <Cost key={room.key} room={room} cost={costs[index]} />
                 ))}
-              </tr>
-            </thead>
-            <Row
-              title="12 month cost"
-              note={
-                <>
-                  <p className="sign mt-1 text-[34px] leading-9">{VERDICTS[getCheaper(costs[0], costs[1])]}</p>
-                  {known.length === 2 && <CostBars costs={known} />}
-                </>
-              }
-            >
-              {[
-                <Cost key="a" room={rooms[0]} cost={costs[0]} />,
-                <Cost key="b" room={rooms[1]} cost={costs[1]} />,
-              ]}
-            </Row>
-            <Row title="Cash needed to move in" note={<p>Separate from the 12 month cost</p>}>
-              {[<MoveIn key="a" room={rooms[0]} />, <MoveIn key="b" room={rooms[1]} />]}
-            </Row>
-            <Row
-              title="Walk to the train"
-              live
-              note={hasWalk && <p>Yearly hours: 44 weeks x 5 days x 2 trips</p>}
-            >
-              {[
-                <WalkTime key="a" room={rooms[0]} onRetry={() => onRetryWalk(rooms[0])} />,
-                <WalkTime key="b" room={rooms[1]} onRetry={() => onRetryWalk(rooms[1])} />,
-              ]}
-            </Row>
-            <Row title="Warning signs">
-              {[
-                <Big key="a">{warnings[0] || "None found"}</Big>,
-                <Big key="b">{warnings[1] || "None found"}</Big>,
-              ]}
-            </Row>
-          </table>
-          <div className="grid grid-cols-2 border-t border-edge">
-            {([0, 1] as const).map((slot) => (
-              <div key={slot} className="flex flex-col items-start gap-3 px-4 py-6 sm:flex-row sm:px-8">
-                <button type="button" className="secondary press" onClick={() => onReport(slot)}>
-                  Room {"AB"[slot]} report
-                </button>
-                <button type="button" className="secondary press" onClick={() => onReplace(slot)}>
-                  Replace {"AB"[slot]}
-                </button>
-              </div>
-            ))}
+              </Row>
+              <Row title="Cash needed to move in" note={<p>Separate from the 12 month cost</p>}>
+                {rooms.map((room) => (
+                  <MoveIn key={room.key} room={room} />
+                ))}
+              </Row>
+              <Row
+                title="Walk to the train"
+                live
+                note={hasWalk && <p>Yearly hours: 44 weeks x 5 days x 2 trips</p>}
+              >
+                {rooms.map((room) => (
+                  <WalkTime key={room.key} room={room} onRetry={() => onRetryWalk(room)} />
+                ))}
+              </Row>
+              <Row title="Warning signs">
+                {rooms.map((room, index) => (
+                  <Big key={room.key}>{warnings[index] || "None found"}</Big>
+                ))}
+              </Row>
+              {ruled && (
+                <Row title="House rules">
+                  {rooms.map((room, index) => (
+                    <p key={room.key} className="font-semibold">
+                      {checks[index].rules.map((rule) => rule.label).join(", ") || "None stated"}
+                    </p>
+                  ))}
+                </Row>
+              )}
+              <tbody className="border-t border-edge">
+                <tr>
+                  {rooms.map((room, index) => (
+                    <td key={room.key} className="px-4 py-6 align-top sm:px-8">
+                      <button type="button" className="secondary press" onClick={() => onReport(room.key)}>
+                        Report {LETTERS[index]}
+                      </button>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm">
+                        <button type="button" className="link min-h-11" onClick={() => onEdit(room.key)}>
+                          Edit {LETTERS[index]}
+                        </button>
+                        <span aria-hidden="true" className="text-muted">
+                          ·
+                        </span>
+                        <button type="button" className="link min-h-11" onClick={() => onReplace(room.key)}>
+                          Replace {LETTERS[index]}
+                        </button>
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div className="space-y-1 border-t border-edge p-4 text-sm text-muted sm:px-8">
-            <p>Only the ads were checked. The pictures are example rooms. View both before you pay.</p>
+          <details className="border-t border-edge p-4 text-sm text-muted sm:px-8">
+            <summary className="font-semibold">About these numbers</summary>
+            <p className="mt-2">Only the ads were checked. The pictures are example rooms. View every room before you pay.</p>
             <p>
               Utilities: RM 100 to 250 a month,{" "}
               <a className="link" href={bandSource.url} target="_blank" rel="noreferrer">
@@ -241,11 +325,15 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onBack, o
               , {bandSource.date}
             </p>
             {hasWalk && <p>© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors</p>}
-          </div>
+          </details>
           <div className="flex flex-col gap-3 border-t border-edge p-4 sm:flex-row sm:px-8 sm:py-6">
-            <button type="button" className="secondary press" onClick={onBack}>
-              Back
-            </button>
+            {rooms.length < MAX_ROOMS ? (
+              <button type="button" className="primary press" onClick={onAdd}>
+                Add room {LETTERS[rooms.length]}
+              </button>
+            ) : (
+              <p className="text-muted sm:self-center">{MAX_ROOMS} rooms is the most. Remove one to add another.</p>
+            )}
             <button type="button" className="secondary press" onClick={onReset}>
               Start again
             </button>

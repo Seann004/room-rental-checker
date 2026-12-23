@@ -34,4 +34,12 @@ export function getCheaper(a: Range | null, b: Range | null): "a" | "b" | "close
   return "close";
 }
 
+// Rooms that could still be the cheapest: each starts at or below the lowest top of any range.
+export function getCheapest(costs: (Range | null)[]): number[] | null {
+  if (!costs.length || costs.some((cost) => cost === null)) return null;
+  const known = costs as Range[];
+  const top = Math.min(...known.map((cost) => cost.high));
+  return known.flatMap((cost, index) => (cost.low <= top ? [index] : []));
+}
+
 export const walkHours = (minutes: number) => Math.round((minutes * WALKS_A_YEAR) / 60);

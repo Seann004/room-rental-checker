@@ -30,16 +30,22 @@ export function comparePrice(details: Details, listings: Listing[]): PriceResult
     };
   }
 
-  const zone = findArea(area)?.zone;
-  const band = bands.find((item) => item.zone === zone && item.roomType === roomType);
-  if (!band) return { kind: "none" };
+  // A medium room sits between single and master. An area with no zone gets the range for both zones.
+  const types: string[] = roomType === "medium" ? ["single", "master"] : [roomType];
+  const zone = findArea(area)?.zone ?? null;
+  const picked = bands.filter((band) => types.includes(band.roomType) && (!zone || band.zone === zone));
+  if (!picked.length) return { kind: "none" };
+  const low = Math.min(...picked.map((band) => band.low));
+  const high = Math.max(...picked.map((band) => band.high));
+  const basis = [roomType === "medium" && "single to master rooms", !zone && "all of the Klang Valley"];
   return {
     kind: "guide",
-    low: band.low,
-    high: band.high,
-    position: rent < band.low ? "below" : rent > band.high ? "above" : "within",
+    low,
+    high,
+    position: rent < low ? "below" : rent > high ? "above" : "within",
     source: bandSource.url,
     date: bandSource.date,
-    note: band.note,
+    note: [...new Set(picked.map((band) => band.note).filter(Boolean))].join(" "),
+    basis: basis.filter(Boolean).join(", "),
   };
 }
