@@ -1,6 +1,8 @@
 import { DEFAULT_MODEL, readWithGemini } from "@/lib/gemini";
 import { fail } from "@/lib/http";
+import { limit } from "@/lib/limit";
 import { parseAd } from "@/lib/parse";
+import type { Details } from "@/lib/types";
 
 const MAX_TEXT = 5000;
 const MAX_IMAGE = 4 * 1024 * 1024;
@@ -13,7 +15,18 @@ function imageType(bytes: Uint8Array): string | null {
   return null;
 }
 
+// Gemini sometimes leaves out a detail the rules can read.
+function fillGaps(details: Details, rules: Details): Details {
+  const filled = { ...details } as Record<string, unknown>;
+  for (const [name, value] of Object.entries(rules)) {
+    if (filled[name] === null || filled[name] === "unknown") filled[name] = value;
+  }
+  return filled as Details;
+}
+
 export async function POST(request: Request) {
+  const busy = limit(request, "extract", 10);
+  if (busy) return busy;
   const badFile = () => fail(400, "bad_file", "Use a PNG or JPG under 4 MB.");
   if (Number(request.headers.get("content-length")) > MAX_IMAGE + 100_000) return badFile();
 
@@ -48,7 +61,7 @@ export async function POST(request: Request) {
   if (key) {
     try {
       const result = await readWithGemini({ text }, key, model);
-      return Response.json({ ...result, method: "gemini" });
+      return Response.json({ ...result, details: fillGaps(result.details, parseAd(text)), method: "gemini" });
     } catch {
       console.warn("Gemini failed, using rules");
     }
