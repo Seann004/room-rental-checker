@@ -139,7 +139,11 @@ function Walked({ room, onRetry }: { room: Room; onRetry: () => void }) {
   if (walk.state === "error") {
     return (
       <>
-        <p>{walk.message}</p>
+        {walk.pathless || walk.far ? (
+          <Big>{walk.pathless ? "Path unclear" : "None nearby"}</Big>
+        ) : (
+          <p>{walk.message}</p>
+        )}
         {walk.retry && (
           <button type="button" className="secondary press mt-3" onClick={onRetry}>
             Try again
