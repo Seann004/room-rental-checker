@@ -5,6 +5,8 @@ import listings from "@/data/listings.json";
 import { getMentions } from "@/lib/mentions";
 import { parseAd } from "@/lib/parse";
 import { comparePrice } from "@/lib/price";
+import { clearRoom } from "@/lib/roomStore";
+import { loadRooms, MAX_ROOMS, newKey, readShare, ROOMS_KEY, saveRooms } from "@/lib/shortlist";
 import type { Details, Listing, Walk } from "@/lib/types";
 import { findWarnings } from "@/lib/warnings";
 import { AdStep, type Screenshot } from "./AdStep";
@@ -21,13 +23,14 @@ export type WalkStatus =
   | { state: "error"; message: string; retry: boolean };
 
 const STEPS = ["ad", "details", "report"] as const;
-const NAMES = ["Room A", "Room B"] as const;
 const WELCOME = { roomType: "single", utilities: "yes" } as const;
 
 const NETWORK_ERROR = "Could not finish the check. Try again.";
 
-type Slot = 0 | 1;
+type Step = (typeof STEPS)[number] | "compare";
 type Draft = {
+  // Set when editing a saved room, so the room keeps its key.
+  key: string | null;
   text: string;
   screenshot: Screenshot | null;
   adText: string;
@@ -35,9 +38,12 @@ type Draft = {
   // Choices made in the details form, shown in the room before they are saved.
   look: Pick<Details, "roomType" | "utilities"> | null;
 };
-export type Room = Draft & { id: number; details: Details; walk: WalkStatus };
+// key is stable for the life of a saved room. id changes on every check and guards walk replies.
+export type Room = Draft & { key: string; id: number; details: Details; walk: WalkStatus };
 
-const EMPTY: Draft = { text: "", screenshot: null, adText: "", details: null, look: null };
+const EMPTY: Draft = { key: null, text: "", screenshot: null, adText: "", details: null, look: null };
+
+export const roomName = (index: number) => `Room ${"ABCDE"[index]}`;
 
 export function getRoomChecks({ adText, details }: Room) {
   const price = comparePrice(details, listings as Listing[]);
@@ -45,18 +51,21 @@ export function getRoomChecks({ adText, details }: Room) {
 }
 
 export function Checker({ aiReading }: { aiReading: boolean }) {
-  const [step, setStep] = useState<(typeof STEPS)[number] | "compare">("ad");
-  const [rooms, setRooms] = useState<(Room | null)[]>([null, null]);
-  const [slot, setSlot] = useState<Slot>(0);
+  const [step, setStep] = useState<Step>("ad");
+  const [rooms, setRooms] = useState<Room[]>([]);
+  // The saved room being viewed, edited or replaced. Null for a new room.
+  const [active, setActive] = useState<string | null>(null);
   const [draft, setDraft] = useState(EMPTY);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState("");
+  const [loaded, setLoaded] = useState(false);
   const lastId = useRef(0);
   const readRequest = useRef(0);
+  const walks = useRef(new Map<string, WalkStatus>());
   const lastStep = useRef(step);
   const drawnStep = useRef(step);
   const sheet = useRef<HTMLElement>(null);
-  const comparing = !!rooms[0] && !!rooms[1];
+  const comparing = rooms.length > 1;
 
   useEffect(() => {
     if (lastStep.current === step) return;
@@ -83,20 +92,67 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     { dependencies: [step], revertOnUpdate: true },
   );
 
+  useEffect(() => {
+    let saved: ReturnType<typeof loadRooms> = [];
+    try {
+      saved = loadRooms(localStorage.getItem(ROOMS_KEY));
+    } catch {}
+    const restored = saved.map(({ key, adText, details, walk }): Room => {
+      if (walk && details.area) walks.current.set(details.area.toLowerCase(), { state: "done", walk });
+      return {
+        ...EMPTY,
+        key,
+        text: adText,
+        adText,
+        details,
+        id: ++lastId.current,
+        walk: walk ? { state: "done", walk } : { state: "none" },
+      };
+    });
+    const shared = readShare(new URLSearchParams(location.search));
+    if (shared) history.replaceState(history.state, "", location.pathname + location.hash);
+    const next: Step = shared ? "ad" : restored.length > 1 ? "compare" : restored.length ? "report" : "ad";
+    // A shared ad on a full shortlist replaces the last room, as Replace would.
+    const keep = shared ? restored.length === MAX_ROOMS : restored.length === 1;
+    lastStep.current = next;
+    // localStorage only exists in the browser, so saved rooms load after hydration.
+    setRooms(restored);
+    setActive(keep ? restored[restored.length - 1].key : null);
+    if (shared) setDraft({ ...EMPTY, text: shared });
+    setStep(next);
+    setLoaded(true);
+    restored.forEach((room) => {
+      if (room.walk.state !== "done") findWalk(room.id, room.details.area);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    const saved = rooms.map(({ key, adText, details, walk }) => ({
+      key,
+      adText,
+      details,
+      walk: walk.state === "done" ? walk.walk : null,
+    }));
+    try {
+      localStorage.setItem(ROOMS_KEY, saveRooms(saved));
+    } catch {}
+  }, [rooms, loaded]);
+
   // Keeps a screenshot that a finished room still uses.
-  function dropScreenshot(screenshot: Screenshot | null, kept: (Room | null)[]) {
-    if (screenshot && !kept.some((room) => room?.screenshot === screenshot)) URL.revokeObjectURL(screenshot.url);
+  function dropScreenshot(screenshot: Screenshot | null, kept: Room[]) {
+    if (screenshot && !kept.some((room) => room.screenshot === screenshot)) URL.revokeObjectURL(screenshot.url);
   }
 
   function changeAd(text: string, screenshot: Screenshot | null) {
     if (draft.screenshot !== screenshot) dropScreenshot(draft.screenshot, rooms);
-    setDraft({ ...EMPTY, text, screenshot });
+    setDraft({ ...EMPTY, key: draft.key, text, screenshot });
     setError("");
   }
 
   async function readAd() {
     if (reading) return;
-    const { text, screenshot, details } = draft;
+    const { key, text, screenshot, details } = draft;
     if (details) return setStep("details");
     if (!text.trim() && !screenshot) return setError("Paste the ad or upload a screenshot first.");
 
@@ -112,7 +168,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
       const body = await response.json();
       if (id !== readRequest.current) return;
       if (response.ok) {
-        setDraft({ text, screenshot, adText: body.adText, details: body.details, look: null });
+        setDraft({ key, text, screenshot, adText: body.adText, details: body.details, look: null });
         setStep("details");
       } else {
         problem = body.error.message;
@@ -127,8 +183,10 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
 
   async function findWalk(id: number, area: string | null) {
     const save = (walk: WalkStatus) =>
-      setRooms((current) => current.map((room) => (room?.id === id ? { ...room, walk } : room)));
+      setRooms((current) => current.map((room) => (room.id === id ? { ...room, walk } : room)));
     if (!area) return save({ state: "none" });
+    const known = walks.current.get(area.toLowerCase());
+    if (known) return save(known);
     save({ state: "loading" });
     try {
       const response = await fetch("/api/walk", {
@@ -137,67 +195,95 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
         body: JSON.stringify({ area }),
       });
       const body = await response.json();
-      save(
-        response.ok
-          ? { state: "done", walk: body }
-          : { state: "error", message: body.error.message, retry: response.status >= 500 },
-      );
+      const retry = response.status >= 500 && body.error?.code !== "no_key";
+      const walk: WalkStatus = response.ok
+        ? { state: "done", walk: body }
+        : { state: "error", message: body.error.message, retry };
+      if (!retry) walks.current.set(area.toLowerCase(), walk);
+      save(walk);
     } catch {
       save({ state: "error", message: "Walking time is unavailable.", retry: true });
     }
   }
 
   function checkRoom(details: Details) {
-    const room: Room = { ...draft, details, look: null, id: ++lastId.current, walk: { state: "none" } };
-    const next = rooms.map((old, index) => (index === slot ? room : old));
-    dropScreenshot(rooms[slot]?.screenshot ?? null, next);
+    const key = draft.key ?? newKey();
+    const room: Room = { ...draft, key, details, look: null, id: ++lastId.current, walk: { state: "none" } };
+    const index = rooms.findIndex((old) => old.key === active);
+    const next = index < 0 ? [...rooms, room].slice(0, MAX_ROOMS) : rooms.map((old, at) => (at === index ? room : old));
+    if (index >= 0) dropScreenshot(rooms[index].screenshot, next);
+    if (index >= 0 && rooms[index].key !== key) forget(rooms[index].key);
     setRooms(next);
-    setStep(next[0] && next[1] ? "compare" : "report");
+    setActive(key);
+    setStep(next.length > 1 ? "compare" : "report");
     findWalk(room.id, details.area);
   }
 
-  function openAd(nextSlot: Slot) {
+  function openAd(key: string | null) {
     readRequest.current++;
     setReading(false);
     setError("");
-    setSlot(nextSlot);
+    setActive(key);
     setDraft(EMPTY);
     setStep("ad");
   }
 
-  function openDetails() {
-    setDraft(rooms[slot]!);
+  function openDetails(key = active) {
+    const room = rooms.find((saved) => saved.key === key);
+    if (!room) return;
+    setActive(room.key);
+    setDraft(room);
     setStep("details");
   }
 
-  function openReport(nextSlot: Slot) {
-    setSlot(nextSlot);
+  function openReport(key: string) {
+    setActive(key);
     setStep("report");
+  }
+
+  function forget(key: string) {
+    clearRoom(key).catch(() => {});
+  }
+
+  function remove(key: string) {
+    forget(key);
+    const next = rooms.filter((room) => room.key !== key);
+    dropScreenshot(rooms.find((room) => room.key === key)?.screenshot ?? null, next);
+    setRooms(next);
+    if (next.length === 1) return openReport(next[0].key);
+    document.getElementById("step-title")?.focus();
   }
 
   // Leaves an unfinished room and keeps the finished ones.
   function cancel() {
     dropScreenshot(draft.screenshot, rooms);
-    openAd(comparing ? slot : 0);
-    setStep(comparing ? "compare" : "report");
+    openAd(null);
+    if (comparing) return setStep("compare");
+    setActive(rooms[0].key);
+    setStep("report");
   }
 
   function reset() {
-    rooms.forEach((room) => dropScreenshot(room?.screenshot ?? null, []));
-    setRooms([null, null]);
-    openAd(0);
+    rooms.forEach((room) => {
+      dropScreenshot(room.screenshot, []);
+      forget(room.key);
+    });
+    setRooms([]);
+    openAd(null);
   }
 
-  if (step === "compare" && rooms[0] && rooms[1]) {
+  if (step === "compare" && comparing) {
     return (
       <div className="overflow-x-clip">
         <main ref={sheet}>
           <CompareStep
-            rooms={[rooms[0], rooms[1]]}
+            rooms={rooms}
             onReport={openReport}
             onReplace={openAd}
             onRetryWalk={(room) => findWalk(room.id, room.details.area)}
-            onBack={openDetails}
+            onEdit={openDetails}
+            onRemove={remove}
+            onAdd={() => openAd(null)}
             onReset={reset}
           />
         </main>
@@ -205,13 +291,15 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     );
   }
 
-  const room = step === "report" ? rooms[slot] : null;
+  const index = active === null ? -1 : rooms.findIndex((saved) => saved.key === active);
+  const place = index < 0 ? rooms.length : index;
+  const room = step === "report" ? rooms[index] : undefined;
   const checks = room && getRoomChecks(room);
   const stepIndex = STEPS.indexOf(step as (typeof STEPS)[number]);
   const { text, screenshot, adText, details } = draft;
   const preview = text.trim().length > 20 ? parseAd(text) : WELCOME;
   const look = room?.details ?? (step === "ad" ? preview : (draft.look ?? details ?? WELCOME));
-  const canCancel = !room && (comparing || slot === 1);
+  const canCancel = !room && rooms.some((saved) => saved.key !== active);
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
@@ -234,9 +322,9 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
                 ))}
               </div>
             </header>
-            {(slot === 1 || comparing) && (
+            {(place > 0 || comparing) && (
               <div className="mx-4 mt-4 flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-edge py-2 sm:mx-8">
-                <p className="sign text-xl">{NAMES[slot]}</p>
+                <p className="sign text-xl">{roomName(place)}</p>
                 {canCancel && (
                   <button type="button" className="secondary press" onClick={cancel}>
                     {comparing ? "Back to comparison" : "Back to room A"}
@@ -270,6 +358,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
             )}
             {room && checks && (
               <ReportStep
+                key={room.key}
                 details={room.details}
                 walk={room.walk}
                 {...checks}
@@ -279,12 +368,16 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
           </div>
           {room && checks && (
             <ReportFooter
+              key={room.key}
               details={room.details}
+              adText={room.adText}
+              roomKey={room.key}
+              roomName={roomName(place)}
               price={checks.price}
               mentions={checks.mentions}
               comparing={comparing}
-              onBack={openDetails}
-              onCompare={() => (comparing ? setStep("compare") : openAd(1))}
+              onBack={() => openDetails()}
+              onCompare={() => (comparing ? setStep("compare") : openAd(null))}
               onReset={reset}
             />
           )}
