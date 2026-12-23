@@ -90,6 +90,7 @@ describe("parseAd", () => {
     expect(parseAd(ads.noRent)).toMatchObject({ rent: null, security: rm(500) });
     expect(parseAd(ads.twoRents)).toMatchObject({ rent: null, roomType: "unknown" });
     expect(parseAd("RM600-700/month").rent).toBeNull();
+    expect(parseAd("RM800 - RM900 single room Cheras").rent).toBeNull();
   });
 
   it.each([
@@ -104,6 +105,8 @@ describe("parseAd", () => {
     ["RM100 only", null],
     ["Rent rm1.1k", 1100],
     ["rm 350 (before rm 450)", 350],
+    ["Rent RM 1,200.50 per month", 1200.5],
+    ["Studio rent rm2.5k", 2500],
   ])("finds the rent in %s", (text, rent) => {
     expect(parseAd(text).rent).toBe(rent);
   });

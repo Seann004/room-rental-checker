@@ -8,7 +8,7 @@ export function normalise(text: string): string {
     .replace(/½/g, "0.5")
     .normalize("NFKC")
     .replace(/\+\s*1\/2(?!\d)/g, "+0.5")
-    .replace(/(rm ?)(\d(?:\.\d{1,2})?)k\b/gi, (_, unit, value) => unit + Math.round(Number(value) * 1000))
+    .replace(/(rm ?)(\d{1,2}(?:\.\d{1,2})?)k\b/gi, (_, unit, value) => unit + Math.round(Number(value) * 1000))
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[ \t\u00a0]+/g, " ");
 }
@@ -54,10 +54,10 @@ function parseRent(text: string): number | null {
 
   for (const clause of clauses) {
     const amounts = clause.matchAll(
-      /(?<![\d.+])(rm ?|myr ?)?(\d{1,2},\d{3}|\d{3,5})(?:\.\d{1,2})?(?![\d+])/gi,
+      /(?<![\d.+])(rm ?|myr ?)?(\d{1,2},\d{3}|\d{3,5})(\.\d{1,2})?(?![\d+])/gi,
     );
     for (const match of amounts) {
-      const value = Number(match[2].replace(",", ""));
+      const value = Number(match[2].replace(",", "") + (match[3] ?? ""));
       if (value < 200 || value > 10000) continue;
 
       const before = clause.slice(0, match.index);
@@ -73,8 +73,9 @@ function parseRent(text: string): number | null {
         rentAt >= 0 && /^\S+[\s:=-]*(?:is|only|from|dari|是|为)?[\s:=-]*$/i.test(before.slice(rentAt));
       const range = /^\s*(?:-|–|to|hingga)\s*(?:rm ?)?\d{3}/i.test(after);
       if (!besideRent && OTHER_AFTER.test(after)) continue;
+      if (range) return null;
 
-      if (besideRent || PER_MONTH.test(after) || (match[1] && (rentAt >= 0 || range))) {
+      if (besideRent || PER_MONTH.test(after) || (match[1] && rentAt >= 0)) {
         strong.add(value);
       } else if (match[1]) {
         weak.add(value);
