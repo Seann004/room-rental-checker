@@ -5,6 +5,12 @@ import { Title } from "./Title";
 export type Screenshot = { file: File; url: string };
 
 const MAX_IMAGE = 4 * 1024 * 1024;
+const SAMPLE = `URGENT! Master room @ Bangsar, RM 950/month
+Fully furnished, aircond, private bathroom
+Deposit 2+1, utilities not included, 1 year contract
+5 mins walk to LRT
+Owner overseas, pay booking fee first then can view
+WhatsApp me for viewing`;
 
 function Phone() {
   return (
@@ -54,9 +60,16 @@ export function AdStep({ text, screenshot, reading, error, aiReading, onChange, 
     >
       <Title>Is this room worth it?</Title>
       <div>
-        <label htmlFor="ad-text" className="mb-2 block font-semibold">
-          Ad text
-        </label>
+        <div className="mb-2 flex items-baseline justify-between gap-4">
+          <label htmlFor="ad-text" className="font-semibold">
+            Ad text
+          </label>
+          {!text && !screenshot && (
+            <button type="button" className="link text-sm" onClick={() => onChange(SAMPLE, null)}>
+              Try a sample ad
+            </button>
+          )}
+        </div>
         <textarea
           id="ad-text"
           className="field block h-40 resize-y sm:h-44 placeholder:text-muted read-only:opacity-60"
@@ -67,11 +80,16 @@ export function AdStep({ text, screenshot, reading, error, aiReading, onChange, 
           aria-invalid={!!error}
           aria-describedby="ad-error"
           onChange={(event) => onChange(event.target.value, screenshot)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return;
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }}
         />
       </div>
 
       <div>
-        <p className="mb-2 font-semibold">Screenshot</p>
+        <p className="mb-2 font-semibold">Or a screenshot</p>
         {screenshot ? (
           <div className="border border-line p-3">
             <Image
