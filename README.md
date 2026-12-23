@@ -2,18 +2,19 @@
 
 Paste a Klang Valley room ad and see if it is worth your time.
 
-It reads ads in English, Malay and Chinese, then shows:
+It reads ads in English, Malay and Chinese. The report opens with four lines: warnings, price, cash to move in and the walk to the train. Everything else sits in rows you tap to open:
 
 - how the rent compares with a rough guide
 - how much cash you need to move in
 - how long the walk to the nearest LRT, MRT or monorail station takes
 - warning signs in the ad, with the words that triggered them
-- what the ad says and does not mention, next to an example room
+- house rules such as female only, no cooking or no visitors
+- what the ad says and does not mention
 - the door-to-door commute to where you go every day, and food, shops, laundry and clinics nearby
 - an electricity estimate when utilities are not included
 - questions to copy, or send to the landlord on WhatsApp in English, Malay or Chinese
 
-After the ad, it helps with the next steps:
+A separate Next steps page helps after the ad:
 
 - a viewing checklist with photos and notes
 - a tenancy agreement check that flags risky clauses and what to ask for instead
@@ -62,9 +63,9 @@ Gemini and openrouteservice were checked by hand with real keys on 22 December 2
 
 Phone numbers are removed from pasted text before it goes to Gemini. Screenshots are sent as they are. On the free tier, Google may use this content to improve its products.
 
-## Comparing two rooms
+## Comparing rooms
 
-The 12 month cost is rent, utilities and stamp duty. Deposits are shown separately. Utilities are RM 0 when included, RM 1,200 to 3,000 a year when not included, and RM 0 to 3,000 when not known. A cheaper room is named only when the two ranges do not overlap. Yearly walking hours assume 44 weeks x 5 days x 2 trips. The comparison is gone when you close or reload the page.
+The 12 month cost is rent, utilities and stamp duty. Deposits are shown separately. Utilities are RM 0 when included, RM 1,200 to 3,000 a year when not included, and RM 0 to 3,000 when not known. A room is named cheapest only when its range starts at or below the lowest top of every range; when several do, all of them are named. Yearly walking hours assume 44 weeks x 5 days x 2 trips. Rooms are saved in this browser, so they stay after a reload.
 
 ## Data sources
 
@@ -86,7 +87,7 @@ Licences are in `THIRD_PARTY.md`.
 - The guide covers single and master rooms in some areas only. The source names Shah Alam, Kajang and Puchong as outer. The other inner and outer areas are our own choice.
 - The source gives two ranges for inner master rooms, so the app shows the widest one, RM 700 to 1,400.
 - Stamp duty is an estimate and was not confirmed with LHDN.
-- The list of what an ad mentions comes from word rules in `lib/mentions.ts`, so unusual wording can be missed.
+- What an ad mentions and its house rules come from word rules in `lib/mentions.ts` and `lib/rules.ts`, so unusual wording can be missed.
 - The room pictures are examples, not photos of the room.
 - KTM and the LRT Shah Alam Line are missing from the station data.
 - The walk starts from the map point for the area, not the exact building.
