@@ -1,9 +1,7 @@
-import { useRef } from "react";
 import { bandSource } from "@/data/bands";
-import { getMoveIn, getYearCost, walkHours, type Range, type YearCost } from "@/lib/compare";
+import { getCheapest, getMoveIn, getYearCost, walkHours, type Range, type YearCost } from "@/lib/compare";
 import { MAX_ROOMS } from "@/lib/shortlist";
 import { getRoomChecks, roomName, type Room } from "./Checker";
-import { gsap, useReveal } from "./motion";
 import { rm } from "./ReportStep";
 import { Scene } from "./Scene";
 import { Title } from "./Title";
@@ -14,29 +12,27 @@ const BARS = ["bg-oak shadow-[0_5px_0_#a5835c]", "bg-accent shadow-[0_5px_0_#163
 
 const span = ({ low, high }: Range) => (low === high ? rm(low) : `${rm(low)} to ${rm(high)}`);
 
-// Names the cheapest room only when its range sits below every other room.
 function getVerdict(costs: (YearCost | null)[]) {
-  if (costs.some((cost) => cost === null)) return "Ask landlord";
-  const known = costs as YearCost[];
-  const cheapest = known.findIndex((cost, index) => known.every((other, at) => at === index || cost.high < other.low));
-  if (cheapest < 0) return "Too close to call";
-  return `${roomName(cheapest)} costs ${known.length > 2 ? "least" : "less"}`;
+  const cheapest = getCheapest(costs);
+  if (!cheapest) return "Ask landlord";
+  if (cheapest.length === costs.length) return "Too close to call";
+  if (cheapest.length > 1) return `Rooms ${cheapest.map((index) => LETTERS[index]).join(" and ")} cost least`;
+  return `${roomName(cheapest[0])} costs ${costs.length > 2 ? "least" : "less"}`;
 }
 
+// The cheapest rooms get the dark bar.
 function CostBars({ costs }: { costs: YearCost[] }) {
-  const bars = useRef<HTMLDivElement>(null);
-  useReveal(bars, () => {
-    gsap.from(".bar", { scaleX: 0, duration: 0.5, stagger: 0.1, ease: "power2.out" });
-  });
   const most = Math.max(...costs.map((cost) => cost.high)) || 1;
+  const cheapest = getCheapest(costs) ?? [];
+  const lead = cheapest.length < costs.length ? cheapest : [];
   return (
-    <div ref={bars} aria-hidden="true" className="my-5 space-y-3">
+    <div aria-hidden="true" className="my-5 space-y-3">
       {costs.map((cost, index) => (
         <div key={index} className="flex items-center gap-3">
           <span className="sign w-4 text-lg leading-5">{LETTERS[index]}</span>
           <div className="relative h-5 flex-1 rounded-sm bg-[#e6dccd] shadow-[inset_0_2px_3px_rgb(75_58_42/0.25)]">
             <div
-              className={`bar absolute -top-1 left-0 flex h-5 origin-left ${BARS[index % 2]}`}
+              className={`absolute -top-1 left-0 flex h-5 ${BARS[lead.includes(index) ? 1 : 0]}`}
               style={{ width: `${(cost.high / most) * 100}%` }}
             >
               <span className="ml-auto h-full bg-paper/55" style={{ width: `${(1 - cost.low / cost.high) * 100}%` }} />
@@ -175,7 +171,9 @@ type Props = {
 };
 
 export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, onRemove, onAdd, onReset }: Props) {
-  const warnings = rooms.map((room) => getRoomChecks(room).warnings.length);
+  const checks = rooms.map(getRoomChecks);
+  const warnings = checks.map((check) => check.warnings.length);
+  const ruled = checks.some((check) => check.rules.length);
   const costs = rooms.map((room) => getYearCost(room.details));
   const known = costs.filter((cost) => cost !== null);
   const hasWalk = rooms.some((room) => room.walk.state === "done");
@@ -183,17 +181,18 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
 
   return (
     <div className="pb-14">
+      {/* Below sm, three or more scenes would cost a full screen of scrolling. */}
       <div
         className={
           many
-            ? `flex snap-x snap-mandatory gap-1.5 overflow-x-auto bg-paper lg:grid ${COLUMNS[rooms.length]}`
-            : "grid gap-1.5 bg-paper sm:grid-cols-2"
+            ? `hidden snap-x snap-mandatory gap-1.5 overflow-x-auto bg-paper sm:flex lg:grid ${COLUMNS[rooms.length]}`
+            : "grid grid-cols-2 gap-1.5 bg-paper"
         }
       >
         {rooms.map((room, index) => (
           <div
             key={room.key}
-            className={`${many ? "h-[240px] w-[82vw] shrink-0 snap-start sm:w-[46vw] lg:w-auto" : index ? "h-[232px]" : "h-[200px]"} sm:h-[380px] *:size-full`}
+            className={`${many ? "w-[46vw] shrink-0 snap-start lg:w-auto" : "h-[120px]"} sm:h-[380px] *:size-full`}
           >
             <Scene
               type={room.details.roomType}
@@ -205,14 +204,15 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
           </div>
         ))}
       </div>
-      <div className="relative z-10 mx-auto -mt-8 max-w-[1040px] px-3 sm:px-6">
+      <div className={`relative z-10 mx-auto max-w-[1040px] px-3 sm:-mt-8 sm:px-6 ${many ? "mt-3" : "-mt-8"}`}>
         <div className="sheet">
           <div className="p-4 pt-6 sm:p-8">
             <p className="sign mb-4 text-xl">Room Rental Checker</p>
             <Title>{many ? "Which room?" : "Room A or room B?"}</Title>
+            {many && <p className="mt-2 text-muted sm:hidden">Swipe to see all {rooms.length} rooms →</p>}
           </div>
           <div className={many ? "snap-x snap-mandatory overflow-x-auto overscroll-x-contain" : undefined}>
-            <table className="w-full table-fixed" style={many ? { minWidth: `${rooms.length * 12}rem` } : undefined}>
+            <table className="w-full table-fixed" style={many ? { minWidth: `${rooms.length * 10.5}rem` } : undefined}>
               <thead className="border-t border-edge">
                 <tr>
                   {rooms.map((room, index) => (
@@ -269,18 +269,30 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
                   <Big key={room.key}>{warnings[index] || "None found"}</Big>
                 ))}
               </Row>
+              {ruled && (
+                <Row title="House rules">
+                  {rooms.map((room, index) => (
+                    <p key={room.key} className="font-semibold">
+                      {checks[index].rules.map((rule) => rule.label).join(", ") || "None stated"}
+                    </p>
+                  ))}
+                </Row>
+              )}
               <tbody className="border-t border-edge">
                 <tr>
                   {rooms.map((room, index) => (
                     <td key={room.key} className="px-4 py-6 align-top sm:px-8">
-                      <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
-                        <button type="button" className="secondary press" onClick={() => onReport(room.key)}>
-                          Report {LETTERS[index]}
-                        </button>
-                        <button type="button" className="secondary press" onClick={() => onEdit(room.key)}>
+                      <button type="button" className="secondary press" onClick={() => onReport(room.key)}>
+                        Report {LETTERS[index]}
+                      </button>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm">
+                        <button type="button" className="link min-h-11" onClick={() => onEdit(room.key)}>
                           Edit {LETTERS[index]}
                         </button>
-                        <button type="button" className="secondary press" onClick={() => onReplace(room.key)}>
+                        <span aria-hidden="true" className="text-muted">
+                          ·
+                        </span>
+                        <button type="button" className="link min-h-11" onClick={() => onReplace(room.key)}>
                           Replace {LETTERS[index]}
                         </button>
                       </div>
@@ -290,8 +302,9 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
               </tbody>
             </table>
           </div>
-          <div className="space-y-1 border-t border-edge p-4 text-sm text-muted sm:px-8">
-            <p>Only the ads were checked. The pictures are example rooms. View every room before you pay.</p>
+          <details className="border-t border-edge p-4 text-sm text-muted sm:px-8">
+            <summary className="font-semibold">About these numbers</summary>
+            <p className="mt-2">Only the ads were checked. The pictures are example rooms. View every room before you pay.</p>
             <p>
               Utilities: RM 100 to 250 a month,{" "}
               <a className="link" href={bandSource.url} target="_blank" rel="noreferrer">
@@ -300,12 +313,14 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
               , {bandSource.date}
             </p>
             {hasWalk && <p>© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors</p>}
-          </div>
+          </details>
           <div className="flex flex-col gap-3 border-t border-edge p-4 sm:flex-row sm:px-8 sm:py-6">
-            {rooms.length < MAX_ROOMS && (
+            {rooms.length < MAX_ROOMS ? (
               <button type="button" className="primary press" onClick={onAdd}>
                 Add room {LETTERS[rooms.length]}
               </button>
+            ) : (
+              <p className="text-muted sm:self-center">{MAX_ROOMS} rooms is the most. Remove one to add another.</p>
             )}
             <button type="button" className="secondary press" onClick={onReset}>
               Start again

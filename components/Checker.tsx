@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import listings from "@/data/listings.json";
 import { getMentions } from "@/lib/mentions";
+import { getRules } from "@/lib/rules";
 import { parseAd } from "@/lib/parse";
 import { comparePrice } from "@/lib/price";
 import { clearRoom } from "@/lib/roomStore";
@@ -13,6 +14,7 @@ import { AdStep, type Screenshot } from "./AdStep";
 import { CompareStep } from "./CompareStep";
 import { DetailsStep } from "./DetailsStep";
 import { gsap, isStill, useGSAP } from "./motion";
+import { NextSteps } from "./NextSteps";
 import { ReportFooter, ReportStep } from "./ReportStep";
 import { Scene } from "./Scene";
 
@@ -20,9 +22,10 @@ export type WalkStatus =
   | { state: "none" }
   | { state: "loading" }
   | { state: "done"; walk: Walk }
-  | { state: "error"; message: string; retry: boolean };
+  | { state: "error"; message: string; retry: boolean; far?: boolean };
 
 const STEPS = ["ad", "details", "report"] as const;
+const STEP_NAMES = { ad: "Ad", details: "Details", report: "Report" };
 const WELCOME = { roomType: "single", utilities: "yes" } as const;
 
 const NETWORK_ERROR = "Could not finish the check. Try again.";
@@ -47,11 +50,12 @@ export const roomName = (index: number) => `Room ${"ABCDE"[index]}`;
 
 export function getRoomChecks({ adText, details }: Room) {
   const price = comparePrice(details, listings as Listing[]);
-  return { price, warnings: findWarnings(adText, details, price), mentions: getMentions(adText) };
+  return { price, warnings: findWarnings(adText, details, price), mentions: getMentions(adText), rules: getRules(adText) };
 }
 
 export function Checker({ aiReading }: { aiReading: boolean }) {
-  const [step, setStep] = useState<Step>("ad");
+  const [step, setStepOnly] = useState<Step>("ad");
+  const [view, setView] = useState<"report" | "next">("report");
   const [rooms, setRooms] = useState<Room[]>([]);
   // The saved room being viewed, edited or replaced. Null for a new room.
   const [active, setActive] = useState<string | null>(null);
@@ -65,29 +69,49 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
   const lastStep = useRef(step);
   const drawnStep = useRef(step);
   const sheet = useRef<HTMLElement>(null);
+  const reportScroll = useRef<number | null>(null);
+  const sharedText = useRef<string | null>(null);
   const comparing = rooms.length > 1;
+
+  function setStep(next: Step) {
+    setView("report");
+    setStepOnly(next);
+  }
 
   useEffect(() => {
     if (lastStep.current === step) return;
     lastStep.current = step;
+    document.getElementById("step-title")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-    document.getElementById("step-title")?.focus();
   }, [step]);
+
+  useEffect(() => {
+    const back = (event: PopStateEvent) => setView(event.state?.next ? "next" : "report");
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+
+  useEffect(() => {
+    const top = reportScroll.current;
+    if (view !== "report" || top === null) return;
+    reportScroll.current = null;
+    // Waits a frame so drawers restored from sessionStorage have their height.
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo(0, top);
+      const buttons = sheet.current?.querySelectorAll("button") ?? [];
+      Array.from(buttons)
+        .find((button) => button.textContent?.trim() === "Open next steps")
+        ?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [view]);
 
   useGSAP(
     () => {
       if (drawnStep.current === step) return;
       drawnStep.current = step;
       if (isStill()) return;
-      gsap.from(sheet.current, {
-        y: 18,
-        rotationX: 8,
-        transformPerspective: 1200,
-        transformOrigin: "50% 0",
-        duration: 0.4,
-        ease: "power2.out",
-        clearProps: "all",
-      });
+      gsap.from(sheet.current, { opacity: 0, duration: 0.15, ease: "none", clearProps: "opacity" });
     },
     { dependencies: [step], revertOnUpdate: true },
   );
@@ -109,8 +133,12 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
         walk: walk ? { state: "done", walk } : { state: "none" },
       };
     });
-    const shared = readShare(new URLSearchParams(location.search));
-    if (shared) history.replaceState(history.state, "", location.pathname + location.hash);
+    // React runs this twice in development, and the first run clears the address.
+    sharedText.current ??= readShare(new URLSearchParams(location.search));
+    const shared = sharedText.current;
+    const hash = location.hash === "#next" ? "" : location.hash;
+    if (shared) history.replaceState(history.state, "", location.pathname + hash);
+    else if (hash !== location.hash) history.replaceState(null, "", location.pathname + location.search);
     const next: Step = shared ? "ad" : restored.length > 1 ? "compare" : restored.length ? "report" : "ad";
     // A shared ad on a full shortlist replaces the last room, as Replace would.
     const keep = shared ? restored.length === MAX_ROOMS : restored.length === 1;
@@ -198,7 +226,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
       const retry = response.status >= 500 && body.error?.code !== "no_key";
       const walk: WalkStatus = response.ok
         ? { state: "done", walk: body }
-        : { state: "error", message: body.error.message, retry };
+        : { state: "error", message: body.error.message, retry, far: body.error.code === "no_station" };
       if (!retry) walks.current.set(area.toLowerCase(), walk);
       save(walk);
     } catch {
@@ -239,6 +267,13 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
   function openReport(key: string) {
     setActive(key);
     setStep("report");
+  }
+
+  function openNext() {
+    reportScroll.current = window.scrollY;
+    history.pushState({ next: true }, "", "#next");
+    setView("next");
+    window.scrollTo(0, 0);
   }
 
   function forget(key: string) {
@@ -295,6 +330,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
   const place = index < 0 ? rooms.length : index;
   const room = step === "report" ? rooms[index] : undefined;
   const checks = room && getRoomChecks(room);
+  const next = view === "next";
   const stepIndex = STEPS.indexOf(step as (typeof STEPS)[number]);
   const { text, screenshot, adText, details } = draft;
   const preview = text.trim().length > 20 ? parseAd(text) : WELCOME;
@@ -306,21 +342,22 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
       <div className="relative z-10 mx-auto -mt-8 w-full max-w-[680px] px-3 pb-14 sm:px-6 lg:mx-0 lg:mt-0 lg:w-[52vw] lg:max-w-[640px] lg:py-8 xl:ml-[4vw]">
         <main ref={sheet}>
           <div className="sheet">
-            <header className="flex items-center justify-between gap-4 px-4 pt-5 sm:px-8 sm:pt-7">
-              <p className="sign text-xl">Room Rental Checker</p>
+            <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-5 sm:px-8 sm:pt-7">
+              <p className="sign text-xl whitespace-nowrap">Room Rental Checker</p>
               <p className="sr-only">
                 Step {stepIndex + 1} of {STEPS.length}
               </p>
-              <div aria-hidden="true" className="flex gap-1.5">
+              <ol aria-hidden="true" className="flex items-center gap-1.5 text-sm">
                 {STEPS.map((name, index) => (
-                  <span
+                  <li
                     key={name}
-                    className={`sign grid size-7 place-items-center rounded-full ${index === stepIndex ? "bg-ink text-white" : index < stepIndex ? "bg-edge" : "border border-line"}`}
+                    className={`flex items-center gap-1.5 ${index === stepIndex ? "font-bold text-ink" : "text-muted"}`}
                   >
-                    {index + 1}
-                  </span>
+                    {index > 0 && <span className="text-line">›</span>}
+                    {STEP_NAMES[name]}
+                  </li>
                 ))}
-              </div>
+              </ol>
             </header>
             {(place > 0 || comparing) && (
               <div className="mx-4 mt-4 flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-edge py-2 sm:mx-8">
@@ -356,7 +393,16 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
                 onCheck={checkRoom}
               />
             )}
-            {room && checks && (
+            {room && next && (
+              <NextSteps
+                roomKey={room.key}
+                roomName={roomName(place)}
+                comparing={comparing}
+                rent={room.details.rent}
+                onBack={() => history.back()}
+              />
+            )}
+            {room && checks && !next && (
               <ReportStep
                 key={room.key}
                 details={room.details}
@@ -366,7 +412,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
               />
             )}
           </div>
-          {room && checks && (
+          {room && checks && !next && (
             <ReportFooter
               key={room.key}
               details={room.details}
@@ -379,11 +425,14 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
               onBack={() => openDetails()}
               onCompare={() => (comparing ? setStep("compare") : openAd(null))}
               onReset={reset}
+              onNext={openNext}
             />
           )}
         </main>
       </div>
-      <div className="order-first h-[270px] sm:h-[380px] lg:fixed lg:inset-0 lg:h-auto *:size-full">
+      <div
+        className={`order-first ${room ? "h-[180px] sm:h-[300px]" : "h-[270px] sm:h-[380px]"} lg:fixed lg:inset-0 lg:h-auto *:size-full`}
+      >
         <Scene
           type={look.roomType}
           utilities={look.utilities}

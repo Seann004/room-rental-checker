@@ -45,7 +45,7 @@ export function PowerCost({ utilities }: { utilities: "yes" | "no" | "unknown" }
         <label className="min-w-48 flex-1">
           <span className="flex items-baseline justify-between font-semibold">
             Aircond a night
-            <span className="sign text-[34px] leading-9 tabular-nums">{input.aircondHours} h</span>
+            <span className="text-xl tabular-nums">{input.aircondHours} h</span>
           </span>
           <input
             type="range"
@@ -70,7 +70,7 @@ export function PowerCost({ utilities }: { utilities: "yes" | "no" | "unknown" }
             >
               −
             </button>
-            <span className="sign w-10 text-center text-[34px] leading-9 tabular-nums" aria-live="polite">
+            <span className="w-10 text-center text-xl font-semibold tabular-nums" aria-live="polite">
               {input.housemates}
             </span>
             <button

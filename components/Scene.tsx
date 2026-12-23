@@ -23,7 +23,7 @@ const VIEW: Record<RoomType, { x: number; y: number; scale: number }> = {
   unknown: { x: 1.4, y: 1.2, scale: 1 },
 };
 
-// Set only inside the "In the ad" copy of the room.
+// Set when the room shows what the ad mentions.
 const Ad = createContext<Mentions | null>(null);
 
 function Item({
@@ -437,14 +437,13 @@ function Shell({ size }: { size: number }) {
 }
 
 function Notices({ count }: { count: number }) {
-  const inAd = useContext(Ad);
   return Array.from({ length: Math.min(count, 6) }, (_, index) => (
     <Plane
       key={index}
       facing="left"
       at={[1.28 + (index % 3) * 0.42, 0.014, 2.06 - Math.floor(index / 3) * 0.52]}
       size={[0.33, 0.43]}
-      className={inAd ? "" : "notice"}
+      className="notice"
     >
       <svg
         viewBox="0 0 28 36"
@@ -617,14 +616,6 @@ export function Scene({ type: roomType, utilities, warnings, step, mentions = nu
     { scope: frame, dependencies: [warnings], revertOnUpdate: true },
   );
 
-  useGSAP(
-    () => {
-      if (hasAd && !isStill())
-        gsap.from(".reveal, .divider, .split", { opacity: 0, duration: 0.6, delay: 0.5, clearProps: "opacity" });
-    },
-    { scope: frame, dependencies: [hasAd], revertOnUpdate: true },
-  );
-
   function press(event: React.KeyboardEvent) {
     const change = { ArrowLeft: -6, ArrowDown: -6, ArrowRight: 6, ArrowUp: 6 }[event.key];
     if (event.key === "Home") turn.current.to(-MAX_TURN);
@@ -652,21 +643,16 @@ export function Scene({ type: roomType, utilities, warnings, step, mentions = nu
             turn.current.to(turn.current.now - event.movementX * 0.15);
         }}
       >
-        <Room {...room} />
+        <Ad value={mentions}>
+          <Room {...room} />
+        </Ad>
         <div
           aria-hidden="true"
           className={`light absolute inset-0 bg-[#4b3a2a] ${utilities === "no" ? "opacity-20" : "opacity-0"}`}
         />
         {mentions && (
           <div className="stage" aria-hidden="true">
-            <p className="sign tag left-3">Example room</p>
-            <div className="reveal">
-              <Ad value={mentions}>
-                <Room {...room} />
-              </Ad>
-              <p className="sign tag right-3">In the ad</p>
-            </div>
-            <div className="divider" />
+            <p className="sign tag right-3">Drawn from the ad</p>
           </div>
         )}
         {name && (
@@ -675,24 +661,6 @@ export function Scene({ type: roomType, utilities, warnings, step, mentions = nu
           </p>
         )}
       </div>
-      {mentions && (
-        <div className="stage pointer-events-none">
-          <input
-            type="range"
-            min={0}
-            max={100}
-            defaultValue={50}
-            aria-label="Example room or in the ad"
-            className="split"
-            aria-valuetext="50% example room"
-            onChange={(event) => {
-              const { value } = event.target;
-              frame.current?.style.setProperty("--split", String(Number(value) / 100));
-              event.target.setAttribute("aria-valuetext", `${value}% example room`);
-            }}
-          />
-        </div>
-      )}
     </div>
   );
 }

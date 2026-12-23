@@ -1,7 +1,7 @@
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Journey, Leg } from "@/lib/transit";
 import { gsap, useReveal } from "./motion";
-import { usePost } from "./Nearby";
+import { usePost, type Status } from "./Nearby";
 
 const KEY = "room-checker:destination:v1";
 const listeners = new Set<() => void>();
@@ -86,7 +86,6 @@ function Strip({ legs }: { legs: Leg[] | null }) {
 function Trip({ journey }: { journey: Journey }) {
   return (
     <>
-      <p className="sign text-[34px] leading-9 tabular-nums">{journey.minutes} min door to door</p>
       <Strip legs={journey.legs} />
       <ol className="divide-y divide-edge">
         {journey.legs.map((leg, index) => (
@@ -141,14 +140,27 @@ function DestinationForm({ initial, onDone }: { initial: string; onDone: () => v
   );
 }
 
+function summarise(status: Status<Journey>, area: string | null, destination: string | null) {
+  if (!area) return "Add an area first";
+  if (!destination) return "Add your office to see it";
+  if (status.state === "done") return `${status.data.minutes} min door to door to ${destination}`;
+  if (status.state === "error") return "Not available right now";
+  if (status.state === "loading") return "Finding the route...";
+  return "Add your office to see it";
+}
 
-export function Commute({ area }: { area: string | null }) {
+export function Commute({ area, onSummary }: { area: string | null; onSummary?: (text: string) => void }) {
   const destination = useSyncExternalStore(subscribe, readDestination, () => null);
   const [editing, setEditing] = useState(false);
   const { status, retry } = usePost<Journey>(
     "/api/commute",
     area && destination && !editing ? JSON.stringify({ from: area, to: destination }) : null,
   );
+  const summary = summarise(status, area, destination);
+
+  useEffect(() => {
+    onSummary?.(summary);
+  }, [onSummary, summary]);
 
   if (!destination || editing) return <DestinationForm initial={destination ?? ""} onDone={() => setEditing(false)} />;
   return (
