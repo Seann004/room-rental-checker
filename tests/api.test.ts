@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as extract } from "@/app/api/extract/route";
 import { POST as walk } from "@/app/api/walk/route";
+import { resetLimits } from "@/lib/limit";
 import { ads } from "./ads";
 
 const fetchMock = vi.fn();
 
 beforeEach(() => {
+  resetLimits();
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("GEMINI_API_KEY", "");
   vi.stubEnv("GEMINI_MODEL", "");
@@ -92,6 +94,21 @@ describe("POST /api/extract", () => {
     expect(fetchMock.mock.calls[0][1].body).not.toContain("6789");
   });
 
+  it("keeps an exact area from Gemini", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test");
+    fetchMock.mockResolvedValueOnce(geminiReply({ rent: 680, area: "SS15, Subang Jaya", adText: "x" }));
+    expect(await sendAd({ text: "Room RM680 SS15" })).toMatchObject({ body: { details: { area: "SS15, Subang Jaya" } } });
+  });
+
+  it("fills details Gemini left out from the rules", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test");
+    fetchMock.mockResolvedValueOnce(geminiReply({ rent: null, area: "Kajang", roomType: "unknown", adText: "x" }));
+    expect(await sendAd({ text: ads.malaySingle })).toMatchObject({
+      status: 200,
+      body: { method: "gemini", details: { rent: 550, area: "Kajang", roomType: "single", tenancyMonths: 6 } },
+    });
+  });
+
   it("falls back to the rules when Gemini fails", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test");
     fetchMock.mockRejectedValue(new Error("down"));
@@ -121,7 +138,7 @@ describe("POST /api/walk", () => {
   it("handles a missing area and a missing key", async () => {
     expect(await sendArea("")).toMatchObject({ status: 400, code: "no_area" });
     expect(await sendArea("a".repeat(101))).toMatchObject({ status: 400, code: "no_area" });
-    expect(await sendArea("Bangsar")).toMatchObject({ status: 503, code: "unavailable" });
+    expect(await sendArea("Bangsar")).toMatchObject({ status: 503, code: "no_key" });
   });
 
   it("returns the quickest walk and skips null times", async () => {
