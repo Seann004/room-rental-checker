@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import listings from "@/data/listings.json";
 import { getMentions } from "@/lib/mentions";
+import { findHints } from "@/lib/place";
 import { getRules } from "@/lib/rules";
 import { parseAd } from "@/lib/parse";
 import { comparePrice } from "@/lib/price";
@@ -22,7 +23,7 @@ export type WalkStatus =
   | { state: "none" }
   | { state: "loading" }
   | { state: "done"; walk: Walk }
-  | { state: "error"; message: string; retry: boolean; far?: boolean };
+  | { state: "error"; message: string; retry: boolean; far?: boolean; pathless?: boolean };
 
 const STEPS = ["ad", "details", "report"] as const;
 const STEP_NAMES = { ad: "Ad", details: "Details", report: "Report" };
@@ -48,9 +49,14 @@ const EMPTY: Draft = { key: null, text: "", screenshot: null, adText: "", detail
 
 export const roomName = (index: number) => `Room ${"ABCDE"[index]}`;
 
+const walkKey = (area: string | null, adText: string) => {
+  const { link, stations } = findHints(adText);
+  return [area ?? "", link ?? "", ...stations].join("\n").toLowerCase();
+};
+
 export function getRoomChecks({ adText, details }: Room) {
   const price = comparePrice(details, listings as Listing[]);
-  return { price, warnings: findWarnings(adText, details, price), mentions: getMentions(adText), rules: getRules(adText) };
+  return { price, warnings: findWarnings(adText, details, price), mentions: getMentions(adText), rules: getRules(adText), hints: findHints(adText) };
 }
 
 export function Checker({ aiReading }: { aiReading: boolean }) {
@@ -122,7 +128,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
       saved = loadRooms(localStorage.getItem(ROOMS_KEY));
     } catch {}
     const restored = saved.map(({ key, adText, details, walk }): Room => {
-      if (walk && details.area) walks.current.set(details.area.toLowerCase(), { state: "done", walk });
+      if (walk) walks.current.set(walkKey(details.area, adText), { state: "done", walk });
       return {
         ...EMPTY,
         key,
@@ -150,7 +156,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     setStep(next);
     setLoaded(true);
     restored.forEach((room) => {
-      if (room.walk.state !== "done") findWalk(room.id, room.details.area);
+      if (room.walk.state !== "done") findWalk(room.id, room.details.area, room.adText);
     });
   }, []);
 
@@ -209,25 +215,27 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     setReading(false);
   }
 
-  async function findWalk(id: number, area: string | null) {
+  async function findWalk(id: number, area: string | null, adText: string) {
     const save = (walk: WalkStatus) =>
       setRooms((current) => current.map((room) => (room.id === id ? { ...room, walk } : room)));
-    if (!area) return save({ state: "none" });
-    const known = walks.current.get(area.toLowerCase());
+    const { link, stations } = findHints(adText);
+    if (!area && !link) return save({ state: "none" });
+    const key = walkKey(area, adText);
+    const known = walks.current.get(key);
     if (known) return save(known);
     save({ state: "loading" });
     try {
       const response = await fetch("/api/walk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ area }),
+        body: JSON.stringify({ area: area ?? "", link, stations }),
       });
       const body = await response.json();
       const retry = response.status >= 500 && body.error?.code !== "no_key";
       const walk: WalkStatus = response.ok
         ? { state: "done", walk: body }
-        : { state: "error", message: body.error.message, retry, far: body.error.code === "no_station" };
-      if (!retry) walks.current.set(area.toLowerCase(), walk);
+        : { state: "error", message: body.error.message, retry, far: body.error.code === "no_station", pathless: body.error.code === "no_path" };
+      if (!retry) walks.current.set(key, walk);
       save(walk);
     } catch {
       save({ state: "error", message: "Walking time is unavailable.", retry: true });
@@ -244,7 +252,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     setRooms(next);
     setActive(key);
     setStep(next.length > 1 ? "compare" : "report");
-    findWalk(room.id, details.area);
+    findWalk(room.id, details.area, room.adText);
   }
 
   function openAd(key: string | null) {
@@ -315,7 +323,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
             rooms={rooms}
             onReport={openReport}
             onReplace={openAd}
-            onRetryWalk={(room) => findWalk(room.id, room.details.area)}
+            onRetryWalk={(room) => findWalk(room.id, room.details.area, room.adText)}
             onEdit={openDetails}
             onRemove={remove}
             onAdd={() => openAd(null)}
@@ -408,7 +416,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
                 details={room.details}
                 walk={room.walk}
                 {...checks}
-                onRetryWalk={() => findWalk(room.id, room.details.area)}
+                onRetryWalk={() => findWalk(room.id, room.details.area, room.adText)}
               />
             )}
           </div>

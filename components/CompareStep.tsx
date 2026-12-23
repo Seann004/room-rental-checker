@@ -148,6 +148,13 @@ function Walked({ room, onRetry }: { room: Room; onRetry: () => void }) {
       </>
     );
   }
+  if (walk.walk.unchecked)
+    return (
+      <>
+        <Big>Not checked</Big>
+        <p className="mt-2 font-semibold">Ad names {walk.walk.station}</p>
+      </>
+    );
   return (
     <>
       <Big>About {walk.walk.minutes} min</Big>
@@ -155,6 +162,7 @@ function Walked({ room, onRetry }: { room: Room; onRetry: () => void }) {
         {walk.walk.station}, {walk.walk.line}
       </p>
       <p>About {walkHours(walk.walk.minutes)} hours a year</p>
+      {walk.walk.precise === false && <p className="text-sm text-muted">Rough: from the middle of the area</p>}
     </>
   );
 }
