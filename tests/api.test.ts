@@ -200,6 +200,16 @@ describe("POST /api/walk", () => {
     expect(result.body.error.message).toContain("km away in a straight line");
   });
 
+  it("names the station the ad gives when there is no short path", async () => {
+    vi.stubEnv("ORS_API_KEY", "test");
+    fetchMock
+      .mockResolvedValueOnce(Response.json({ features: [{ ...feature("KLCC, Kuala Lumpur"), properties: { label: "KLCC, Kuala Lumpur", layer: "venue" } }] }))
+      .mockResolvedValueOnce(Response.json({ durations: [[7200, 7300, 7400, 7500]], distances: [[9000, 9100, 9200, 9300]] }));
+    const result = await sendArea("KLCC", { stations: ["Pasar Seni"] });
+    expect(result.body.error.message).toMatch(/KLCC is 0\.\d km away in a straight line\. The ad names Pasar Seni, \d\.\d km away\./);
+    expect(result.body.error.start).toEqual({ lat: expect.any(Number), lon: expect.any(Number) });
+  });
+
   it("treats a walk over 45 min from a close station as no clear path", async () => {
     vi.stubEnv("ORS_API_KEY", "test");
     fetchMock.mockResolvedValueOnce(place()).mockResolvedValueOnce(Response.json({ durations: [[46 * 60]], distances: [[4000]] }));
