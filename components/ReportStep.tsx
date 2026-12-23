@@ -3,12 +3,19 @@ import { bandSource } from "@/data/bands";
 import { getCosts } from "@/lib/costs";
 import { ITEMS, type Item, type Mention, type Mentions } from "@/lib/mentions";
 import { getQuestions } from "@/lib/questions";
-import type { Details, PriceResult, Warning } from "@/lib/types";
+import type { Details, PriceResult, RoomType, Warning } from "@/lib/types";
 import type { WalkStatus } from "./Checker";
+import { AgreementCheck } from "./AgreementCheck";
+import { Commute } from "./Commute";
 import { COST_TONES, CostStack, Cube, WalkPath } from "./Figures";
+import { MessageLandlord } from "./MessageLandlord";
 import { gsap, isStill, useGSAP, useReveal } from "./motion";
+import { MoveInLog } from "./MoveInLog";
+import { Nearby } from "./Nearby";
+import { PowerCost } from "./PowerCost";
 import type { Tone } from "./Solid";
 import { Title } from "./Title";
+import { Viewing } from "./Viewing";
 
 export const rm = (value: number) =>
   `RM\u00a0${value.toLocaleString("en-MY", { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`;
@@ -23,7 +30,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className={`border-t border-edge p-4 py-6 sm:px-8 ${className}`}>
+    <section className={`border-t border-edge p-4 py-6 first:border-t-0 sm:px-8 ${className}`}>
       <h2 className="mb-3 text-2xl leading-7">{title}</h2>
       {children}
     </section>
@@ -91,8 +98,19 @@ function CountUp({ value }: { value: number }) {
   );
 }
 
-function Price({ price, rent, area }: { price: PriceResult; rent: number; area: string }) {
-  if (price.kind === "none") return <p className="sign text-[34px] leading-9">Not enough data</p>;
+function Price({ price, rent, area, roomType }: { price: PriceResult; rent: number; area: string; roomType: RoomType }) {
+  if (price.kind === "none") {
+    const reason =
+      roomType === "unknown"
+        ? "Pick a room type to compare."
+        : `No guide yet for ${roomType} rooms${area ? ` in ${area}` : ""}.`;
+    return (
+      <>
+        <p className="sign text-[34px] leading-9">Not enough data</p>
+        <p className="mt-1 text-muted">{reason}</p>
+      </>
+    );
+  }
 
   const bar = <RangeBar low={price.low} high={price.high} rent={rent} />;
   const range = (
@@ -158,7 +176,7 @@ function WalkResult({ walk, claimed, onRetry }: { walk: WalkStatus; claimed: num
     <>
       <div aria-live="polite">
         {walk.state === "none" && <p>Add an area to see the walk.</p>}
-        {walk.state === "loading" && <p>Finding the walk...</p>}
+        {walk.state === "loading" && <p className="animate-pulse motion-reduce:animate-none">Finding the walk...</p>}
         {walk.state === "error" && <p>{walk.message}</p>}
         {walk.state === "done" && (
           <>
@@ -239,7 +257,7 @@ function InTheAd({ mentions }: { mentions: Mentions }) {
   );
 }
 
-function Questions({ questions }: { questions: string[] }) {
+function Questions({ questions, adText }: { questions: string[]; adText: string }) {
   const [copied, setCopied] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -286,6 +304,9 @@ function Questions({ questions }: { questions: string[] }) {
         <button type="button" className="secondary press" onClick={() => copy(all)}>
           Copy all questions
         </button>
+        <div className="basis-full">
+          <MessageLandlord adText={adText} questions={questions} />
+        </div>
       </div>
       <ul
         className="grid gap-1.5 sm:grid-cols-(--strips)"
@@ -354,7 +375,7 @@ export function ReportStep({ details, price, warnings, walk, mentions, onRetryWa
         )}
       </Section>
       <Section title="Price">
-        <Price price={price} rent={rent} area={details.area ?? ""} />
+        <Price price={price} rent={rent} area={details.area ?? ""} roomType={details.roomType} />
       </Section>
       <Section title="Costs">
         <div className="flex gap-4 sm:gap-10">
@@ -388,11 +409,20 @@ export function ReportStep({ details, price, warnings, walk, mentions, onRetryWa
           <CostRow label="Security deposit" value={costs.security} tone={COST_TONES.security} />
           <CostRow label="Advance rent" value={costs.advance} tone={COST_TONES.advance} />
           <CostRow label="Utility deposit" value={costs.utilityDeposit} tone={COST_TONES.utilityDeposit} />
-          <CostRow label="Stamp duty (estimate, separate)" value={costs.stampDuty} unknown="Length needed" />
+          <CostRow label="Stamp duty (estimate, separate)" value={costs.stampDuty} unknown="Add tenancy length" />
         </dl>
+        <div className="mt-6 empty:hidden">
+          <PowerCost utilities={details.utilities} />
+        </div>
       </Section>
       <Section title="Walk to the train">
         <WalkResult walk={walk} claimed={details.claimedWalkMin} onRetry={onRetryWalk} />
+      </Section>
+      <Section title="Commute">
+        <Commute area={details.area} />
+      </Section>
+      <Section title="Nearby">
+        <Nearby area={details.area} />
       </Section>
       <Section title="In the ad">
         <InTheAd mentions={mentions} />
@@ -403,6 +433,9 @@ export function ReportStep({ details, price, warnings, walk, mentions, onRetryWa
 
 type FooterProps = {
   details: Details;
+  adText: string;
+  roomKey: string;
+  roomName: string;
   price: PriceResult | null;
   mentions: Mentions;
   comparing: boolean;
@@ -411,10 +444,32 @@ type FooterProps = {
   onReset: () => void;
 };
 
-export function ReportFooter({ details, price, mentions, comparing, onBack, onCompare, onReset }: FooterProps) {
+export function ReportFooter({
+  details,
+  adText,
+  roomKey,
+  roomName,
+  price,
+  mentions,
+  comparing,
+  onBack,
+  onCompare,
+  onReset,
+}: FooterProps) {
   return (
     <>
-      <Questions questions={getQuestions(details, mentions)} />
+      <Questions questions={getQuestions(details, mentions)} adText={adText} />
+      <div className="sheet mt-9">
+        <Section title="At the viewing">
+          <Viewing roomKey={roomKey} roomName={roomName} />
+        </Section>
+        <Section title="The agreement">
+          <AgreementCheck rent={details.rent} />
+        </Section>
+        <Section title="Moving in">
+          <MoveInLog roomKey={roomKey} roomName={roomName} />
+        </Section>
+      </div>
       <div className="sheet mt-9 p-4 sm:p-8">
         <details className="text-sm">
           <summary className="font-semibold">About this check</summary>
@@ -440,7 +495,7 @@ export function ReportFooter({ details, price, mentions, comparing, onBack, onCo
           </button>
           {!comparing && (
             <button type="button" className="secondary press" onClick={onReset}>
-              Check another room
+              Start over
             </button>
           )}
           <button type="button" className="secondary press" onClick={onBack}>
