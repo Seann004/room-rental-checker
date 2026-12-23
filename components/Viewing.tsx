@@ -258,6 +258,28 @@ function Badge({ mark }: { mark?: Mark }) {
 
 const STATE_TEXT: Record<Mark | "none", string> = { none: "not checked", ok: "OK", problem: "problem" };
 
+export function useViewingLine(roomKey: string) {
+  const [line, setLine] = useState<{ roomKey: string; text?: string }>();
+
+  useEffect(() => {
+    let live = true;
+    getRoomData(roomKey)
+      .then((saved) => {
+        const { checked, problems, total } = countMarks(saved);
+        const text = checked
+          ? `${checked}/${total} checked${problems ? `, ${problems} ${problems === 1 ? "problem" : "problems"}` : ""}`
+          : undefined;
+        if (live) setLine({ roomKey, text });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [roomKey]);
+
+  return line?.roomKey === roomKey ? line.text : undefined;
+}
+
 export function Viewing({ roomKey, roomName }: { roomKey: string; roomName: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [data, setData] = useState<RoomData>(emptyRoom);
@@ -352,7 +374,7 @@ export function Viewing({ roomKey, roomName }: { roomKey: string; roomName: stri
           <div className="min-w-0 flex-1">
             <p className="sign truncate text-2xl leading-7">{roomName}</p>
             <p className="flex items-center gap-1.5 text-sm text-muted" aria-hidden="true">
-              Tap <Badge /> <Badge mark="ok" /> <Badge mark="problem" />
+              Tap once <Badge mark="ok" /> OK, twice <Badge mark="problem" /> problem
             </p>
           </div>
           <button

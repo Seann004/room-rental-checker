@@ -1,7 +1,5 @@
 import { useRef, useState } from "react";
 import type { Agreement, FlagLevel } from "@/lib/agreement";
-import { gsap, isStill, useGSAP } from "./motion";
-import { Box, Face } from "./Solid";
 
 const MAX_FILE = 10 * 1024 * 1024;
 const TYPES = ["application/pdf", "image/png", "image/jpeg"];
@@ -14,23 +12,6 @@ const CARD: Record<FlagLevel, string> = {
   amber: "border-[#b7791f] bg-[#fbf1df] text-[#7f5212]",
   green: "border-accent bg-[#e7eff0] text-accent",
 };
-
-function Paper() {
-  return (
-    <svg aria-hidden="true" viewBox="-104 -22 192 132" className="h-20 shrink-0">
-      <g opacity={0.2}>
-        <Face axis="z" at={[0.25, 0.15, 0]} size={[2.2, 2.8]} fill="#4b3a2a" />
-      </g>
-      <Box at={[0, 0, 0]} size={[2.2, 2.8, 0.08]} tone={["#faf6ee", "#e6dccd", "#d6cab8"]} />
-      <Face axis="z" at={[0.3, 0.3, 0.09]} size={[1.2, 0.16]} fill="#6b5d50" />
-      {[0.7, 0.95, 1.2, 1.45, 1.7].map((y, index) => (
-        <Face key={y} axis="z" at={[0.3, y, 0.09]} size={[index % 2 ? 1.3 : 1.6, 0.1]} fill="#c6b9a7" />
-      ))}
-      <Face axis="z" at={[0.3, 2.25, 0.09]} size={[0.8, 0.08]} fill="#857868" />
-      <Box at={[1.45, 2.05, 0.09]} size={[0.45, 0.45, 0.14]} tone={["#c25b4a", "#a3352a", "#8a2c23"]} />
-    </svg>
-  );
-}
 
 function verdict(agreement: Agreement) {
   const count = (level: FlagLevel) => agreement.flags.filter((flag) => flag.level === level).length;
@@ -51,7 +32,6 @@ function Fact({ label, value }: { label: string; value: string | null }) {
 }
 
 function Result({ agreement, rent }: { agreement: Agreement; rent?: number | null }) {
-  const scope = useRef<HTMLDivElement>(null);
   const { facts, flags, stampDuty } = agreement;
   const { text, tone } = verdict(agreement);
   const deposits = [facts.security, facts.utilityDeposit, facts.advance].filter((value) => value !== null);
@@ -64,16 +44,8 @@ function Result({ agreement, rent }: { agreement: Agreement; rent?: number | nul
     facts.utilities === "no" && "Utilities extra",
   ].filter(Boolean);
 
-  useGSAP(
-    () => {
-      if (isStill()) return;
-      gsap.from(".flag", { y: 16, opacity: 0, duration: 0.35, stagger: 0.06, ease: "power2.out" });
-    },
-    { scope },
-  );
-
   return (
-    <div ref={scope} className="space-y-5">
+    <div className="space-y-5">
       <p className={`sign text-[34px] leading-9 ${tone}`} role="status">
         {text}
       </p>
@@ -87,7 +59,7 @@ function Result({ agreement, rent }: { agreement: Agreement; rent?: number | nul
           {flags.map((flag) => (
             <li
               key={flag.title}
-              className={`flag border-t-4 p-4 shadow-[0_8px_12px_-8px_rgb(75_58_42/0.45)] ${CARD[flag.level]}`}
+              className={`border-t-4 p-4 ${CARD[flag.level]}`}
             >
               <h3 className="font-bold">
                 <span className="sr-only">{flag.level}: </span>
@@ -177,7 +149,7 @@ export function AgreementCheck({ rent }: { rent?: number | null }) {
     <div className="space-y-3">
       <label
         aria-busy={reading}
-        className={`press flex min-h-28 items-center justify-center gap-5 rounded-md border bg-paper p-3 font-semibold text-accent ${
+        className={`press flex min-h-16 items-center justify-center gap-5 rounded-md border bg-paper p-3 font-semibold text-accent ${
           dragging ? "border-accent border-dashed bg-sand" : "border-line"
         } ${reading ? "animate-pulse motion-reduce:animate-none" : ""}`}
         onDragOver={(event) => {
@@ -191,7 +163,6 @@ export function AgreementCheck({ rent }: { rent?: number | null }) {
           check(event.dataTransfer.files[0]);
         }}
       >
-        <Paper />
         <span>
           {reading ? "Reading the agreement..." : "Check the agreement"}
           <span className="block text-sm font-normal text-muted">PDF or photo</span>

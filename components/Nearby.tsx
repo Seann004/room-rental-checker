@@ -117,9 +117,9 @@ function Tiles({ places }: { places: Places | null }) {
               <Icon />
             </span>
             {place?.count ? (
-              <span className="sign text-[34px] leading-9 tabular-nums">{place.count}</span>
+              <span className="sign text-2xl leading-7 tabular-nums">{place.count}</span>
             ) : (
-              <span className="sign text-[34px] leading-9 text-edge">
+              <span className="sign text-2xl leading-7 text-edge">
                 <span aria-hidden="true">&ndash;</span>
                 <span className="sr-only">{places ? "None" : "Loading"}</span>
               </span>
@@ -134,12 +134,35 @@ function Tiles({ places }: { places: Places | null }) {
   );
 }
 
+const NOUNS: [Category, string, string][] = [
+  ["food", "food", "food"],
+  ["shop", "shop", "shops"],
+  ["laundry", "laundry", "laundries"],
+  ["clinic", "clinic", "clinics"],
+];
 
-export function Nearby({ area }: { area: string | null }) {
+function summarise(status: Status<{ places: Places }>) {
+  if (status.state === "none") return "Add an area first";
+  if (status.state === "loading") return "Finding places...";
+  if (status.state === "error") return "Not available right now";
+  const counts = NOUNS.filter(([category]) => status.data.places[category].count).map(([category, one, many]) => {
+    const count = status.data.places[category].count;
+    return `${count} ${count === 1 ? one : many}`;
+  });
+  return counts.length ? `${counts.join(", ")} in ${RADIUS} m` : `Nothing found within ${RADIUS} m`;
+}
+
+export function Nearby({ area, onSummary }: { area: string | null; onSummary?: (text: string) => void }) {
   const { status, retry } = usePost<{ places: Places; from: string }>(
     "/api/nearby",
     area ? JSON.stringify({ area }) : null,
   );
+  const summary = summarise(status);
+
+  useEffect(() => {
+    onSummary?.(summary);
+  }, [onSummary, summary]);
+
   return (
     <div aria-live="polite">
       {status.state === "none" && <p>Add an area to see what is nearby.</p>}
