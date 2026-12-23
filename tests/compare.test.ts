@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCheaper, getMoveIn, getYearCost, walkHours } from "@/lib/compare";
+import { getCheaper, getCheapest, getMoveIn, getYearCost, walkHours } from "@/lib/compare";
 import type { Details } from "@/lib/types";
 
 const room: Details = {
@@ -77,4 +77,33 @@ describe("getMoveIn", () => {
 it("turns minutes into yearly walking hours", () => {
   expect(walkHours(15)).toBe(110);
   expect(walkHours(13)).toBe(95);
+});
+
+describe("getCheapest", () => {
+  const range = (low: number, high = low) => ({ low, high });
+
+  it("names one room when its range is below every other", () => {
+    expect(getCheapest([range(9000, 11000), range(7000), range(8000)])).toEqual([1]);
+  });
+
+  it("names the rooms whose ranges overlap at the bottom", () => {
+    expect(getCheapest([range(12600, 14400), range(7200), range(6600, 9600)])).toEqual([1, 2]);
+  });
+
+  it("calls it close when every range overlaps", () => {
+    expect(getCheapest([range(7000, 9000), range(8000)])).toEqual([0, 1]);
+  });
+
+  it("treats equal costs as a tie", () => {
+    expect(getCheapest([range(7200), range(7200), range(9000)])).toEqual([0, 1]);
+  });
+
+  it("needs every cost", () => {
+    expect(getCheapest([range(7200), null])).toBeNull();
+    expect(getCheapest([])).toBeNull();
+  });
+
+  it("handles a single room", () => {
+    expect(getCheapest([range(7200)])).toEqual([0]);
+  });
 });
