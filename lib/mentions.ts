@@ -52,6 +52,9 @@ const EXCLUDED: [Item[], string, RegExp][] = [
   [["kitchen"], "no cooking", /\b(?:no cooking|cannot cook|can't cook|cooking (?:is )?not allowed)\b|(?:tak|tidak) (?:boleh|dibenarkan) (?:me)?masak|(?:不可以?|不能|不准|禁止?)煮/i],
 ];
 
+const FURNISHED =
+  /\b(?:fully |full )?(?<!(?:un-?|semi[- ]?|partially |partly |not ))furnished\b|perabot lengkap|lengkap (?:dengan )?perabot|(?:家私|家具|傢俬)齐全|全家私/i;
+
 const NOUN: Record<Item, string> = {
   bed: "bed",
   desk: "desk",
@@ -136,6 +139,9 @@ export function getMentions(adText: string): Mentions {
     const match = text.match(pattern);
     if (match) items.forEach((item) => exclude(item, match[0], says));
   }
+
+  const furnished = text.match(FURNISHED);
+  if (furnished) (["bed", "desk", "wardrobe"] as const).forEach((item) => state(item, furnished[0]));
 
   const bills = findUtilities(text);
   const named = text.match(new RegExp(`(?<!deposit )${BILLS}(?!\\w| ?(?:deposit|heater|kettle|押金))`, "i"));
