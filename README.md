@@ -85,7 +85,7 @@ Licences are in `THIRD_PARTY.md`.
 
 ## Limits
 
-- The guide covers single and master rooms in some areas only. The source names Shah Alam, Kajang and Puchong as outer. The other inner and outer areas are our own choice.
+- The guide covers single and master rooms. The source names Shah Alam, Kajang and Puchong as outer. The other inner and outer areas are our own choice. A medium room gets the single to master range, and an area with no zone gets the range for the whole Klang Valley. The report says when this happens.
 - The source gives two ranges for inner master rooms, so the app shows the widest one, RM 700 to 1,400.
 - Stamp duty is an estimate and was not confirmed with LHDN.
 - What an ad mentions and its house rules come from word rules in `lib/mentions.ts` and `lib/rules.ts`, so unusual wording can be missed.
