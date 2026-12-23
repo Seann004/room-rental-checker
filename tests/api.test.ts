@@ -132,8 +132,9 @@ describe("POST /api/extract", () => {
 
 describe("POST /api/walk", () => {
   // Point sits on KLCC station so the station order is known.
-  const place = (coordinates = [101.713287, 3.158935]) =>
-    Response.json({ features: [{ geometry: { coordinates }, properties: { label: "Test place" } }] });
+  const feature = (label: string, coordinates = [101.713287, 3.158935]) => ({ geometry: { coordinates }, properties: { label } });
+  const place = (coordinates = [101.713287, 3.158935], label = "KLCC, Kuala Lumpur") =>
+    Response.json({ features: [feature(label, coordinates)] });
 
   it("handles a missing area and a missing key", async () => {
     expect(await sendArea("")).toMatchObject({ status: 400, code: "no_area" });
@@ -148,7 +149,7 @@ describe("POST /api/walk", () => {
       .mockResolvedValueOnce(Response.json({ durations: [[null, 600, 420]], distances: [[null, 800, 560.4]] }));
     const { status, body } = await sendArea("KLCC");
     expect(status).toBe(200);
-    expect(body).toMatchObject({ minutes: 7, metres: 560, from: "Test place" });
+    expect(body).toMatchObject({ minutes: 7, metres: 560, from: "KLCC, Kuala Lumpur" });
     expect(body.station).not.toBe("KLCC");
   });
 
@@ -156,12 +157,39 @@ describe("POST /api/walk", () => {
     vi.stubEnv("ORS_API_KEY", "test");
     fetchMock.mockResolvedValueOnce(Response.json({ features: [] }));
     expect(await sendArea("Nowhere")).toMatchObject({ status: 404, code: "no_station" });
-    fetchMock.mockResolvedValueOnce(place([110.35, 1.55]));
+    fetchMock.mockResolvedValueOnce(place([110.35, 1.55], "Kuching, Sarawak"));
     expect(await sendArea("Kuching")).toMatchObject({ status: 404, code: "no_station" });
     fetchMock
       .mockResolvedValueOnce(place())
       .mockResolvedValueOnce(Response.json({ durations: [[null, null, null]], distances: [[null, null, null]] }));
     expect(await sendArea("KLCC")).toMatchObject({ status: 404, code: "no_station" });
+  });
+
+  it("treats a walk over 45 min as no station nearby", async () => {
+    vi.stubEnv("ORS_API_KEY", "test");
+    fetchMock.mockResolvedValueOnce(place()).mockResolvedValueOnce(Response.json({ durations: [[46 * 60]], distances: [[4000]] }));
+    expect(await sendArea("KLCC")).toMatchObject({ status: 404, code: "no_station" });
+    fetchMock.mockResolvedValueOnce(place()).mockResolvedValueOnce(Response.json({ durations: [[45 * 60]], distances: [[3900]] }));
+    expect(await sendArea("KLCC")).toMatchObject({ status: 200, body: { minutes: 45 } });
+  });
+
+  it("skips a match that is a different place", async () => {
+    vi.stubEnv("ORS_API_KEY", "test");
+    fetchMock.mockResolvedValueOnce(place(undefined, "Jalan Ipoh, Kuala Lumpur, Malaysia"));
+    expect(await sendArea("Ipoh")).toMatchObject({ status: 404, code: "no_station" });
+    fetchMock
+      .mockResolvedValueOnce(Response.json({ features: [feature("Jalan KLCC, Kuala Lumpur"), feature("KLCC, Kuala Lumpur")] }))
+      .mockResolvedValueOnce(Response.json({ durations: [[300]], distances: [[400]] }));
+    expect(await sendArea("KLCC")).toMatchObject({ status: 200, body: { from: "KLCC, Kuala Lumpur" } });
+  });
+
+  it("falls back to the wider area after the comma", async () => {
+    vi.stubEnv("ORS_API_KEY", "test");
+    fetchMock
+      .mockResolvedValueOnce(place(undefined, "Taman Sri Kundang, Selangor"))
+      .mockResolvedValueOnce(place(undefined, "Cheras, Kuala Lumpur"))
+      .mockResolvedValueOnce(Response.json({ durations: [[300]], distances: [[400]] }));
+    expect(await sendArea("Taman Connaught, Cheras")).toMatchObject({ status: 200, body: { from: "Cheras, Kuala Lumpur" } });
   });
 
   it("reports service failures", async () => {

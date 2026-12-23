@@ -16,10 +16,23 @@ async function getJson(url: string, key: string, body?: unknown) {
   return response.json();
 }
 
+const STREET = /\b(?:jalan|jln|lorong|lrg|lebuh|persiaran|lebuhraya)\b/i;
+const GENERIC = new Set(["jalan", "jln", "taman", "tmn", "lorong", "lrg", "persiaran", "bandar", "kampung", "kg"]);
+const words = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+
+// The map search often returns a confident wrong place, such as Jalan Ipoh in KL for "Ipoh".
+export function fits(area: string, label: string) {
+  const place = area.split(",")[0];
+  const name = label.split(",")[0];
+  if (STREET.test(name) && !STREET.test(place)) return false;
+  const found = words(label).join(" ");
+  return words(place).every((word) => GENERIC.has(word) || found.includes(word));
+}
+
 export async function geocode(area: string, key: string): Promise<(Point & { label: string }) | null> {
   const query = new URLSearchParams({
     text: area,
-    size: "1",
+    size: "5",
     "boundary.country": "MY",
     "boundary.rect.min_lat": String(BOX.minLat),
     "boundary.rect.max_lat": String(BOX.maxLat),
@@ -28,14 +41,17 @@ export async function geocode(area: string, key: string): Promise<(Point & { lab
   });
   const data = await getJson(`${GEOCODE}?${query}`, key);
   if (!Array.isArray(data?.features)) throw new Error("Unexpected geocode response");
-  if (!data.features.length) return null;
 
-  const [lon, lat] = data.features[0]?.geometry?.coordinates ?? [];
-  if (typeof lat !== "number" || typeof lon !== "number") throw new Error("Unexpected geocode response");
-  if (lat < BOX.minLat || lat > BOX.maxLat || lon < BOX.minLon || lon > BOX.maxLon) return null;
-
-  const label = data.features[0].properties?.label;
-  return { lat, lon, label: typeof label === "string" ? label : area };
+  for (const feature of data.features) {
+    const [lon, lat] = feature?.geometry?.coordinates ?? [];
+    const label = feature?.properties?.label;
+    if (typeof lat !== "number" || typeof lon !== "number" || typeof label !== "string") continue;
+    if (lat < BOX.minLat || lat > BOX.maxLat || lon < BOX.minLon || lon > BOX.maxLon) continue;
+    if (fits(area, label)) return { lat, lon, label };
+  }
+  // "SS15, Subang Jaya" falls back to "Subang Jaya".
+  const wider = area.split(",").slice(1).join(",").trim();
+  return wider ? geocode(wider, key) : null;
 }
 
 export async function walkTimes(
