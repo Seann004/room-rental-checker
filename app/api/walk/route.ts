@@ -3,6 +3,8 @@ import { limit } from "@/lib/limit";
 import { geocode, walkTimes } from "@/lib/ors";
 import { nearestStations } from "@/lib/stations";
 
+const MAX_WALK = 45;
+
 export async function POST(request: Request) {
   const busy = limit(request, "walk", 30);
   if (busy) return busy;
@@ -18,7 +20,7 @@ export async function POST(request: Request) {
     const point = await geocode(area, key);
     const stations = point ? nearestStations(point) : [];
     const walk = point && stations.length ? await walkTimes(point, stations, key) : null;
-    if (!point || !walk) return fail(404, "no_station", "No station found within walking range.");
+    if (!point || !walk || walk.minutes > MAX_WALK) return fail(404, "no_station", "No station within a 45 min walk.");
     return Response.json({ ...walk, from: point.label });
   } catch (error) {
     console.warn("Walk failed:", error instanceof Error ? error.message : error);

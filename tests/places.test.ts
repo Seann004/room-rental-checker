@@ -1,3 +1,4 @@
+import { fits } from "@/lib/ors";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as commute } from "@/app/api/commute/route";
 import { POST as nearby } from "@/app/api/nearby/route";
@@ -29,7 +30,8 @@ async function read(response: Response) {
 const post = (route: (request: Request) => Promise<Response>, body: unknown) =>
   route(new Request("http://localhost/api", { method: "POST", body: JSON.stringify(body) })).then(read);
 
-const place = (lon: number, lat: number, label = "Test place") =>
+// Names every query below so the place check accepts it.
+const place = (lon: number, lat: number, label = "KLCC office, far away, Kuala Lumpur") =>
   Response.json({ features: [{ geometry: { coordinates: [lon, lat] }, properties: { label } }] });
 const matrix = (...seconds: number[]) =>
   Response.json({ durations: [seconds], distances: [seconds.map((value) => value * 1.3)] });
@@ -193,4 +195,30 @@ describe("POST /api/nearby", () => {
     fetchMock.mockResolvedValueOnce(place(...KLCC)).mockResolvedValueOnce(new Response("<?xml?>"));
     expect(await send("KLCC")).toMatchObject({ status: 503, code: "unavailable" });
   });
+});
+
+describe("fits", () => {
+  it.each([
+    ["Bangsar", "Bangsar Baru, Kuala Lumpur, Malaysia"],
+    ["SS15, Subang Jaya", "POS Malaysia SS15, Petaling Jaya, SGR, Malaysia"],
+    ["Jalan Klang Lama, Kuala Lumpur", "Jalan Klang Lama, Kuala Lumpur, Malaysia"],
+    ["Residensi Vyne", "Residensi Vyne, Kuala Lumpur, Malaysia"],
+    ["Taman Tun Dr Ismail", "Taman Tun Dr Ismail, Kuala Lumpur"],
+    ["puchong", "Puchong, SGR, Malaysia"],
+  ])("accepts %j as %j", (area, label) => {
+    expect(fits(area, label)).toBe(true);
+  });
+
+  it.each([
+    ["Ipoh", "Jalan Ipoh, Kuala Lumpur, Malaysia"],
+    ["Penang", "Jalan Penang, Seremban, NSN, Malaysia"],
+    ["Johor Bahru", "Kafe Sarawak Johor, Kuala Lumpur, Malaysia"],
+    ["Taman Connaught", "Taman Sri Kundang, SGR, Malaysia"],
+  ])("rejects %j as %j", (area, label) => {
+    expect(fits(area, label)).toBe(false);
+  });
+});
+
+it("rejects a station named after a street when the ad names a town", () => {
+  expect(fits("Ipoh", "PY15 Jalan Ipoh, Kuala Lumpur, Malaysia")).toBe(false);
 });
