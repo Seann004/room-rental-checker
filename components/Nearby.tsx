@@ -156,10 +156,10 @@ function summarise(status: Status<{ places: Places }>) {
 type Props = { area: string | null; hints?: PlaceHints; onSummary?: (text: string) => void };
 
 export function Nearby({ area, hints = NO_HINTS, onSummary }: Props) {
-  const { link, stations } = hints;
+  const { link, stations, pin } = hints;
   const { status, retry } = usePost<{ places: Places; from: string }>(
     "/api/nearby",
-    area || link ? JSON.stringify({ area: area ?? "", link, stations }) : null,
+    area || link || pin ? JSON.stringify({ area: area ?? "", link, stations, pin }) : null,
   );
   const summary = summarise(status);
 

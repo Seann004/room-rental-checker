@@ -35,3 +35,11 @@ Josefin Sans by Santiago Orozco (The Josefin Sans Project Authors) is loaded wit
 ## GSAP
 
 `gsap` 3.15.1 and `@gsap/react` 2.1.2, Copyright GreenSock. All rights reserved. They are installed from npm under GreenSock's standard "no charge" licence: https://gsap.com/standard-license. This is free for commercial sites but is not an open source licence.
+
+## Leaflet
+
+`leaflet` 1.9.4, Copyright (c) 2010-2023 Volodymyr Agafonkin and (c) 2010-2011 CloudMade, under the BSD 2-Clause License. The full licence is in `node_modules/leaflet/LICENSE` and is kept in the bundled CSS and JavaScript.
+
+## OpenStreetMap map tiles
+
+The pin map shows tiles from tile.openstreetmap.org, © OpenStreetMap contributors, under the Open Database License. Use follows the OpenStreetMap tile usage policy: https://operations.osmfoundation.org/policies/tiles/. A busy public deployment should move to a paid or self-hosted tile service.

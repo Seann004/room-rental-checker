@@ -1,6 +1,20 @@
-export type PlaceHints = { link: string | null; stations: string[] };
+import type { Point } from "./stations";
 
-export const NO_HINTS: PlaceHints = { link: null, stations: [] };
+export type PlaceHints = { link: string | null; stations: string[]; pin: Point | null };
+
+export const NO_HINTS: PlaceHints = { link: null, stations: [], pin: null };
+
+export const BOX = { minLat: 2.6, maxLat: 3.5, minLon: 101.2, maxLon: 102.0 };
+
+export const inBox = ({ lat, lon }: Point) =>
+  lat >= BOX.minLat && lat <= BOX.maxLat && lon >= BOX.minLon && lon <= BOX.maxLon;
+
+export const isPin = (value: unknown): value is Point =>
+  typeof value === "object" &&
+  value !== null &&
+  Number.isFinite((value as Point).lat) &&
+  Number.isFinite((value as Point).lon) &&
+  inBox(value as Point);
 
 const LINK =
   /https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|(?:www\.)?waze\.com)\/?[^\s"'<>)]*/i;
@@ -18,5 +32,5 @@ export function findHints(text: string): PlaceHints {
         .trim(),
     )
     .slice(0, 3);
-  return { link, stations };
+  return { link, stations, pin: null };
 }

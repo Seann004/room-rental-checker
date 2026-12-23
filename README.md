@@ -10,6 +10,7 @@ It reads ads in English, Malay and Chinese. The report opens with four lines: wa
 - warning signs in the ad, with the words that triggered them
 - house rules such as female only, no cooking or no visitors
 - what the ad says and does not mention
+- a map to pin the room when the location is rough, or "I'm here" at the viewing
 - the door-to-door commute to where you go every day, and food, shops, laundry and clinics nearby
 - an electricity estimate when utilities are not included
 - questions to copy, or send to the landlord on WhatsApp in English, Malay or Chinese
@@ -90,9 +91,10 @@ Licences are in `THIRD_PARTY.md`.
 - What an ad mentions and its house rules come from word rules in `lib/mentions.ts` and `lib/rules.ts`, so unusual wording can be missed.
 - The room pictures are examples, not photos of the room.
 - KTM and the LRT Shah Alam Line are missing from the station data.
-- The walk starts from a Google Maps or Waze link in the ad, then a condo, street or building the map can find. Failing that, it uses a station the ad names within 5 km and leaves the walk unchecked, or the middle of the area, marked as rough.
+- The walk starts from your pin if you set one, then a Google Maps or Waze link in the ad, then a condo, street or building the map can find. Failing that, it uses a station the ad names within 5 km and leaves the walk unchecked, or the middle of the area, marked as rough.
 - The free map search misses many tamans and condos and sometimes places a building on the wrong side of a highway. When a station is under 2 km away in a straight line but the map finds no short path, the app says so instead of giving a time.
 - Finding no warning signs does not prove an ad is safe. Always view the room first.
 - Rate limits are kept in memory, so they reset when the server restarts and are not shared between servers.
 - Saved rooms, viewing notes and photos stay in this browser. They are not synced between devices.
+- The pin map loads its images from the OpenStreetMap tile servers, which see the area you look at. The pin itself stays in this browser and is only sent to this app's server to measure the walk.
 - The agreement check is not legal advice. The file is sent to Gemini.

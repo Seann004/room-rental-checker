@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { locate, matchStation, pointFromLink, readPlace } from "@/lib/locate";
 import { findHints } from "@/lib/place";
 
+const where = (area: string, link = "", stations: string[] = []) => ({ area, link, stations, pin: null });
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
 afterEach(() => fetchMock.mockReset());
@@ -13,6 +14,7 @@ describe("findHints", () => {
     ).toEqual({
       link: "https://maps.app.goo.gl/AbC123",
       stations: ["Taman Connaught and LRT Cheras", "Cheras"],
+      pin: null,
     });
   });
 
@@ -29,6 +31,7 @@ describe("findHints", () => {
     expect(findHints("Room in Bangsar, RM 800")).toEqual({
       link: null,
       stations: [],
+      pin: null,
     });
   });
 });
@@ -79,15 +82,16 @@ describe("matchStation", () => {
 describe("readPlace", () => {
   it("keeps only short text", () => {
     expect(readPlace({ link: " https://x ", stations: ["A", 5, "", "B", "C", "D"] })).toEqual({
+      area: "",
       link: "https://x",
       stations: ["A", "B", "C"],
+      pin: null,
     });
-    expect(readPlace(null)).toEqual({ link: "", stations: [] });
+    expect(readPlace(null)).toEqual({ area: "", link: "", stations: [], pin: null });
   });
 });
 
 describe("locate", () => {
-
   it("follows a short link to its place", async () => {
     fetchMock.mockResolvedValueOnce(
       new Response(null, {
@@ -97,7 +101,7 @@ describe("locate", () => {
         },
       }),
     );
-    expect(await locate("Bangsar", "https://maps.app.goo.gl/AbC123", "key")).toEqual({
+    expect(await locate(where("Bangsar", "https://maps.app.goo.gl/AbC123"), "key")).toEqual({
       lat: 3.0819,
       lon: 101.7105,
       label: "the map link in the ad",
@@ -107,7 +111,7 @@ describe("locate", () => {
 
   it("does not follow links to other sites", async () => {
     fetchMock.mockResolvedValueOnce(Response.json({ features: [] }));
-    expect(await locate("Bangsar", "https://maps.example.com/x", "key")).toBeNull();
+    expect(await locate(where("Bangsar", "https://maps.example.com/x"), "key")).toBeNull();
     expect(String(fetchMock.mock.calls[0][0])).toContain("pelias");
   });
 
@@ -125,7 +129,7 @@ describe("locate", () => {
         ],
       }),
     );
-    expect(await locate("Bangsar", "https://maps.app.goo.gl/AbC123", "key")).toMatchObject({ precise: false });
+    expect(await locate(where("Bangsar", "https://maps.app.goo.gl/AbC123"), "key")).toMatchObject({ precise: false });
   });
 
   it("marks a building as exact and a fallback as rough", async () => {
@@ -138,7 +142,7 @@ describe("locate", () => {
         features: [feature("Residensi Vyne, Kuala Lumpur", "venue")],
       }),
     );
-    expect(await locate("Residensi Vyne", "", "key")).toMatchObject({
+    expect(await locate(where("Residensi Vyne", ""), "key")).toMatchObject({
       precise: true,
     });
     fetchMock
@@ -152,7 +156,7 @@ describe("locate", () => {
           features: [feature("Cheras, Kuala Lumpur", "locality")],
         }),
       );
-    expect(await locate("Taman Connaught, Cheras", "", "key")).toMatchObject({
+    expect(await locate(where("Taman Connaught, Cheras", ""), "key")).toMatchObject({
       label: "Cheras, Kuala Lumpur",
       precise: false,
     });
@@ -165,7 +169,7 @@ describe("locate with a named station", () => {
 
   it("places the room at the station when only the area is known", async () => {
     fetchMock.mockResolvedValueOnce(area("Cheras, Selangor", "locality"));
-    expect(await locate("Cheras", "", "key", ["Taman Connaught"])).toMatchObject({
+    expect(await locate(where("Cheras", "", ["Taman Connaught"]), "key")).toMatchObject({
       label: "Taman Connaught station",
       precise: false,
       station: { name: "Taman Connaught" },
@@ -174,16 +178,34 @@ describe("locate with a named station", () => {
 
   it("keeps an exact place over the station", async () => {
     fetchMock.mockResolvedValueOnce(area("Residensi Vyne, Kuala Lumpur", "venue"));
-    expect(await locate("Residensi Vyne", "", "key", ["Taman Connaught"])).toMatchObject({ precise: true });
+    expect(await locate(where("Residensi Vyne", "", ["Taman Connaught"]), "key")).toMatchObject({ precise: true });
   });
 
   it("ignores a named station far from the area", async () => {
     fetchMock.mockResolvedValueOnce(area("Rawang, Selangor", "locality", [101.58, 3.32]));
-    expect(await locate("Rawang", "", "key", ["Taman Connaught"])).toMatchObject({ label: "Rawang, Selangor" });
+    expect(await locate(where("Rawang", "", ["Taman Connaught"]), "key")).toMatchObject({ label: "Rawang, Selangor" });
   });
 
   it("uses the station when the area is not found", async () => {
     fetchMock.mockResolvedValueOnce(Response.json({ features: [] }));
-    expect(await locate("Taman Connaught", "", "key", ["Taman Connaught"])).toMatchObject({ precise: false });
+    expect(await locate(where("Taman Connaught", "", ["Taman Connaught"]), "key")).toMatchObject({ precise: false });
+  });
+});
+
+describe("pins", () => {
+  it("reads a pin inside the Klang Valley only", () => {
+    expect(readPlace({ pin: { lat: 3.1, lon: 101.7 } }).pin).toEqual({ lat: 3.1, lon: 101.7 });
+    expect(readPlace({ pin: { lat: 5.4, lon: 100.3 } }).pin).toBeNull();
+    expect(readPlace({ pin: { lat: "3.1", lon: 101.7 } }).pin).toBeNull();
+    expect(readPlace({ pin: { lat: NaN, lon: 101.7 } }).pin).toBeNull();
+  });
+
+  it("puts a pin before everything else", async () => {
+    const place = await locate(
+      { ...where("Bangsar", "https://maps.app.goo.gl/x"), pin: { lat: 3.1, lon: 101.7 } },
+      "key",
+    );
+    expect(place).toEqual({ lat: 3.1, lon: 101.7, label: "your pin", precise: true });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

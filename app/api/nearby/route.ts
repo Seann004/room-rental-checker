@@ -35,14 +35,14 @@ export async function POST(request: Request) {
   if (busy) return busy;
   const body = await request.json().catch(() => null);
   const area = typeof body?.area === "string" ? body.area.trim() : "";
-  const { link, stations } = readPlace(body);
-  if ((!area && !link) || area.length > 100) return fail(400, "no_area", "Add an area to see what is nearby.");
+  const where = readPlace(body, area);
+  if ((!area && !where.link && !where.pin) || area.length > 100) return fail(400, "no_area", "Add an area to see what is nearby.");
 
   const key = process.env.ORS_API_KEY;
   if (!key) return fail(503, "no_key", "Nearby places are not set up here.");
 
   try {
-    const point = await locate(area, link, key, stations);
+    const point = await locate(where, key);
     if (!point) return fail(404, "not_found", `Could not find ${area || "the room"} on the map.`);
 
     const known = cached(point);

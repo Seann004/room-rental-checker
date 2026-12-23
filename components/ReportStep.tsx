@@ -5,6 +5,7 @@ import { ITEMS, type Item, type Mention, type Mentions } from "@/lib/mentions";
 import { getQuestions } from "@/lib/questions";
 import type { PlaceHints } from "@/lib/place";
 import type { Rule } from "@/lib/rules";
+import type { Point } from "@/lib/stations";
 import type { Details, PriceResult, RoomType, Warning } from "@/lib/types";
 import type { WalkStatus } from "./Checker";
 import { Commute } from "./Commute";
@@ -12,6 +13,7 @@ import { Drawer } from "./Drawer";
 import { WalkPath } from "./Figures";
 import { MessageLandlord } from "./MessageLandlord";
 import { Nearby } from "./Nearby";
+import { PinMap } from "./PinMap";
 import { PowerCost } from "./PowerCost";
 import { Title } from "./Title";
 import { useViewingLine } from "./Viewing";
@@ -107,7 +109,19 @@ function CostRow({
   );
 }
 
-function WalkResult({ walk, claimed, onRetry }: { walk: WalkStatus; claimed: number | null; onRetry: () => void }) {
+type WalkProps = {
+  walk: WalkStatus;
+  claimed: number | null;
+  pin: Point | null;
+  onRetry: () => void;
+  onPin: (pin: Point | null) => void;
+};
+
+function WalkResult({ walk, claimed, pin, onRetry, onPin }: WalkProps) {
+  const done = walk.state === "done" ? walk.walk : null;
+  // Asks for a pin whenever the start is not an exact place.
+  const urgent = !pin && (!done || done.precise === false || !!done.unchecked);
+  const start = done?.start ?? (walk.state === "error" ? walk.start : undefined);
   return (
     <>
       <div aria-live="polite">
@@ -154,6 +168,7 @@ function WalkResult({ walk, claimed, onRetry }: { walk: WalkStatus; claimed: num
         </button>
       )}
       {claimed !== null && <p className="mt-3 font-semibold">Ad says {claimed} min</p>}
+      {walk.state !== "loading" && <PinMap pin={pin} start={start} urgent={urgent} onPin={onPin} />}
       {walk.state === "done" && (
         <p className="mt-3 text-sm text-muted">
           © openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors
@@ -310,9 +325,10 @@ type Props = {
   rules: Rule[];
   hints: PlaceHints;
   onRetryWalk: () => void;
+  onPin: (pin: Point | null) => void;
 };
 
-export function ReportStep({ details, price, warnings, walk, mentions, rules, hints, onRetryWalk }: Props) {
+export function ReportStep({ details, price, warnings, walk, mentions, rules, hints, onRetryWalk, onPin }: Props) {
   const [commute, setCommute] = useState<string>();
   const [nearby, setNearby] = useState<string>();
   const rent = details.rent ?? 0;
@@ -398,7 +414,7 @@ export function ReportStep({ details, price, warnings, walk, mentions, rules, hi
         </div>
       </Drawer>
       <Drawer id="walk" title="Walk to the train" preview={walkPreview(walk, details.claimedWalkMin)}>
-        <WalkResult walk={walk} claimed={details.claimedWalkMin} onRetry={onRetryWalk} />
+        <WalkResult walk={walk} claimed={details.claimedWalkMin} pin={hints.pin} onRetry={onRetryWalk} onPin={onPin} />
       </Drawer>
       <Drawer id="commute" title="Commute" preview={commute ?? (details.area ? undefined : "Add an area first")}>
         <Commute area={details.area} hints={hints} onSummary={setCommute} />

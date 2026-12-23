@@ -141,8 +141,8 @@ function DestinationForm({ initial, onDone }: { initial: string; onDone: () => v
   );
 }
 
-function summarise(status: Status<Journey>, area: string | null, destination: string | null) {
-  if (!area) return "Add an area first";
+function summarise(status: Status<Journey>, located: boolean, destination: string | null) {
+  if (!located) return "Add an area first";
   if (!destination) return "Add your office to see it";
   if (status.state === "done") return `${status.data.minutes} min door to door to ${destination}`;
   if (status.state === "error") return "Not available right now";
@@ -153,14 +153,14 @@ function summarise(status: Status<Journey>, area: string | null, destination: st
 type Props = { area: string | null; hints?: PlaceHints; onSummary?: (text: string) => void };
 
 export function Commute({ area, hints = NO_HINTS, onSummary }: Props) {
-  const { link, stations } = hints;
+  const { link, stations, pin } = hints;
   const destination = useSyncExternalStore(subscribe, readDestination, () => null);
   const [editing, setEditing] = useState(false);
   const { status, retry } = usePost<Journey>(
     "/api/commute",
-    (area || link) && destination && !editing ? JSON.stringify({ from: area ?? "", to: destination, link, stations }) : null,
+    (area || link || pin) && destination && !editing ? JSON.stringify({ from: area ?? "", to: destination, link, stations, pin }) : null,
   );
-  const summary = summarise(status, area || link, destination);
+  const summary = summarise(status, Boolean(area || link || pin), destination);
 
   useEffect(() => {
     onSummary?.(summary);

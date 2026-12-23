@@ -1,9 +1,11 @@
+import { isPin } from "./place";
+import type { Point } from "./stations";
 import type { Details, Part, Walk } from "./types";
 
 export const MAX_ROOMS = 5;
 export const ROOMS_KEY = "room-checker:rooms:v1";
 
-export type Saved = { key: string; adText: string; details: Details; walk: Walk | null };
+export type Saved = { key: string; adText: string; details: Details; walk: Walk | null; pin: Point | null };
 
 const ROOM_TYPES = ["single", "medium", "master", "studio", "unknown"];
 const UTILITIES = ["yes", "no", "unknown"];
@@ -53,7 +55,8 @@ export function loadRooms(raw: string | null): Saved[] {
     if (!isData(room) || typeof room.key !== "string" || !room.key || typeof room.adText !== "string") continue;
     if (!isDetails(room.details) || rooms.some((saved) => saved.key === room.key)) continue;
     const walk = isWalk(room.walk) ? room.walk : null;
-    rooms.push({ key: room.key, adText: room.adText, details: room.details, walk });
+    const pin = isPin(room.pin) ? { lat: room.pin.lat, lon: room.pin.lon } : null;
+    rooms.push({ key: room.key, adText: room.adText, details: room.details, walk, pin });
   }
   return rooms;
 }
