@@ -2,7 +2,7 @@ import { fail } from "@/lib/http";
 import { limit } from "@/lib/limit";
 import { locate, matchStation, readPlace } from "@/lib/locate";
 import { minutesTo, quickest, walkEach } from "@/lib/ors";
-import { distanceKm, nearestStations } from "@/lib/stations";
+import { distanceKm, nearestStations, type Station } from "@/lib/stations";
 
 const MAX_WALK = 45;
 
@@ -44,11 +44,12 @@ export async function POST(request: Request) {
     // A station close by with no short path usually means a highway in the map data, not a real 2 hour walk.
     const closest = near[0];
     if (point && closest && distanceKm(point, closest) <= 2 && (!walk || walk.minutes > MAX_WALK)) {
-      const km = distanceKm(point, closest).toFixed(1);
+      const km = (station: Station) => `${distanceKm(point, station).toFixed(1)} km`;
+      const also = named && named.name !== closest.name ? ` The ad names ${named.name}, ${km(named)} away.` : "";
       return fail(
         404,
         "no_path",
-        `The map has no short walking path. ${closest.name} is ${km} km away in a straight line.`,
+        `The map has no short walking path. ${closest.name} is ${km(closest)} away in a straight line.${also}`,
         { start },
       );
     }
