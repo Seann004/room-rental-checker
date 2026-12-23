@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Josefin_Sans } from "next/font/google";
 import "./globals.css";
 
-const archivo = localFont({
-  src: "./fonts/archivo.woff2",
-  weight: "100 900",
-  variable: "--font-archivo",
-  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
-});
+const josefin = Josefin_Sans({ subsets: ["latin"], variable: "--font-josefin" });
 
 export const metadata: Metadata = {
   title: "Room Rental Checker",
@@ -16,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={josefin.variable}>
       <body>{children}</body>
     </html>
   );
