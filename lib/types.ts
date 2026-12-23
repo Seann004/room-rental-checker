@@ -66,4 +66,5 @@ export type Walk = {
   named?: { station: string; line: string; minutes: number };
   // Only the area is known, so the room is placed at the station the ad names.
   unchecked?: boolean;
+  start?: { lat: number; lon: number };
 };

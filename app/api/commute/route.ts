@@ -13,8 +13,8 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const from = text(body?.from);
   const to = text(body?.to);
-  const { link, stations } = readPlace(body);
-  if (!from && !link) return fail(400, "no_area", "Add an area to see the commute.");
+  const where = readPlace(body, from);
+  if (!from && !where.link && !where.pin) return fail(400, "no_area", "Add an area to see the commute.");
   if (!to) return fail(400, "no_destination", "Add where you go every day.");
   if (from.length > 100 || to.length > 100) return fail(400, "too_long", "Use a shorter place name.");
 
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   if (!key) return fail(503, "no_key", "Commute time is not set up here.");
 
   try {
-    const [start, end] = await Promise.all([locate(from, link, key, stations), geocode(to, key)]);
+    const [start, end] = await Promise.all([locate(where, key), geocode(to, key)]);
     if (!start) return fail(404, "not_found", `Could not find ${from || "the room"} on the map.`);
     if (!end) return fail(404, "not_found", `Could not find ${to} on the map.`);
 

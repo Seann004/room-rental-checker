@@ -1,13 +1,11 @@
+import { BOX, inBox } from "./place";
 import type { Point, Station } from "./stations";
 
 const GEOCODE = "https://api.heigit.org/pelias/v1/search";
 const MATRIX = "https://api.heigit.org/openrouteservice/v2/matrix/foot-walking";
-const BOX = { minLat: 2.6, maxLat: 3.5, minLon: 101.2, maxLon: 102.0 };
 // A building or street; anything wider is the middle of an area.
 const EXACT = new Set(["venue", "address", "street"]);
 
-export const inBox = ({ lat, lon }: Point) =>
-  lat >= BOX.minLat && lat <= BOX.maxLat && lon >= BOX.minLon && lon <= BOX.maxLon;
 
 async function getJson(url: string, key: string, body?: unknown) {
   const response = await fetch(url, {

@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import listings from "@/data/listings.json";
 import { getMentions } from "@/lib/mentions";
-import { findHints } from "@/lib/place";
-import { getRules } from "@/lib/rules";
 import { parseAd } from "@/lib/parse";
+import { findHints } from "@/lib/place";
 import { comparePrice } from "@/lib/price";
 import { clearRoom } from "@/lib/roomStore";
+import { getRules } from "@/lib/rules";
 import { loadRooms, MAX_ROOMS, newKey, readShare, ROOMS_KEY, saveRooms } from "@/lib/shortlist";
+import type { Point } from "@/lib/stations";
 import type { Details, Listing, Walk } from "@/lib/types";
 import { findWarnings } from "@/lib/warnings";
 import { AdStep, type Screenshot } from "./AdStep";
@@ -23,7 +24,7 @@ export type WalkStatus =
   | { state: "none" }
   | { state: "loading" }
   | { state: "done"; walk: Walk }
-  | { state: "error"; message: string; retry: boolean; far?: boolean; pathless?: boolean };
+  | { state: "error"; message: string; retry: boolean; far?: boolean; pathless?: boolean; start?: Point };
 
 const STEPS = ["ad", "details", "report"] as const;
 const STEP_NAMES = { ad: "Ad", details: "Details", report: "Report" };
@@ -41,22 +42,24 @@ type Draft = {
   details: Details | null;
   // Choices made in the details form, shown in the room before they are saved.
   look: Pick<Details, "roomType" | "utilities"> | null;
+  // Where the user says the room is, which beats anything read from the ad.
+  pin: Point | null;
 };
 // key is stable for the life of a saved room. id changes on every check and guards walk replies.
 export type Room = Draft & { key: string; id: number; details: Details; walk: WalkStatus };
 
-const EMPTY: Draft = { key: null, text: "", screenshot: null, adText: "", details: null, look: null };
+const EMPTY: Draft = { key: null, text: "", screenshot: null, adText: "", details: null, look: null, pin: null };
 
 export const roomName = (index: number) => `Room ${"ABCDE"[index]}`;
 
-const walkKey = (area: string | null, adText: string) => {
+const walkKey = (area: string | null, adText: string, pin: Point | null) => {
   const { link, stations } = findHints(adText);
-  return [area ?? "", link ?? "", ...stations].join("\n").toLowerCase();
+  return [area ?? "", link ?? "", pin ? `${pin.lat},${pin.lon}` : "", ...stations].join("\n").toLowerCase();
 };
 
-export function getRoomChecks({ adText, details }: Room) {
+export function getRoomChecks({ adText, details, pin }: Room) {
   const price = comparePrice(details, listings as Listing[]);
-  return { price, warnings: findWarnings(adText, details, price), mentions: getMentions(adText), rules: getRules(adText), hints: findHints(adText) };
+  return { price, warnings: findWarnings(adText, details, price), mentions: getMentions(adText), rules: getRules(adText), hints: { ...findHints(adText), pin } };
 }
 
 export function Checker({ aiReading }: { aiReading: boolean }) {
@@ -127,14 +130,15 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     try {
       saved = loadRooms(localStorage.getItem(ROOMS_KEY));
     } catch {}
-    const restored = saved.map(({ key, adText, details, walk }): Room => {
-      if (walk) walks.current.set(walkKey(details.area, adText), { state: "done", walk });
+    const restored = saved.map(({ key, adText, details, walk, pin }): Room => {
+      if (walk) walks.current.set(walkKey(details.area, adText, pin), { state: "done", walk });
       return {
         ...EMPTY,
         key,
         text: adText,
         adText,
         details,
+        pin,
         id: ++lastId.current,
         walk: walk ? { state: "done", walk } : { state: "none" },
       };
@@ -156,16 +160,17 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     setStep(next);
     setLoaded(true);
     restored.forEach((room) => {
-      if (room.walk.state !== "done") findWalk(room.id, room.details.area, room.adText);
+      if (room.walk.state !== "done") findWalk(room);
     });
   }, []);
 
   useEffect(() => {
     if (!loaded) return;
-    const saved = rooms.map(({ key, adText, details, walk }) => ({
+    const saved = rooms.map(({ key, adText, details, walk, pin }) => ({
       key,
       adText,
       details,
+      pin,
       walk: walk.state === "done" ? walk.walk : null,
     }));
     try {
@@ -180,7 +185,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
 
   function changeAd(text: string, screenshot: Screenshot | null) {
     if (draft.screenshot !== screenshot) dropScreenshot(draft.screenshot, rooms);
-    setDraft({ ...EMPTY, key: draft.key, text, screenshot });
+    setDraft({ ...EMPTY, key: draft.key, text, screenshot, pin: draft.pin });
     setError("");
   }
 
@@ -202,7 +207,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
       const body = await response.json();
       if (id !== readRequest.current) return;
       if (response.ok) {
-        setDraft({ key, text, screenshot, adText: body.adText, details: body.details, look: null });
+        setDraft({ key, text, screenshot, adText: body.adText, details: body.details, look: null, pin: draft.pin });
         setStep("details");
       } else {
         problem = body.error.message;
@@ -215,12 +220,13 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     setReading(false);
   }
 
-  async function findWalk(id: number, area: string | null, adText: string) {
+  async function findWalk({ id, details, adText, pin }: Pick<Room, "id" | "details" | "adText" | "pin">) {
+    const area = details.area;
     const save = (walk: WalkStatus) =>
       setRooms((current) => current.map((room) => (room.id === id ? { ...room, walk } : room)));
     const { link, stations } = findHints(adText);
-    if (!area && !link) return save({ state: "none" });
-    const key = walkKey(area, adText);
+    if (!area && !link && !pin) return save({ state: "none" });
+    const key = walkKey(area, adText, pin);
     const known = walks.current.get(key);
     if (known) return save(known);
     save({ state: "loading" });
@@ -228,13 +234,13 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
       const response = await fetch("/api/walk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ area: area ?? "", link, stations }),
+        body: JSON.stringify({ area: area ?? "", link, stations, pin }),
       });
       const body = await response.json();
       const retry = response.status >= 500 && body.error?.code !== "no_key";
       const walk: WalkStatus = response.ok
         ? { state: "done", walk: body }
-        : { state: "error", message: body.error.message, retry, far: body.error.code === "no_station", pathless: body.error.code === "no_path" };
+        : { state: "error", message: body.error.message, retry, far: body.error.code === "no_station", pathless: body.error.code === "no_path", start: body.error.start };
       if (!retry) walks.current.set(key, walk);
       save(walk);
     } catch {
@@ -252,7 +258,15 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     setRooms(next);
     setActive(key);
     setStep(next.length > 1 ? "compare" : "report");
-    findWalk(room.id, details.area, room.adText);
+    findWalk(room);
+  }
+
+  function setPin(key: string, pin: Point | null) {
+    const room = rooms.find((saved) => saved.key === key);
+    if (!room) return;
+    const next = { ...room, pin, id: ++lastId.current, walk: { state: "none" } as WalkStatus };
+    setRooms(rooms.map((saved) => (saved.key === key ? next : saved)));
+    findWalk(next);
   }
 
   function openAd(key: string | null) {
@@ -323,7 +337,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
             rooms={rooms}
             onReport={openReport}
             onReplace={openAd}
-            onRetryWalk={(room) => findWalk(room.id, room.details.area, room.adText)}
+            onRetryWalk={findWalk}
             onEdit={openDetails}
             onRemove={remove}
             onAdd={() => openAd(null)}
@@ -416,7 +430,8 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
                 details={room.details}
                 walk={room.walk}
                 {...checks}
-                onRetryWalk={() => findWalk(room.id, room.details.area, room.adText)}
+                onRetryWalk={() => findWalk(room)}
+                onPin={(pin) => setPin(room.key, pin)}
               />
             )}
           </div>

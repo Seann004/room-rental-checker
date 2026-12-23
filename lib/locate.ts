@@ -1,5 +1,6 @@
 import rows from "@/data/stations.json";
-import { geocode, inBox, type Located } from "./ors";
+import { geocode, type Located } from "./ors";
+import { inBox, isPin } from "./place";
 import { distanceKm, RENAMED, type Point, type Station } from "./stations";
 
 const PINS = [
@@ -56,14 +57,17 @@ export function matchStation(hints: string[]): Station | null {
 export type Place = Located & { station?: Station };
 
 // An exact place wins. Otherwise a station the ad names beats the middle of the area.
-export async function locate(area: string, link: string, key: string, hints: string[] = []): Promise<Place | null> {
+export type Where = { area: string; link: string; stations: string[]; pin: Point | null };
+
+export async function locate({ area, link, stations, pin }: Where, key: string): Promise<Place | null> {
+  if (pin) return { ...pin, label: "your pin", precise: true };
   if (link) {
     const point = await readLink(link).catch(() => null);
     if (point) return { ...point, label: "the map link in the ad", precise: true };
   }
   const found = area ? await geocode(area, key) : null;
   if (found?.precise) return found;
-  const named = matchStation(hints);
+  const named = matchStation(stations);
   if (named && (!found || distanceKm(found, named) <= 5))
     return { lat: named.lat, lon: named.lon, label: `${named.name} station`, precise: false, station: named };
   return found;
@@ -71,8 +75,9 @@ export async function locate(area: string, link: string, key: string, hints: str
 
 const text = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
-export function readPlace(body: unknown) {
+export function readPlace(body: unknown, area = ""): Where {
   const data = (body ?? {}) as Record<string, unknown>;
   const stations = Array.isArray(data.stations) ? data.stations.map((item) => text(item, 60)).filter(Boolean) : [];
-  return { link: text(data.link, 500), stations: stations.slice(0, 3) };
+  const pin = isPin(data.pin) ? { lat: data.pin.lat, lon: data.pin.lon } : null;
+  return { area, link: text(data.link, 500), stations: stations.slice(0, 3), pin };
 }

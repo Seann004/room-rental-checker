@@ -11,15 +11,18 @@ export async function POST(request: Request) {
   if (busy) return busy;
   const body = await request.json().catch(() => null);
   const area = typeof body?.area === "string" ? body.area.trim() : "";
-  const { link, stations: hints } = readPlace(body);
-  if ((!area && !link) || area.length > 100) return fail(400, "no_area", "Add an area to see the walk.");
+  const where = readPlace(body, area);
+  if ((!area && !where.link && !where.pin) || area.length > 100)
+    return fail(400, "no_area", "Add an area to see the walk.");
 
   const key = process.env.ORS_API_KEY;
   const unavailable = () => fail(503, "unavailable", "Walking time is unavailable.");
   if (!key) return fail(503, "no_key", "Walking time is not set up here.");
 
   try {
-    const point = await locate(area, link, key, hints);
+    const point = await locate(where, key);
+    // Where the walk starts, so the map opens there.
+    const start = point && { lat: point.lat, lon: point.lon };
     if (point?.station) {
       const { name, line } = point.station;
       return Response.json({
@@ -30,9 +33,10 @@ export async function POST(request: Request) {
         from: point.label,
         precise: false,
         unchecked: true,
+        start,
       });
     }
-    const named = point?.precise ? matchStation(hints) : null;
+    const named = point?.precise ? matchStation(where.stations) : null;
     const near = point ? nearestStations(point) : [];
     const stations = named && !near.some((station) => station.name === named.name) ? [...near, named] : near;
     const walks = point && stations.length ? await walkEach(point, stations, key) : [];
@@ -45,14 +49,17 @@ export async function POST(request: Request) {
         404,
         "no_path",
         `The map has no short walking path. ${closest.name} is ${km} km away in a straight line.`,
+        { start },
       );
     }
-    if (!point || !walk || walk.minutes > MAX_WALK) return fail(404, "no_station", "No station within a 45 min walk.");
+    if (!point || !walk || walk.minutes > MAX_WALK)
+      return fail(404, "no_station", "No station within a 45 min walk.", { start });
     const toNamed = named && named.name !== walk.station ? minutesTo(walks, named.name) : null;
     return Response.json({
       ...walk,
       from: point.label,
       precise: point.precise,
+      start,
       ...(toNamed && {
         named: {
           station: toNamed.station,

@@ -1,3 +1,3 @@
-export function fail(status: number, code: string, message: string) {
-  return Response.json({ error: { code, message } }, { status });
+export function fail(status: number, code: string, message: string, extra: object = {}) {
+  return Response.json({ error: { code, message, ...extra } }, { status });
 }
