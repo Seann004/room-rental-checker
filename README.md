@@ -9,9 +9,17 @@ It reads ads in English, Malay and Chinese, then shows:
 - how long the walk to the nearest LRT, MRT or monorail station takes
 - warning signs in the ad, with the words that triggered them
 - what the ad says and does not mention, next to an example room
-- questions to copy and send to the landlord
+- the door-to-door commute to where you go every day, and food, shops, laundry and clinics nearby
+- an electricity estimate when utilities are not included
+- questions to copy, or send to the landlord on WhatsApp in English, Malay or Chinese
 
-You can then check a second room and compare the two.
+After the ad, it helps with the next steps:
+
+- a viewing checklist with photos and notes
+- a tenancy agreement check that flags risky clauses and what to ask for instead
+- a move-in photo log with timestamps, saved as a PDF
+
+Up to five rooms are kept on this device and compared side by side. On Android, install the app and share an ad to it from WhatsApp or Facebook.
 
 ## Why
 
@@ -64,6 +72,10 @@ The 12 month cost is rent, utilities and stamp duty. Deposits are shown separate
 - Stamp duty formula: [StashAway](https://www.stashaway.my/r/stamp-duty-tenancy-agreement-malaysia) and [PwC](https://www.pwc.com/my/en/publications/mtb/stamp-duty.html).
 - Stations: [rapidkl-rail-stations](https://github.com/thinesjs/rapidkl-rail-stations), MIT licence.
 - Walking times: openrouteservice.org by HeiGIT, with map data from OpenStreetMap contributors.
+- Nearby places: OpenStreetMap contributors via the Overpass API (overpass-api.de, with maps.mail.ru as a fallback), ODbL.
+- Train times are estimates: 2.5 min a stop, 5 min to change lines and a 4 min wait.
+- Electricity: TNB domestic tariff from 1 Jul 2025 ([myTNB](https://www.mytnb.com.my/tariff), rates via paultan.org), checked 23 Dec 2026. The rebate steps between 200 and 1,000 kWh are estimated.
+- The agreement check's idea of a suggested change for each flag comes from [ContractGuard](https://github.com/he-yufeng/ContractGuard), MIT licence. No code was copied.
 
 `data/listings.json` is empty because no real listings have been collected. If an area and room type reach five listings, the app compares against those instead of the guide.
 
@@ -79,4 +91,6 @@ Licences are in `THIRD_PARTY.md`.
 - KTM and the LRT Shah Alam Line are missing from the station data.
 - The walk starts from the map point for the area, not the exact building.
 - Finding no warning signs does not prove an ad is safe. Always view the room first.
-- Future work: rate limiting.
+- Rate limits are kept in memory, so they reset when the server restarts and are not shared between servers.
+- Saved rooms, viewing notes and photos stay in this browser. They are not synced between devices.
+- The agreement check is not legal advice. The file is sent to Gemini.
