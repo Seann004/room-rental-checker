@@ -1,7 +1,7 @@
 import { fail } from "@/lib/http";
 import { limit } from "@/lib/limit";
 import { cached, overpassQuery, remember, summarise } from "@/lib/nearby";
-import { geocode } from "@/lib/ors";
+import { locate, readPlace } from "@/lib/locate";
 
 // The main server is often full, so it gets a short wait before the mirror.
 const SERVERS = [
@@ -35,14 +35,15 @@ export async function POST(request: Request) {
   if (busy) return busy;
   const body = await request.json().catch(() => null);
   const area = typeof body?.area === "string" ? body.area.trim() : "";
-  if (!area || area.length > 100) return fail(400, "no_area", "Add an area to see what is nearby.");
+  const { link, stations } = readPlace(body);
+  if ((!area && !link) || area.length > 100) return fail(400, "no_area", "Add an area to see what is nearby.");
 
   const key = process.env.ORS_API_KEY;
   if (!key) return fail(503, "no_key", "Nearby places are not set up here.");
 
   try {
-    const point = await geocode(area, key);
-    if (!point) return fail(404, "not_found", `Could not find ${area} on the map.`);
+    const point = await locate(area, link, key, stations);
+    if (!point) return fail(404, "not_found", `Could not find ${area || "the room"} on the map.`);
 
     const known = cached(point);
     if (known) return Response.json({ places: known, from: point.label });

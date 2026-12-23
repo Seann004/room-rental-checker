@@ -33,8 +33,10 @@ function sendAd(fields: Record<string, string | File>) {
   return extract(new Request("http://localhost/api/extract", { method: "POST", body: form })).then(read);
 }
 
-function sendArea(area: unknown) {
-  return walk(new Request("http://localhost/api/walk", { method: "POST", body: JSON.stringify({ area }) })).then(read);
+function sendArea(area: unknown, extra: object = {}) {
+  return walk(new Request("http://localhost/api/walk", { method: "POST", body: JSON.stringify({ area, ...extra }) })).then(
+    read,
+  );
 }
 
 const png = (size = 8) => {
@@ -162,13 +164,46 @@ describe("POST /api/walk", () => {
     fetchMock
       .mockResolvedValueOnce(place())
       .mockResolvedValueOnce(Response.json({ durations: [[null, null, null]], distances: [[null, null, null]] }));
-    expect(await sendArea("KLCC")).toMatchObject({ status: 404, code: "no_station" });
+    expect(await sendArea("KLCC")).toMatchObject({ status: 404, code: "no_path" });
   });
 
-  it("treats a walk over 45 min as no station nearby", async () => {
+  it("also walks to the station the ad names and says how exact the start is", async () => {
+    vi.stubEnv("ORS_API_KEY", "test");
+    fetchMock
+      .mockResolvedValueOnce(Response.json({ features: [{ ...feature("KLCC, Kuala Lumpur"), properties: { label: "KLCC, Kuala Lumpur", layer: "venue" } }] }))
+      .mockResolvedValueOnce(Response.json({ durations: [[60, 120, 180, 600]], distances: [[80, 160, 240, 800]] }));
+    const { status, body } = await sendArea("KLCC", { stations: ["Pasar Seni, 10 min"] });
+    expect(status).toBe(200);
+    expect(body).toMatchObject({ station: "KLCC", minutes: 1, precise: true, named: { station: "Pasar Seni", minutes: 10 } });
+  });
+
+  it("does not check the walk when only the area and a station are known", async () => {
+    vi.stubEnv("ORS_API_KEY", "test");
+    fetchMock.mockResolvedValueOnce(place([101.75, 3.08], "Cheras, Selangor"));
+    const { body } = await sendArea("Cheras", { stations: ["Taman Connaught"] });
+    expect(body).toMatchObject({ station: "Taman Connaught", unchecked: true, precise: false });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("walks from a map link without an area", async () => {
+    vi.stubEnv("ORS_API_KEY", "test");
+    fetchMock.mockResolvedValueOnce(Response.json({ durations: [[60, 120, 180]], distances: [[80, 160, 240]] }));
+    const { body } = await sendArea("", { link: "https://www.google.com/maps/@3.158935,101.713287,17z" });
+    expect(body).toMatchObject({ from: "the map link in the ad", precise: true });
+  });
+
+  it("says when a close station has no short path on the map", async () => {
+    vi.stubEnv("ORS_API_KEY", "test");
+    fetchMock.mockResolvedValueOnce(place()).mockResolvedValueOnce(Response.json({ durations: [[7200, 7300, 7400]], distances: [[9000, 9100, 9200]] }));
+    const result = await sendArea("KLCC");
+    expect(result).toMatchObject({ status: 404, code: "no_path" });
+    expect(result.body.error.message).toContain("km away in a straight line");
+  });
+
+  it("treats a walk over 45 min from a close station as no clear path", async () => {
     vi.stubEnv("ORS_API_KEY", "test");
     fetchMock.mockResolvedValueOnce(place()).mockResolvedValueOnce(Response.json({ durations: [[46 * 60]], distances: [[4000]] }));
-    expect(await sendArea("KLCC")).toMatchObject({ status: 404, code: "no_station" });
+    expect(await sendArea("KLCC")).toMatchObject({ status: 404, code: "no_path" });
     fetchMock.mockResolvedValueOnce(place()).mockResolvedValueOnce(Response.json({ durations: [[45 * 60]], distances: [[3900]] }));
     expect(await sendArea("KLCC")).toMatchObject({ status: 200, body: { minutes: 45 } });
   });
