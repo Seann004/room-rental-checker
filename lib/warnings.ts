@@ -17,6 +17,19 @@ const PAY_FIRST = [
   /付(?:款|订金|定金|押金)后[^\n。,]{0,4}看房/,
 ];
 
+// Money to hold a room, often worded politely.
+const HOLD = "(?:reserv\\w*|secure|hold|lock|book|tempah|booking)";
+const MONEY = "(?:pay\\w*|transfer|bank in|deposit|fee|bayar\\w*)";
+const RESERVE = [
+  new RegExp(`\\b${MONEY}\\b[^\\n.;!]{0,40}\\b(?:to|for|untuk) (?:\\w+ )?${HOLD}\\b(?! (?:an? )?(?:view|appointment|visit|slot))`, "i"),
+  new RegExp(`\\b(?:to|untuk) ${HOLD}\\b(?! (?:an? )?(?:view|appointment|visit|slot))[^\\n.;!]{0,60}\\b${MONEY}\\b`, "i"),
+  /\brefundable (?:booking|reservation|holding)\b/i,
+  /\b(?:reservation|holding) (?:fee|deposit|payment)\b/i,
+  /(?:付|交|转)[^\n。,]{0,10}(?:留房|保留|预留|锁定)|(?:留房|预留|保留)[^\n。,]{0,8}(?:付|交|转|订金|定金)/,
+];
+// Paying after seeing the room is normal.
+const VIEWED = /\b(?:after|once|upon)\b.{0,15}\bview|\bview\w*\b.{0,15}\b(?:first|then|before)\b|\b(?:lepas|selepas)\b.{0,10}(?:tengok|lihat|view)|看房(?:后|後)/i;
+
 const NO_VIEWING = [
   /\bno viewings?\b(?! (?:fee|charge|deposit|before|until|without))/i,
   /(?:cannot|can't|can not|unable to) (?:arrange )?view(?:ing)?\b(?! (?:after|before|at|on|during))/i,
@@ -71,6 +84,9 @@ export function findWarnings(input: string, details: Details, price: PriceResult
   };
 
   add("pay-first", "Asks for money before viewing", "See the room before you pay anything.", findPhrase(text, PAY_FIRST));
+  if (!warnings.length && !VIEWED.test(text)) {
+    add("reserve", "Asks for money to hold the room", "Scammers often call it refundable. See the room first.", findPhrase(text, RESERVE));
+  }
   add("no-viewing", "No viewing in person", "You cannot confirm the room exists.", findPhrase(text, NO_VIEWING));
   add("overseas", "Owner or payment overseas", "Money sent abroad is hard to get back.", findPhrase(text, OVERSEAS));
   if (!AGENT_NUMBER.test(text)) {

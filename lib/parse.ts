@@ -47,7 +47,9 @@ function lastIndex(pattern: RegExp, text: string): number {
   return [...text.matchAll(pattern)].at(-1)?.index ?? -1;
 }
 
-function parseRent(text: string): number | null {
+function parseRent(input: string): number | null {
+  // Copied pages often put "/ month" on its own line.
+  const text = input.replace(/\n\s*(?=\/ ?(?:month|mth|bulan)\b)/gi, " ");
   const strong = new Set<number>();
   const weak = new Set<number>();
   const clauses = removePhones(text).split(/[\n;|。!?]|,(?!\d{3}(?!\d))|\.(?!\d)/);
@@ -108,6 +110,32 @@ function parsePart(text: string, label: string): Part {
   return inRm ? { value: Number(inRm[1].replace(",", "")), unit: "rm" } : null;
 }
 
+const RM_AMOUNT = "rm ?(\\d{1,2},\\d{3}|\\d{2,5})(?:\\.\\d{1,2})?(?!\\d)";
+const CARD = "(?:access ?card|card|key|kunci|kad(?: akses)?|remote)";
+const OTHER_DEPOSITS = [
+  `(?:${CARD}|\\bother) ?deposit\\s*[:=-]?\\s*${RM_AMOUNT}`,
+  `deposit ${CARD}\\s*[:=-]?\\s*${RM_AMOUNT}`,
+  `${RM_AMOUNT} *(?:for |as |untuk )?(?:${CARD} ?deposit|deposit ${CARD})(?!\\s*[:=])`,
+];
+
+// Takes these amounts out of the text, so they are not read as the security deposit.
+function parseOtherDeposit(text: string): { otherDeposit?: Part; rest: string } {
+  let total = 0;
+  let rest = text;
+  for (const pattern of OTHER_DEPOSITS) {
+    rest = rest.replace(new RegExp(pattern, "gi"), (_, amount: string) => {
+      total += Number(amount.replace(",", ""));
+      return " ";
+    });
+  }
+  return total ? { otherDeposit: { value: total, unit: "rm" }, rest } : { rest };
+}
+
+export const offersZeroDeposit = (text: string) =>
+  /(?:(?<![a-z])(?:zer[o0]|free)|(?<![\d.,])0)[ -]*(?:rental |security )?deposit\b|\bno deposit (?:needed|required)|\btanpa deposit|[免零]押金/i.test(
+    normalise(text),
+  );
+
 function parseDeposits(text: string): Pick<Details, "security" | "advance" | "utilityDeposit"> {
   const unit = "\\s*(?:months?\\b|mths?\\b|bulan\\b|bln\\b|个月)?";
   const count = "(\\d(?:\\.\\d+)?)";
@@ -147,6 +175,20 @@ function firstMatch(text: string, patterns: string[]): string | null {
   return null;
 }
 
+const POWER = "(?:electric\\w*|elektrik|letrik|air[- ]?con\\w*|电费|冷气)";
+
+// Ads often say "utilities included" when the room's own electricity is metered or only shared areas are covered.
+export function findRoomPower(text: string): { value: "no" | "unknown"; phrase: string } | null {
+  const metered = firstMatch(text, [
+    "(?<!\\bno )\\b(?:sub|separate|individual|own)[- ]?meter|meter (?:asing|sendiri)|独立电表",
+    `${POWER}[^\\n.;。\\d]{0,25}(?:separate|by usage|per usage|pay per use|(?:per|by) meter|ikut (?:guna|penggunaan|meter)|按表)`,
+    `${POWER}[^\\n;。\\d]{0,15}(?:rm ?)?\\d*\\.?\\d+ ?(?:sen)? ?(?:/|per|se) ?(?:unit|kwh|hour|jam)`,
+  ]);
+  if (metered) return { value: "no", phrase: metered };
+  const shared = firstMatch(text, [`${BILLS}[^\\n.;。]{0,20}common area`, `common area[^\\n.;。]{0,10}${BILLS}`]);
+  return shared ? { value: "unknown", phrase: shared } : null;
+}
+
 export function findUtilities(text: string): { value: Utilities; phrase: string } {
   const no = [
     `(?:exclud\\w*|\\bexcl\\b\\.?|not includ\\w*|not incl\\b\\.?|(?:tak|tidak|\\bx) ?termasuk|不包括?|不含)[^\\n.;。\\d]{0,25}${BILLS}`,
@@ -154,6 +196,8 @@ export function findUtilities(text: string): { value: Utilities; phrase: string 
   ];
   const excluded = firstMatch(text, no);
   if (excluded) return { value: "no", phrase: excluded };
+  const power = findRoomPower(text);
+  if (power) return power;
 
   const yes = [
     `(?<!not )(?<!(?:tak|tidak) )(?:\\binclud\\w*|\\bincl?\\b\\.?|termasuk|(?<!不)包括?|(?<!不)含)[^\\n.;。\\d]{0,30}${BILLS}`,
@@ -227,15 +271,25 @@ export function findArea(text: string): Area | null {
   return here[0]?.area ?? null;
 }
 
+// Corrects an AI reading with the two things it tends to miss.
+export function refine(details: Details, adText: string): Details {
+  const power = findRoomPower(normalise(adText));
+  const { otherDeposit } = parseAd(adText);
+  const utilities = power && (power.value === "no" || details.utilities === "yes") ? power.value : details.utilities;
+  return { ...details, utilities, ...(otherDeposit ? { otherDeposit } : {}) };
+}
+
 export function parseAd(input: string): Details {
   const text = normalise(input);
   const noPhones = removePhones(text);
+  const { rest, ...other } = parseOtherDeposit(noPhones);
   return {
     rent: parseRent(text),
     area: findArea(text)?.name ?? null,
     roomType: parseRoomType(text),
     utilities: findUtilities(text).value,
-    ...parseDeposits(noPhones),
+    ...parseDeposits(rest),
+    ...other,
     tenancyMonths: parseTenancy(noPhones),
     claimedWalkMin: parseWalk(noPhones),
   };

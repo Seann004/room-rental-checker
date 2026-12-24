@@ -118,8 +118,9 @@ export function Drawer({ id, title, preview, defaultOpen = false, children }: Pr
           </svg>
         </button>
       </h2>
-      <div id={`${id}-panel`} ref={panel} hidden={!open} className="px-4 pb-6 sm:px-8">
-        {children}
+      <div id={`${id}-panel`} ref={panel} hidden={!open}>
+        {/* A closed until-found panel keeps its own padding, so the padding sits inside. */}
+        <div className="px-4 pb-6 sm:px-8">{children}</div>
       </div>
     </section>
   );

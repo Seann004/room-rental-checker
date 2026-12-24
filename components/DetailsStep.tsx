@@ -14,14 +14,16 @@ type Form = {
   security: string;
   advance: string;
   utilityDeposit: string;
+  otherDeposit: string;
 };
-type PartName = "security" | "advance" | "utilityDeposit";
+type PartName = "security" | "advance" | "utilityDeposit" | "otherDeposit";
 type NumberName = "rent" | "tenancyMonths" | PartName;
 
 const PARTS: [PartName, string][] = [
   ["security", "Security deposit"],
   ["advance", "Advance rent"],
   ["utilityDeposit", "Utility deposit"],
+  ["otherDeposit", "Card or key deposit"],
 ];
 const ROOM_TYPES: [RoomType, string][] = [
   ["single", "Single"],
@@ -53,9 +55,8 @@ const TOO_MANY = "That is over 12 months.";
 function findErrors(form: Form, units: Record<PartName, Unit>): Partial<Record<NumberName, string>> {
   const errors: Partial<Record<NumberName, string>> = {};
   const rent = toNumber(form.rent);
-  if (rent === null) errors.rent = "Enter the monthly rent to continue.";
-  else if (Number.isNaN(rent)) errors.rent = "Enter a number.";
-  else if (rent < 50 || rent > 100000) errors.rent = "Check this amount.";
+  if (Number.isNaN(rent)) errors.rent = "Enter a number.";
+  else if (rent !== null && (rent < 50 || rent > 100000)) errors.rent = "Check this amount.";
   const months = toNumber(form.tenancyMonths);
   if (months !== null && !(Number.isInteger(months) && months >= 1 && months <= 120)) {
     errors.tenancyMonths = "Enter 1 to 120 months.";
@@ -149,12 +150,11 @@ function Choices<T extends string>({
 type Props = {
   details: Details;
   adText: string;
-  onLook: (look: Pick<Details, "roomType" | "utilities">) => void;
   onBack: (details: Details) => void;
   onCheck: (details: Details) => void;
 };
 
-export function DetailsStep({ details, adText, onLook, onBack, onCheck }: Props) {
+export function DetailsStep({ details, adText, onBack, onCheck }: Props) {
   const [form, setForm] = useState<Form>({
     rent: show(details.rent),
     area: details.area ?? "",
@@ -164,11 +164,13 @@ export function DetailsStep({ details, adText, onLook, onBack, onCheck }: Props)
     security: show(details.security?.value),
     advance: show(details.advance?.value),
     utilityDeposit: show(details.utilityDeposit?.value),
+    otherDeposit: show(details.otherDeposit?.value),
   });
   const [units, setUnits] = useState<Record<PartName, Unit>>({
     security: details.security?.unit ?? "months",
     advance: details.advance?.unit ?? "months",
     utilityDeposit: details.utilityDeposit?.unit ?? "months",
+    otherDeposit: details.otherDeposit?.unit ?? "rm",
   });
   const [submitted, setSubmitted] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -178,12 +180,11 @@ export function DetailsStep({ details, adText, onLook, onBack, onCheck }: Props)
     ([name, label]) => `${label.split(" ")[0]} ${amount(form[name], units[name])}`,
   );
   if (valid("tenancyMonths")) filled.push(`${form.tenancyMonths} month tenancy`);
-  const missing = PARTS.length + 1 - filled.length;
+  // Many rooms have no card deposit, so a blank one does not count as missing.
+  const missing = PARTS.length + 1 - filled.length - (valid("otherDeposit") ? 0 : 1);
 
   function set(change: Partial<Form>) {
-    const next = { ...form, ...change };
-    setForm(next);
-    onLook({ roomType: next.roomType, utilities: next.utilities });
+    setForm({ ...form, ...change });
   }
 
   function getDetails(): Details {
@@ -202,6 +203,7 @@ export function DetailsStep({ details, adText, onLook, onBack, onCheck }: Props)
       security: part("security"),
       advance: part("advance"),
       utilityDeposit: part("utilityDeposit"),
+      otherDeposit: part("otherDeposit"),
     };
   }
 
@@ -209,7 +211,7 @@ export function DetailsStep({ details, adText, onLook, onBack, onCheck }: Props)
     event.preventDefault();
     setSubmitted(true);
     const found = findErrors(form, units);
-    const order: NumberName[] = ["rent", "tenancyMonths", "security", "advance", "utilityDeposit"];
+    const order: NumberName[] = ["rent", "tenancyMonths", "security", "advance", "utilityDeposit", "otherDeposit"];
     const first = order.find((name) => found[name]);
     if (first && first !== "rent") flushSync(() => setMoreOpen(true));
     if (first) document.getElementById(first)?.focus();
@@ -232,7 +234,10 @@ export function DetailsStep({ details, adText, onLook, onBack, onCheck }: Props)
 
   return (
     <form noValidate className="space-y-6 p-4 pt-6 sm:p-8" onSubmit={submit}>
-      <Title>Check these details</Title>
+      <div>
+        <Title>Room details</Title>
+        <p className="mt-2 text-muted">Fill in what you know. Leave the rest blank.</p>
+      </div>
       <details className="rounded-md border border-line px-3 py-2.5">
         <summary className="font-semibold">Original ad</summary>
         <p className="mt-2 max-h-60 overflow-y-auto break-words whitespace-pre-wrap">{adText}</p>
@@ -306,7 +311,7 @@ export function DetailsStep({ details, adText, onLook, onBack, onCheck }: Props)
               key={name}
               id={name}
               label={label}
-              missing={!form[name]}
+              missing={!form[name] && name !== "otherDeposit"}
               error={errors[name]}
               fix={
                 errors[name] === TOO_MANY && (
@@ -344,7 +349,7 @@ export function DetailsStep({ details, adText, onLook, onBack, onCheck }: Props)
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <button type="submit" className="primary press">
-          Check this room
+          Show result
         </button>
         <button type="button" className="secondary press" onClick={() => onBack(getDetails())}>
           Back to ad

@@ -1,25 +1,15 @@
 # Room Rental Checker
 
-Paste a Klang Valley room ad and see if it is worth your time.
+Should you pay for this room? Paste a Klang Valley room ad and find out in under a minute.
 
-It reads ads in English, Malay and Chinese. The report opens with four lines: warnings, price, cash to move in and the walk to the train. Everything else sits in rows you tap to open:
+It reads ads in English, Malay and Chinese. The result is one page:
 
-- how the rent compares with a rough guide
-- how much cash you need to move in
-- how long the walk to the nearest LRT, MRT or monorail station takes
-- warning signs in the ad, with the words that triggered them
-- house rules such as female only, no cooking or no visitors
-- what the ad says and does not mention
-- a map to pin the room when the location is rough, or "I'm here" at the viewing
-- the door-to-door commute to where you go every day, and food, shops, laundry and clinics nearby
-- an electricity estimate when utilities are not included
-- questions to copy, or send to the landlord on WhatsApp in English, Malay or Chinese
+- **What is wrong or missing**: warning signs with the words that triggered them, what the ad leaves out, and house rules
+- **What you will pay**: cash to move in, the monthly cost with utilities, and the walk to the nearest LRT, MRT or monorail station
+- **Before you transfer**: four things to tick, such as checking the bank account on Semak Mule
+- **Ask the landlord**: a message with every open question, for WhatsApp or to copy, in English, Malay or Chinese
 
-A separate Next steps page helps after the ad:
-
-- a viewing checklist with photos and notes
-- a tenancy agreement check that flags risky clauses and what to ask for instead
-- a move-in photo log with timestamps, saved as a PDF
+Once all four are ticked, it offers a move-in photo log with timestamps, saved as a PDF. Links at the bottom compare rooms and check a tenancy agreement for risky clauses.
 
 Up to five rooms are kept on this device and compared side by side. On Android, install the app and share an ad to it from WhatsApp or Facebook.
 
@@ -29,7 +19,7 @@ Room ads leave out details that matter. The deposit may be written as "2+1+0.5",
 
 ## Stack
 
-Next.js, React, TypeScript, Tailwind CSS and GSAP for motion. The room is built with CSS 3D transforms and the charts are SVG.
+Next.js, React, TypeScript, Tailwind CSS and GSAP for motion. The charts are SVG.
 
 ## Setup
 
@@ -58,7 +48,7 @@ Gemini and openrouteservice were checked by hand with real keys on 22 December 2
 ## How it works
 
 1. `POST /api/extract` turns the ad into rent, area, room type, deposits and tenancy. It uses Gemini when a key is set, and falls back to the rules in `lib/parse.ts` for text.
-2. You check and fix the details.
+2. The result opens straight away. You can edit the details. The app only asks first when it finds no rent and no area.
 3. The price, cost, warning and question checks are plain functions in `lib/` and run in the browser.
 4. `POST /api/walk` finds the area on the map, picks the three nearest stations and returns the quickest walk.
 
@@ -83,13 +73,18 @@ The 12 month cost is rent, utilities and stamp duty. Deposits are shown separate
 
 Licences are in `THIRD_PARTY.md`.
 
+## Hidden for now
+
+The price guide, walk details with the pin map, commute, nearby places, electricity estimate and list of what the ad mentions were taken off the page to keep it short. The code is in `components/ReportRows.tsx`. The viewing checklist is in `components/Viewing.tsx`. The very low rent warning still uses the price guide.
+
 ## Limits
+
+- The four pay checks are ticked by the user. The app cannot confirm them, and no record on Semak Mule does not prove an account is safe.
 
 - The guide covers single and master rooms. The source names Shah Alam, Kajang and Puchong as outer. The other inner and outer areas are our own choice. A medium room gets the single to master range, and an area with no zone gets the range for the whole Klang Valley. The report says when this happens.
 - The source gives two ranges for inner master rooms, so the app shows the widest one, RM 700 to 1,400.
 - Stamp duty is an estimate and was not confirmed with LHDN.
 - What an ad mentions and its house rules come from word rules in `lib/mentions.ts` and `lib/rules.ts`, so unusual wording can be missed.
-- The room pictures are examples, not photos of the room.
 - KTM and the LRT Shah Alam Line are missing from the station data.
 - The walk starts from your pin if you set one, then a Google Maps or Waze link in the ad, then a condo, street or building the map can find. Failing that, it uses a station the ad names within 5 km and leaves the walk unchecked, or the middle of the area, marked as rough.
 - The free map search misses many tamans and condos and sometimes places a building on the wrong side of a highway. When a station is under 2 km away in a straight line but the map finds no short path, the app says so instead of giving a time.

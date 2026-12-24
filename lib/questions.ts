@@ -12,23 +12,29 @@ function askAboutRoom(mentions: Mentions): string[] {
   ];
 }
 
-export function getQuestions(details: Details, mentions?: Mentions): string[] {
-  const missing: [boolean, string][] = [
-    [details.rent === null, "How much is the monthly rent?"],
-    [!details.area, "What is the full address?"],
-    [details.roomType === "unknown", "Is it a single, medium or master room?"],
-    [details.utilities === "unknown", "Are water, electricity and WiFi included?"],
-    [details.security === null, "How much is the security deposit?"],
-    [details.advance === null, "How much rent do I pay in advance?"],
-    [details.utilityDeposit === null, "How much is the utility deposit?"],
-    [details.tenancyMonths === null, "How long is the tenancy?"],
+// The main details the ad leaves out, with the question that fills each one.
+export function getMissing(details: Details, zeroDeposit = false): { label: string; question: string }[] {
+  const all: [boolean, string, string][] = [
+    [details.rent === null, "rent", "How much is the monthly rent?"],
+    [!details.area, "area", "What is the full address?"],
+    [details.roomType === "unknown", "room type", "Is it a single, medium or master room?"],
+    [details.utilities === "unknown", "utilities", "Are water, electricity and WiFi included?"],
+    [details.security === null && !zeroDeposit, "security deposit", "How much is the security deposit?"],
+    [details.advance === null, "advance rent", "How much rent do I pay in advance?"],
+    [details.utilityDeposit === null, "utility deposit", "How much is the utility deposit?"],
+    [details.tenancyMonths === null, "tenancy length", "How long is the tenancy?"],
   ];
+  return all.filter(([isMissing]) => isMissing).map(([, label, question]) => ({ label, question }));
+}
+
+export function getQuestions(details: Details, mentions?: Mentions, zeroDeposit = false): string[] {
   return [
     "Does the bank account name match the owner's name?",
     "Can I view the room in person, or see recent photos first?",
     "Will I get a written tenancy agreement?",
     "Can you show proof that you own the unit or may sublet it?",
-    ...missing.filter(([isMissing]) => isMissing).map(([, question]) => question),
+    ...(zeroDeposit ? ["With zero deposit, is the rent higher, and what else must I pay?"] : []),
+    ...getMissing(details, zeroDeposit).map(({ question }) => question),
     ...(mentions ? askAboutRoom(mentions) : []),
   ];
 }

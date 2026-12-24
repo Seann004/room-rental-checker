@@ -2,12 +2,10 @@ import { bandSource } from "@/data/bands";
 import { getCheapest, getMoveIn, getYearCost, walkHours, type Range, type YearCost } from "@/lib/compare";
 import { MAX_ROOMS } from "@/lib/shortlist";
 import { getRoomChecks, roomName, type Room } from "./Checker";
-import { rm } from "./ReportStep";
-import { Scene } from "./Scene";
+import { rentLine, rm } from "./ReportStep";
 import { Title } from "./Title";
 
 const LETTERS = "ABCDE";
-const COLUMNS = ["", "", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4", "lg:grid-cols-5"];
 const BARS = ["bg-oak shadow-[0_5px_0_#a5835c]", "bg-accent shadow-[0_5px_0_#16303a]"];
 
 const span = ({ low, high }: Range) => (low === high ? rm(low) : `${rm(low)} to ${rm(high)}`);
@@ -193,30 +191,7 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
 
   return (
     <div className="pb-14">
-      {/* Below sm, three or more scenes would cost a full screen of scrolling. */}
-      <div
-        className={
-          many
-            ? `hidden snap-x snap-mandatory gap-1.5 overflow-x-auto bg-paper sm:flex lg:grid ${COLUMNS[rooms.length]}`
-            : "grid grid-cols-2 gap-1.5 bg-paper"
-        }
-      >
-        {rooms.map((room, index) => (
-          <div
-            key={room.key}
-            className={`${many ? "w-[46vw] shrink-0 snap-start lg:w-auto" : "h-[120px]"} sm:h-[380px] *:size-full`}
-          >
-            <Scene
-              type={room.details.roomType}
-              utilities={room.details.utilities}
-              warnings={warnings[index]}
-              step={(index % 2) + 1}
-              name={roomName(index)}
-            />
-          </div>
-        ))}
-      </div>
-      <div className={`relative z-10 mx-auto max-w-[1040px] px-3 sm:-mt-8 sm:px-6 ${many ? "mt-3" : "-mt-8"}`}>
+      <div className="mx-auto max-w-[1040px] px-3 pt-3 sm:px-6 sm:pt-8">
         <div className="sheet">
           <div className="p-4 pt-6 sm:p-8">
             <p className="sign mb-4 text-xl">Room Rental Checker</p>
@@ -244,7 +219,7 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
                           <span aria-hidden="true">×</span>
                         </button>
                       </div>
-                      {rm(room.details.rent ?? 0)} a month{room.details.area && ` in ${room.details.area}`}
+                      {rentLine(room.details)}
                     </th>
                   ))}
                 </tr>
@@ -278,7 +253,7 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
               </Row>
               <Row title="Warning signs">
                 {rooms.map((room, index) => (
-                  <Big key={room.key}>{warnings[index] || "None found"}</Big>
+                  <Big key={room.key}>{warnings[index] || "None in the ad"}</Big>
                 ))}
               </Row>
               {ruled && (
@@ -316,7 +291,7 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
           </div>
           <details className="border-t border-edge p-4 text-sm text-muted sm:px-8">
             <summary className="font-semibold">About these numbers</summary>
-            <p className="mt-2">Only the ads were checked. The pictures are example rooms. View every room before you pay.</p>
+            <p className="mt-2">Only the ads were checked. View every room before you pay.</p>
             <p>
               Utilities: RM 100 to 250 a month,{" "}
               <a className="link" href={bandSource.url} target="_blank" rel="noreferrer">

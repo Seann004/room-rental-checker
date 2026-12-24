@@ -1,7 +1,7 @@
 import { DEFAULT_MODEL, readWithGemini } from "@/lib/gemini";
 import { fail } from "@/lib/http";
 import { limit } from "@/lib/limit";
-import { parseAd } from "@/lib/parse";
+import { parseAd, refine } from "@/lib/parse";
 import type { Details } from "@/lib/types";
 
 const MAX_TEXT = 5000;
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     try {
       const base64 = Buffer.from(bytes).toString("base64");
       const result = await readWithGemini({ image: { mimeType, base64 } }, key, model);
-      return Response.json({ ...result, method: "gemini" });
+      return Response.json({ ...result, details: refine(result.details, result.adText), method: "gemini" });
     } catch {
       return fail(502, "unreadable", "We could not read this screenshot. Try a clearer one or paste the text.");
     }
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
   if (key) {
     try {
       const result = await readWithGemini({ text }, key, model);
-      return Response.json({ ...result, details: fillGaps(result.details, parseAd(text)), method: "gemini" });
+      return Response.json({ ...result, details: refine(fillGaps(result.details, parseAd(text)), text), method: "gemini" });
     } catch {
       console.warn("Gemini failed, using rules");
     }

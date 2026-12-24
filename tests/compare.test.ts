@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCheaper, getCheapest, getMoveIn, getYearCost, walkHours } from "@/lib/compare";
+import { getCheaper, getCheapest, getMonthly, getMoveIn, getYearCost, walkHours } from "@/lib/compare";
 import type { Details } from "@/lib/types";
 
 const room: Details = {
@@ -15,6 +15,15 @@ const room: Details = {
 };
 const cheaper = (a: Partial<Details>, b: Partial<Details>) =>
   getCheaper(getYearCost({ ...room, ...a }), getYearCost({ ...room, ...b }));
+
+describe("getMonthly", () => {
+  it("adds utilities unless they are included", () => {
+    expect(getMonthly(room)).toEqual({ low: 650, high: 650 });
+    expect(getMonthly({ ...room, utilities: "no" })).toEqual({ low: 750, high: 900 });
+    expect(getMonthly({ ...room, utilities: "unknown" })).toEqual({ low: 650, high: 900 });
+    expect(getMonthly({ ...room, rent: null })).toBeNull();
+  });
+});
 
 describe("getYearCost", () => {
   it("adds rent and 12 month stamp duty when utilities are included", () => {

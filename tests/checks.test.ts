@@ -90,6 +90,7 @@ describe("getCosts", () => {
       security: 1300,
       advance: 650,
       utilityDeposit: 325,
+      otherDeposit: null,
       moveIn: 2275,
       stampDuty: 32,
       moveInPartial: false,

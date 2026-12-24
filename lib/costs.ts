@@ -16,12 +16,14 @@ export function getCosts(details: Details): Costs {
   const security = toRm(details.security, details.rent);
   const advance = toRm(details.advance, details.rent);
   const utilityDeposit = toRm(details.utilityDeposit, details.rent);
+  const otherDeposit = toRm(details.otherDeposit ?? null, details.rent);
   const parts = [security, advance, utilityDeposit];
   return {
     security,
     advance,
     utilityDeposit,
-    moveIn: parts.reduce<number>((sum, part) => sum + (part ?? 0), 0),
+    otherDeposit,
+    moveIn: parts.reduce<number>((sum, part) => sum + (part ?? 0), otherDeposit ?? 0),
     stampDuty: getStampDuty(details.rent, details.tenancyMonths),
     moveInPartial: parts.includes(null),
   };
