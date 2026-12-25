@@ -14,7 +14,7 @@ const details: Details = {
   claimedWalkMin: null,
 };
 const walk = { station: "Bangsar", line: "LRT Kelana Jaya Line", minutes: 8, metres: 640, from: "Bangsar" };
-const room = (key: string): Saved => ({ key, adText: "Room in Bangsar", details, walk: null, pin: null, ticks: [] });
+const room = (key: string): Saved => ({ key, adText: "Room in Bangsar", quotes: [], details, walk: null, pin: null, ticks: [] });
 
 describe("loadRooms", () => {
   it("reads back what was saved", () => {
@@ -35,6 +35,20 @@ describe("loadRooms", () => {
     for (const ticks of [undefined, "seen", ["other", 1]])
       expect(loadRooms(JSON.stringify([{ ...room("a"), ticks }]))[0].ticks).toEqual([]);
     expect(loadRooms(JSON.stringify([{ ...room("a"), ticks: ["seen", "seen"] }]))[0].ticks).toEqual(["seen"]);
+  });
+
+  it("keeps good quotes and drops bad ones", () => {
+    const quote = { id: "overseas", phrase: "working in London" };
+    const quoted = { ...room("a"), adText: "Owner is working in London", quotes: [quote] };
+    expect(loadRooms(saveRooms([quoted]))[0].quotes).toEqual([quote]);
+    for (const quotes of [undefined, null, "x", [null, 1, {}], [{ id: "overseas", phrase: "working in Paris" }], [{ id: "safe", phrase: "working in London" }]])
+      expect(loadRooms(JSON.stringify([{ ...quoted, quotes }]))[0].quotes).toEqual([]);
+  });
+
+  it("loads a room saved before quotes existed", () => {
+    const { quotes, ...old } = room("a");
+    expect(quotes).toEqual([]);
+    expect(loadRooms(JSON.stringify([old]))).toEqual([room("a")]);
   });
 
   it("gives an empty list for nothing, bad JSON or the wrong shape", () => {

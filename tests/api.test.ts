@@ -52,7 +52,7 @@ describe("POST /api/extract", () => {
   it("uses the rules without a key", async () => {
     const { status, body } = await sendAd({ text: ads.englishSingle });
     expect(status).toBe(200);
-    expect(body).toMatchObject({ method: "rules", adText: ads.englishSingle, details: { rent: 850 } });
+    expect(body).toMatchObject({ method: "rules", adText: ads.englishSingle, quotes: [], details: { rent: 850 } });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -63,6 +63,14 @@ describe("POST /api/extract", () => {
     expect(await sendAd({ image: fake })).toMatchObject({ status: 400, code: "bad_file" });
     expect(await sendAd({ image: png(4 * 1024 * 1024 + 1) })).toMatchObject({ status: 400, code: "bad_file" });
     expect(await sendAd({ image: png() })).toMatchObject({ status: 422, code: "no_key" });
+  });
+
+  it("stops calling Gemini when today's calls are used up", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test");
+    vi.stubEnv("GEMINI_DAILY_LIMIT", "0");
+    expect(await sendAd({ text: ads.englishSingle })).toMatchObject({ status: 200, body: { method: "rules" } });
+    expect(await sendAd({ image: png() })).toMatchObject({ status: 429, code: "daily_limit" });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("checks Gemini values and hides phone numbers", async () => {
@@ -111,12 +119,27 @@ describe("POST /api/extract", () => {
     });
   });
 
+  it("returns only quotes that are in the ad", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test");
+    const text = "Room RM600, call 012-345 6789. Owner is working in Oslo.";
+    const good = { id: "overseas", phrase: "Owner is working in Oslo" };
+    fetchMock.mockResolvedValueOnce(
+      geminiReply({ rent: 600, quotes: [good, { id: "pay-first", phrase: "pay before you view" }, { id: "made-up", phrase: "Room RM600" }, null] }),
+    );
+    expect((await sendAd({ text })).body.quotes).toEqual([good]);
+    fetchMock.mockResolvedValueOnce(geminiReply({ rent: 600, quotes: "none" }));
+    expect(await sendAd({ text })).toMatchObject({ status: 200, body: { method: "gemini", quotes: [] } });
+    fetchMock.mockResolvedValueOnce(geminiReply({ rent: 600, adText: text, quotes: [good] }));
+    expect((await sendAd({ image: png() })).body.quotes).toEqual([good]);
+    expect(fetchMock.mock.calls[0][1].body).toContain("keys-remote");
+  });
+
   it("falls back to the rules when Gemini fails", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test");
     fetchMock.mockRejectedValue(new Error("down"));
     expect(await sendAd({ text: ads.malaySingle })).toMatchObject({
       status: 200,
-      body: { method: "rules", details: { rent: 550 } },
+      body: { method: "rules", quotes: [], details: { rent: 550 } },
     });
   });
 

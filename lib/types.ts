@@ -47,6 +47,9 @@ export type PriceResult =
     }
   | { kind: "none" };
 
+// Words in the ad that Gemini linked to a warning id.
+export type Quote = { id: string; phrase: string };
+
 export type Warning = { id: string; title: string; reason: string; phrase: string };
 
 export type Costs = {

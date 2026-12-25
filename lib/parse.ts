@@ -3,12 +3,17 @@ import type { Details, Part, RoomType, Utilities } from "./types";
 
 export function normalise(text: string): string {
   return text
+    .replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g, "")
     .replace(/，/g, ", ")
     .replace(/(\d)½/g, "$1.5")
     .replace(/½/g, "0.5")
     .normalize("NFKC")
     .replace(/\+\s*1\/2(?!\d)/g, "+0.5")
     .replace(/(rm ?)(\d{1,2}(?:\.\d{1,2})?)k\b/gi, (_, unit, value) => unit + Math.round(Number(value) * 1000))
+    // "1.1k" is nearly always money. "1k" needs a month or a rent word beside it.
+    .replace(/(?<![\d.]|rm ?|myr ?)(\d{1,2}\.\d{1,2})k\b(?! ?(?:sq|sf\b|km\b|m\b|step|people|view|follow|like))/gi, (_, value) => "RM" + Math.round(Number(value) * 1000))
+    .replace(/(?<![\d.])(\d{1,2})k(?= ?(?:\/|per |a |nett? )? ?(?:months?|mth|sebulan|bulan|monthly|月))/gi, "$1000")
+    .replace(/((?:\brent(?:al)?|\bsewa|\bprice|\bharga|月租|租金)[ :=-]*)(\d{1,2})k\b/gi, "$1$2000")
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[ \t\u00a0]+/g, " ");
 }
@@ -22,6 +27,10 @@ const PHONES = [
 export function removePhones(text: string): string {
   return PHONES.reduce((result, pattern) => result.replace(pattern, " "), text);
 }
+
+// "1000令吉" and "马币1000" read the same as "RM1000".
+const toRm = (text: string) =>
+  text.replace(/马币 ?(?=\d)/g, "RM").replace(/(?<![\d.,]|rm ?)(\d{1,2},\d{3}|\d{2,5})(\.\d{1,2})? ?(?:令吉|马币|ringgit\b)/gi, "RM$1$2");
 
 const NUM = "\\d+(?:\\.\\d+)?|half|setengah|one|two|three|satu|dua|tiga|半|一|二|两|三";
 const WORD_NUMBERS: Record<string, number> = {
@@ -37,11 +46,11 @@ function toNumber(word: string): number {
 
 const RENT_WORD = /rental|\brent\b|\bsewa\b|\bprice\b|\bharga\b|monthly|bulanan|月租|租金|房租/gi;
 const OTHER_WORD =
-  /deposit|\bdepo\b|cagaran|utilit|\bbil\b|\bbills?\b|water|electric|elektrik|wifi|booking|parking|parkir|agent fee|agreement|move[- ]?in|total|upfront|advance|pendahuluan|押金|订金|定金|水电|停车/gi;
+  /deposit|\bdepo?\b|cagaran|utilit|\bbil\b|\bbills?\b|water|electric|elektrik|wifi|booking|parking|parkir|agent fee|agreement|move[- ]?in|total|upfront|advance|pendahuluan|上期|押金|订金|定金|水电|停车/gi;
 const OTHER_AFTER =
-  /^[\s(]*(?:for |as |untuk )?(?:refundable )?(?:security |utility |booking )?(?:deposit|depo\b|cagaran|utilit|\bbills?\b|booking|parking|agent fee|advance|押金|订金|定金|水电|停车)(?!\w*[\s:]*(?:\d|rm|incl|free|termasuk))/i;
+  /^[\s(]*(?:for |as |untuk )?(?:refundable )?(?:security |utility |booking )?(?:deposit|depo?\b|cagaran|utilit|\bbills?\b|booking|parking|agent fee|advance|押金|订金|定金|水电|停车)(?!\w*[\s:]*(?:\d|rm|incl|free|termasuk))/i;
 const PER_MONTH =
-  /^\s*(?:\/|per |a |each |se|一个|每)?\s*(?:months?\b|mth\b|mo\b|bulan\b|bln\b|monthly\b|pm\b|月)/i;
+  /^\s*(?:(?:je|jer|jek|sahaja|saja|shj|only|nett?)\b)?\s*(?:\/|per |a |each |se|一个|每)?\s*(?:months?\b|mth\b|mo\b|bulan\b|bln\b|monthly\b|pm\b|月)/i;
 
 function lastIndex(pattern: RegExp, text: string): number {
   return [...text.matchAll(pattern)].at(-1)?.index ?? -1;
@@ -65,6 +74,7 @@ function parseRent(input: string): number | null {
       const before = clause.slice(0, match.index);
       const after = clause.slice(match.index + match[0].length);
       if (/(?:\bbefore|\bwas|\basal|原价)\s*$/i.test(before)) continue;
+      if (new RegExp(`${ACCESS_CARD}\\s*[:=-]?\\s*$`, "i").test(before)) continue;
       const rentAt = lastIndex(RENT_WORD, before);
       const otherAt = lastIndex(OTHER_WORD, before);
       const billsIncluded =
@@ -89,7 +99,7 @@ function parseRent(input: string): number | null {
   return found.size === 1 ? [...found][0] : null;
 }
 
-const DEPOSIT = "(?:deposit|depo\\b|cagaran|押金)";
+const DEPOSIT = "(?:deposit|depo\\b|\\bdep\\b\\.?|cagaran|押金)";
 const MONTH = "(?:months?|mths?|bulan|bln|个月)";
 
 function months(value: string | undefined): Part {
@@ -99,8 +109,11 @@ function months(value: string | undefined): Part {
 }
 
 function parsePart(text: string, label: string): Part {
+  const month = `(?:${NUM})\\s*${MONTH}`;
+  // In "deposit 2 months advance 1 month" the 2 belongs to the deposit.
+  const taken = `(?<=(?:${DEPOSIT}|advance|pendahuluan|上期)[\\s:=-]*)${month}\\s*${label}[\\s:=-]*${month}`;
   const inMonths =
-    text.match(new RegExp(`(?<![\\d.+])(${NUM})\\s*${MONTH}\\s*(?:of |for )?(?:rental |rent )?${label}`, "i")) ??
+    text.match(new RegExp(`(?<![\\d.+])(?!${taken})(${NUM})\\s*${MONTH}\\s*(?:of |for )?(?:rental |rent )?${label}`, "i")) ??
     text.match(new RegExp(`${label}[\\s:=-]*(?:is )?(${NUM})\\s*${MONTH}`, "i"));
   if (inMonths) return months(inMonths[1]);
 
@@ -112,9 +125,11 @@ function parsePart(text: string, label: string): Part {
 
 const RM_AMOUNT = "rm ?(\\d{1,2},\\d{3}|\\d{2,5})(?:\\.\\d{1,2})?(?!\\d)";
 const CARD = "(?:access ?card|card|key|kunci|kad(?: akses)?|remote)";
+const ACCESS_CARD = "(?:access ?card|kad akses|门禁?卡)";
 const OTHER_DEPOSITS = [
-  `(?:${CARD}|\\bother) ?deposit\\s*[:=-]?\\s*${RM_AMOUNT}`,
+  `(?:${CARD}|\\bother) ?dep(?:osit)?\\b\\s*[:=-]?\\s*${RM_AMOUNT}`,
   `deposit ${CARD}\\s*[:=-]?\\s*${RM_AMOUNT}`,
+  `(?<!(?:lost|lose|replace|replacement|hilang|ganti) )${ACCESS_CARD}\\s*[:=-]?\\s*${RM_AMOUNT}(?! ?(?:\\/|per |se|a month))`,
   `${RM_AMOUNT} *(?:for |as |untuk )?(?:${CARD} ?deposit|deposit ${CARD})(?!\\s*[:=])`,
 ];
 
@@ -144,7 +159,7 @@ function parseDeposits(text: string): Pick<Details, "security" | "advance" | "ut
     const start = Math.max(0, match.index - 25);
     const nearby = text.slice(start, match.index + match[0].length + 25);
     const next = text.slice(match.index + match[0].length);
-    if (!/deposit|\bdepo\b|cagaran|押|move[- ]?in|upfront|month|bulan/i.test(nearby)) continue;
+    if (!/deposit|\bdepo?\b|cagaran|押|move[- ]?in|upfront|month|bulan/i.test(nearby)) continue;
     if (/^\s*(?:(?:bed)?(?:rooms?|bilik|房)|utilit\w* deposit|contract|tenancy|free)/i.test(next)) continue;
     return { security: months(match[1]), advance: months(match[2]), utilityDeposit: months(match[3]) };
   }
@@ -159,9 +174,10 @@ function parseDeposits(text: string): Pick<Details, "security" | "advance" | "ut
       months(text.match(new RegExp(`(${NUM})\\s*${MONTH}\\s*(?:of )?security\\b`, "i"))?.[1]) ??
       (/\b(?:deposit|cagaran)[\s:]*sebulan\b/i.test(text) ? { value: 1, unit: "months" } : null),
     advance:
-      parsePart(text, "(?:advance(?: rental| rent)?|pendahuluan)") ??
+      parsePart(text, "(?:advance(?: rental| rent)?|pendahuluan|上期)") ??
+      (/\b(?:advance|pendahuluan)[\s:]*sebulan\b/i.test(text) ? { value: 1, unit: "months" } : null) ??
       months(text.match(new RegExp(`\\+\\s*(${NUM})\\s*${MONTH}\\s*(?:of )?(?:rental|rent|sewa)\\b`, "i"))?.[1]),
-    utilityDeposit: parsePart(text, "(?:(?:utility|utilities|utiliti) deposit|deposit utilit(?:i|y|ies)|水电押金)"),
+    utilityDeposit: parsePart(text, "(?:(?:utility|utilities|utiliti) dep(?:osit)?\\b|deposit utilit(?:i|y|ies)|水电押金)"),
   };
 }
 
@@ -222,6 +238,7 @@ function parseRoomType(text: string): RoomType {
 
 function parseTenancy(text: string): number | null {
   const period = `(${NUM})[ -]*(months?|mths?|bulan|years?|yrs?|tahun|个月|年)`;
+  if (/\b(?:minimum|min|kontrak|contract|sewa(?:an)?|tempoh)[^\n\d.;,]{0,15}\bsetahun\b(?! (?:setengah|sekali))|\bsetahun (?:minimum|kontrak|contract)\b/i.test(text)) return 12;
   const match =
     text.match(new RegExp(`(?:minimum|\\bmin\\b|tenancy|contract|kontrak|lease|租期|合约|最少)[^\\n\\d.;,]{0,15}?${period}`, "i")) ??
     text.match(new RegExp(`(?<![\\d.+])${period}\\s*(?:minimum|\\bmin\\b|tenancy|contract|kontrak|lease|合约|起租)`, "i"));
@@ -280,7 +297,7 @@ export function refine(details: Details, adText: string): Details {
 }
 
 export function parseAd(input: string): Details {
-  const text = normalise(input);
+  const text = toRm(normalise(input));
   const noPhones = removePhones(text);
   const { rest, ...other } = parseOtherDeposit(noPhones);
   return {

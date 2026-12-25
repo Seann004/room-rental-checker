@@ -118,7 +118,7 @@ export function ReportStep({
           </ul>
         )}
         {!warnings.length && (
-          <p className="mt-1 text-muted">The wording looks normal, but a scam ad can look normal too.</p>
+          <p className="mt-1 text-muted">No warning signs found in the text. A scam ad can still look normal.</p>
         )}
         {zeroDeposit && (
           <p className="mt-4">

@@ -1,6 +1,6 @@
 import { DEFAULT_MODEL, readWithGemini } from "@/lib/gemini";
 import { fail } from "@/lib/http";
-import { limit } from "@/lib/limit";
+import { limit, takeGemini } from "@/lib/limit";
 import { parseAd, refine } from "@/lib/parse";
 import type { Details } from "@/lib/types";
 
@@ -44,6 +44,7 @@ export async function POST(request: Request) {
     const mimeType = imageType(bytes);
     if (!mimeType) return badFile();
     if (!key) return fail(422, "no_key", "Screenshots are not set up here. Paste the ad text instead.");
+    if (!takeGemini()) return fail(429, "daily_limit", "Screenshots are used up for today. Paste the ad text instead.");
     try {
       const base64 = Buffer.from(bytes).toString("base64");
       const result = await readWithGemini({ image: { mimeType, base64 } }, key, model);
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
   }
   if (text.length > MAX_TEXT) return fail(400, "too_long", "Keep the ad under 5,000 characters.");
 
-  if (key) {
+  if (key && takeGemini()) {
     try {
       const result = await readWithGemini({ text }, key, model);
       return Response.json({ ...result, details: refine(fillGaps(result.details, parseAd(text)), text), method: "gemini" });
@@ -66,5 +67,5 @@ export async function POST(request: Request) {
       console.warn("Gemini failed, using rules");
     }
   }
-  return Response.json({ details: parseAd(text), adText: text, method: "rules" });
+  return Response.json({ details: parseAd(text), adText: text, quotes: [], method: "rules" });
 }

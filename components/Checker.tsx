@@ -9,7 +9,7 @@ import { clearRoom } from "@/lib/roomStore";
 import { getRules } from "@/lib/rules";
 import { loadRooms, MAX_ROOMS, newKey, readShare, ROOMS_KEY, saveRooms } from "@/lib/shortlist";
 import type { Point } from "@/lib/stations";
-import type { Details, Listing, Walk } from "@/lib/types";
+import type { Details, Listing, Quote, Walk } from "@/lib/types";
 import { findWarnings } from "@/lib/warnings";
 import { AdStep, type Screenshot } from "./AdStep";
 import { CompareStep } from "./CompareStep";
@@ -33,6 +33,7 @@ type Draft = {
   text: string;
   screenshot: Screenshot | null;
   adText: string;
+  quotes: Quote[];
   details: Details | null;
   // Where the user says the room is, which beats anything read from the ad.
   pin: Point | null;
@@ -42,7 +43,7 @@ type Draft = {
 // key is stable for the life of a saved room. id changes on every check and guards walk replies.
 export type Room = Draft & { key: string; id: number; details: Details; walk: WalkStatus };
 
-const EMPTY: Draft = { key: null, text: "", screenshot: null, adText: "", details: null, pin: null, ticks: [] };
+const EMPTY: Draft = { key: null, text: "", screenshot: null, adText: "", quotes: [], details: null, pin: null, ticks: [] };
 
 export const roomName = (index: number) => `Room ${"ABCDE"[index]}`;
 
@@ -51,9 +52,9 @@ const walkKey = (area: string | null, adText: string, pin: Point | null) => {
   return [area ?? "", link ?? "", pin ? `${pin.lat},${pin.lon}` : "", ...stations].join("\n").toLowerCase();
 };
 
-export function getRoomChecks({ adText, details, pin }: Room) {
+export function getRoomChecks({ adText, quotes, details, pin }: Room) {
   const price = comparePrice(details, listings as Listing[]);
-  return { price, warnings: findWarnings(adText, details, price), mentions: getMentions(adText), rules: getRules(adText), hints: { ...findHints(adText), pin } };
+  return { price, warnings: findWarnings(adText, details, price, quotes), mentions: getMentions(adText), rules: getRules(adText), hints: { ...findHints(adText), pin } };
 }
 
 export function Checker({ aiReading }: { aiReading: boolean }) {
@@ -120,13 +121,14 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     try {
       saved = loadRooms(localStorage.getItem(ROOMS_KEY));
     } catch {}
-    const restored = saved.map(({ key, adText, details, walk, pin, ticks }): Room => {
+    const restored = saved.map(({ key, adText, quotes, details, walk, pin, ticks }): Room => {
       if (walk) walks.current.set(walkKey(details.area, adText, pin), { state: "done", walk });
       return {
         ...EMPTY,
         key,
         text: adText,
         adText,
+        quotes,
         details,
         pin,
         ticks,
@@ -157,9 +159,10 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
 
   useEffect(() => {
     if (!loaded) return;
-    const saved = rooms.map(({ key, adText, details, walk, pin, ticks }) => ({
+    const saved = rooms.map(({ key, adText, quotes, details, walk, pin, ticks }) => ({
       key,
       adText,
+      quotes,
       details,
       pin,
       ticks,
@@ -199,7 +202,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
       const body = await response.json();
       if (id !== readRequest.current) return;
       if (response.ok) {
-        const read: Draft = { key, text, screenshot, adText: body.adText, details: body.details, pin: draft.pin, ticks: [] };
+        const read: Draft = { key, text, screenshot, adText: body.adText, quotes: body.quotes, details: body.details, pin: draft.pin, ticks: [] };
         setDraft(read);
         // With no rent and no area there is nothing to check yet, so ask for them.
         if (body.details.rent === null && !body.details.area) setStep("details");
