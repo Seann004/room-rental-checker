@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": "{\n  \"candidates\": [\n    {\n      \"content\": {\n        \"parts\": [\n          {\n            \"text\": \"{\\n  \\\"rent\\\": 450,\\n  \\\"area\\\": \\\"史里肯邦安\\\",\\n  \\\"roomType\\\": \\\"single\\\",\\n  \\\"utilities\\\": \\\"no\\\",\\n  \\\"security\\\": {\\n    \\\"value\\\": 1,\\n    \\\"unit\\\": \\\"months\\\"\\n  },\\n  \\\"advance\\\": null,\\n  \\\"utilityDeposit\\\": null,\\n  \\\"tenancyMonths\\\": null,\\n  \\\"claimedWalkMin\\\": null,\\n  \\\"adText\\\": \\\"史里肯邦安 单人房\\\\n每月四百五十令吉, 包水不包电\\\\n门卡押金RM50\\\\n押金一个月\\\\n适合博特拉大学学生, 有巴士\\\\n看房联系  \\\",\\n  \\\"quotes\\\": []\\n}\",\n            \"thoughtSignature\": \"EqMBCqABAVjVB3vnuV9iy0LIHhqYVAvkWN82lveuVjBQ29shCRsuZOUBI33BBVnZX/yVibe9i8mxk/fk9rvf/k+CbOqo2iPy9dQ+sYKIQq7hkssJQvKRjgDt7jIGHK2U9EpGbB4NWfwSZWRbh1/32eo80qC/MNRp8bN42rOCPP7nEKlHyEVLO4xddWGD8cfgsC0Vvt6HnxP4DxJP65NywOaqxRqUeA==\"\n          }\n        ],\n        \"role\": \"model\"\n      },\n      \"finishReason\": \"STOP\",\n      \"index\": 0\n    }\n  ],\n  \"usageMetadata\": {\n    \"promptTokenCount\": 477,\n    \"candidatesTokenCount\": 167,\n    \"totalTokenCount\": 644,\n    \"promptTokensDetails\": [\n      {\n        \"modality\": \"TEXT\",\n        \"tokenCount\": 477\n      }\n    ],\n    \"serviceTier\": \"standard\"\n  },\n  \"modelVersion\": \"gemini-3.5-flash-lite\",\n  \"responseId\": \"ge8ta_PPD-apg8UP6NH08Qo\"\n}\n",
+  "ms": 1030,
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T04:22:25.861Z"
+}

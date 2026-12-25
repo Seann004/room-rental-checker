@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": "{\n  \"candidates\": [\n    {\n      \"content\": {\n        \"parts\": [\n          {\n            \"text\": \"{\\\"rent\\\": 250, \\\"area\\\": \\\"Klang\\\", \\\"roomType\\\": \\\"single\\\", \\\"utilities\\\": \\\"no\\\", \\\"security\\\": null, \\\"advance\\\": null, \\\"utilityDeposit\\\": null, \\\"tenancyMonths\\\": null, \\\"claimedWalkMin\\\": null, \\\"adText\\\": \\\"Murah tapi jujur ya: bilik ni kecil, takde aircond, bilik air kongsi 4 orang. Sebab tu RM250 je sebulan. Lokasi Klang, dekat Hospital HTAR. Bil elektrik air bahagi 5. Tak ada deposit pun, cuma bayar sewa ikut bulan. Mari tengok dulu, kalau tak selesa takpe.\\\", \\\"quotes\\\": []}\",\n            \"thoughtSignature\": \"EqMBCqABAVjVB3vsPZ4p56yWcttsqZdQuEEgSJ1tggoVUo8DvegUcWUXcepMvgCms6efSMk+VfJeb34SHAytBgZ6aovNrO7gGc3mUBvzkyJ/v52KXpydUxumhUT3dNgJ8OnxxJAdMW5Q3FaDEy7bgC+3K2XyYW496w+Rvy8NTc31jbyqwCfsajbyfDy4Dkb6Iee3EI7b76r7xlFDsaMEnzHLFdSAEA==\"\n          }\n        ],\n        \"role\": \"model\"\n      },\n      \"finishReason\": \"STOP\",\n      \"index\": 0\n    }\n  ],\n  \"usageMetadata\": {\n    \"promptTokenCount\": 507,\n    \"candidatesTokenCount\": 146,\n    \"totalTokenCount\": 653,\n    \"promptTokensDetails\": [\n      {\n        \"modality\": \"TEXT\",\n        \"tokenCount\": 507\n      }\n    ],\n    \"serviceTier\": \"standard\"\n  },\n  \"modelVersion\": \"gemini-3.5-flash-lite\",\n  \"responseId\": \"Le8ta6aPDvy34t4Prpvf0Ao\"\n}\n",
+  "ms": 1049,
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T04:21:01.842Z"
+}

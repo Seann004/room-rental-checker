@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": "{\n  \"candidates\": [\n    {\n      \"content\": {\n        \"parts\": [\n          {\n            \"text\": \"{\\\"rent\\\":750,\\\"area\\\":\\\"SS15, 梳邦再也\\\",\\\"roomType\\\":\\\"medium\\\",\\\"utilities\\\":\\\"no\\\",\\\"security\\\":null,\\\"advance\\\":null,\\\"utilityDeposit\\\":null,\\\"tenancyMonths\\\":8,\\\"claimedWalkMin\\\":null,\\\"adText\\\":\\\"转租!因为公司调我去槟城, 月底前要搬走, 急找人接手😭 房间在梳邦再也SS15, 中房, 租金RM750, 水电一个月大概多50。合约还剩8个月。可以先来看房, 房东也会到场, 押金到时候跟房东签约才给。\\\",\\\"quotes\\\":[{\\\"id\\\":\\\"urgent\\\",\\\"phrase\\\":\\\"急找人接手😭\\\"}]}\",\n            \"thoughtSignature\": \"EqQBCqEBAVjVB3us/92ueOJ4RkONnQ7DdYUwwMR4IIeqBFEOGfkank2XZHv13jn8alt8J/x0ClS/hgEx7MGJOmIrDpUDBW1MwdJCjrIjVinaDX3Foj3LV8Ltj+ozqtK6eEptztO8jG1CdfiFi6NI5+NYEasVarxuUjgZKzu5+x2ubue1BLpAi5PDPwBuk48zoRmgGi+nGIWekGGjvLm1l78JosfROq4=\"\n          }\n        ],\n        \"role\": \"model\"\n      },\n      \"finishReason\": \"STOP\",\n      \"index\": 0\n    }\n  ],\n  \"usageMetadata\": {\n    \"promptTokenCount\": 511,\n    \"candidatesTokenCount\": 155,\n    \"totalTokenCount\": 666,\n    \"promptTokensDetails\": [\n      {\n        \"modality\": \"TEXT\",\n        \"tokenCount\": 511\n      }\n    ],\n    \"serviceTier\": \"standard\"\n  },\n  \"modelVersion\": \"gemini-3.5-flash-lite\",\n  \"responseId\": \"We8ta6L_OIrfg8UPu7LRyQw\"\n}\n",
+  "ms": 1431,
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T04:21:46.899Z"
+}

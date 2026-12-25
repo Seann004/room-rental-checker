@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": "{\n  \"candidates\": [\n    {\n      \"content\": {\n        \"parts\": [\n          {\n            \"text\": \"{\\n  \\\"rent\\\": 600,\\n  \\\"area\\\": \\\"SS2\\\",\\n  \\\"roomType\\\": \\\"medium\\\",\\n  \\\"utilities\\\": \\\"unknown\\\",\\n  \\\"security\\\": null,\\n  \\\"advance\\\": null,\\n  \\\"utilityDeposit\\\": null,\\n  \\\"tenancyMonths\\\": null,\\n  \\\"claimedWalkMin\\\": null,\\n  \\\"adText\\\": \\\"Medium rm SS2, 600, incl util. Female only. No cooking.  \\\",\\n  \\\"quotes\\\": []\\n}\",\n            \"thoughtSignature\": \"EqMBCqABAVjVB3t/in5IVUDOWsa1R6UUkE+dSsU1zjEjAEE7srNkznz4G4FTtP+9Onfq0wn/nHO/vugvW4fxG3Vq54gZ5QhjQG19jEadTLoq0Shn+cfyVcdwxsCzWmwkvsi9HL8OujBgBlQDtbxvYBlV295JyEHpj+NKsvjy1ImEimk/V5xK/doLNfG6ziS4Qr75lYY1Lg41sq2QCpb+uRcb0/2JlA==\"\n          }\n        ],\n        \"role\": \"model\"\n      },\n      \"finishReason\": \"STOP\",\n      \"index\": 0\n    }\n  ],\n  \"usageMetadata\": {\n    \"promptTokenCount\": 449,\n    \"candidatesTokenCount\": 113,\n    \"totalTokenCount\": 562,\n    \"promptTokensDetails\": [\n      {\n        \"modality\": \"TEXT\",\n        \"tokenCount\": 449\n      }\n    ],\n    \"serviceTier\": \"standard\"\n  },\n  \"modelVersion\": \"gemini-3.5-flash-lite\",\n  \"responseId\": \"k-4ta9y3BdGy694PxYBI\"\n}\n",
+  "ms": 1257,
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T04:18:27.929Z"
+}

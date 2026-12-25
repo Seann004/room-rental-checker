@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": "{\n  \"candidates\": [\n    {\n      \"content\": {\n        \"parts\": [\n          {\n            \"text\": \"{\\n  \\\"rent\\\": 1100,\\n  \\\"area\\\": \\\"赛城\\\",\\n  \\\"roomType\\\": \\\"studio\\\",\\n  \\\"utilities\\\": \\\"no\\\",\\n  \\\"security\\\": {\\n    \\\"value\\\": 2,\\n    \\\"unit\\\": \\\"months\\\"\\n  },\\n  \\\"advance\\\": {\\n    \\\"value\\\": 1,\\n    \\\"unit\\\": \\\"months\\\"\\n  },\\n  \\\"utilityDeposit\\\": null,\\n  \\\"tenancyMonths\\\": 12,\\n  \\\"claimedWalkMin\\\": null,\\n  \\\"adText\\\": \\\"赛城套房(studio)出租, 業主直租, 月租RM1100, 傢俬齊全, 水電自付。租約最短一年, 按金兩個月, 上期一個月。睇樓請提前一日約, 進門要在保安處登記身份證。\\\",\\n  \\\"quotes\\\": []\\n}\",\n            \"thoughtSignature\": \"EqQBCqEBAVjVB3tDlLBRciYDRghZmyR4eKcTnfnrY2Rs9LwffrXoclmFAC8CwxSthAdfqDh9MD3Jxtmg6lvAhzQNymRy56RrWmV7ClnD4sWcWN/5dSg9nwbc3/Tc7jLVMdvOLO2ZWV092T3qTO15tSZyOGg29JMGvnlKyGaatt1Ro0P6mbubylCmhOM1u56wswCIPQIinrpTD1QyvaDicZyw6qS2FXo=\"\n          }\n        ],\n        \"role\": \"model\"\n      },\n      \"finishReason\": \"STOP\",\n      \"index\": 0\n    }\n  ],\n  \"usageMetadata\": {\n    \"promptTokenCount\": 494,\n    \"candidatesTokenCount\": 196,\n    \"totalTokenCount\": 690,\n    \"promptTokensDetails\": [\n      {\n        \"modality\": \"TEXT\",\n        \"tokenCount\": 494\n      }\n    ],\n    \"serviceTier\": \"standard\"\n  },\n  \"modelVersion\": \"gemini-3.5-flash-lite\",\n  \"responseId\": \"e-8ta8D4I-j5694PvIyr8Q4\"\n}\n",
+  "ms": 1166,
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T04:22:20.321Z"
+}
