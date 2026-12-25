@@ -4,7 +4,7 @@ Made by `eval/run.ts`. Do not edit by hand.
 
 All ads are synthetic. These numbers do not show how well the app does on real ads.
 
-Code: 3188e13 plus uncommitted changes. Made: 2026-12-25T05:03:16.748Z. Ranges are 95% Wilson intervals.
+Code: a4e6dcb. Made: 2026-12-25T05:09:23.785Z. Ranges are 95% Wilson intervals.
 
 Gemini: gemini-3.5-flash-lite. 60 saved replies used, 0 calls sent this time, 0 failed. Median reply 1114 ms.
 An ad with no Gemini answer is left out of the Gemini row. In the Both row it is read by the rules, as in the app.
