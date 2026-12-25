@@ -115,6 +115,57 @@ describe("locate", () => {
     expect(String(fetchMock.mock.calls[0][0])).toContain("pelias");
   });
 
+  const redirect = (location: string) => new Response(null, { status: 302, headers: { location } });
+  const short = "https://maps.app.goo.gl/AbC123";
+  const spot = "/maps/@3.0819,101.7105,17z";
+
+  it.each([
+    "https://google.evil.com",
+    "https://www.google.com.evil.com",
+    "https://evilgoogle.com",
+    "https://google.com.de",
+    "https://google.com@evil.com",
+    "https://evil.google.com",
+    "https://evil.goo.gl",
+    "https://waze.com.evil.com",
+    "https://google.com:8443",
+    "http://www.google.com",
+    "http://127.0.0.1",
+  ])("stops at a redirect to %s", async (host) => {
+    fetchMock.mockResolvedValueOnce(redirect(host + spot));
+    expect(await locate(where("", short), "key")).toBeNull();
+    fetchMock.mockResolvedValueOnce(redirect(`${host}/x`));
+    expect(await locate(where("", short), "key")).toBeNull();
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([short, short]);
+  });
+
+  it.each([
+    "https://google.com",
+    "https://maps.google.com",
+    "https://www.google.com.my",
+    "https://maps.google.com.sg",
+    "https://www.google.co.id",
+    "https://www.waze.com",
+  ])("accepts a redirect to %s", async (host) => {
+    fetchMock.mockResolvedValueOnce(redirect(host + spot));
+    expect(await locate(where("", short), "key")).toMatchObject({ lat: 3.0819, precise: true });
+  });
+
+  it("checks later hops and stops after three", async () => {
+    fetchMock.mockResolvedValueOnce(redirect("https://www.google.com/url")).mockResolvedValueOnce(redirect("https://evil.com" + spot));
+    expect(await locate(where("", short), "key")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    fetchMock.mockReset();
+    fetchMock.mockImplementation(async () => redirect(short));
+    expect(await locate(where("", short), "key")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("reads an old http link without fetching it", async () => {
+    expect(await locate(where("", "http://maps.google.com/?q=3.1,101.6"), "key")).toMatchObject({ lat: 3.1 });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("falls back to the area when the link has no place", async () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 })).mockResolvedValueOnce(
       Response.json({

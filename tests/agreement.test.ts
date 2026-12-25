@@ -10,6 +10,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("GEMINI_API_KEY", "");
   vi.stubEnv("GEMINI_MODEL", "");
+  vi.stubEnv("GEMINI_DAILY_LIMIT", "");
 });
 
 afterEach(() => {
@@ -133,7 +134,7 @@ describe("POST /api/agreement", () => {
     expect(await send()).toMatchObject({ status: 400, code: "bad_file" });
     expect(await send(new File(["hello"], "a.pdf"))).toMatchObject({ status: 400, code: "bad_file" });
     expect(await send(new File([], "a.pdf"))).toMatchObject({ status: 400, code: "bad_file" });
-    expect(await send(pdf(10 * 1024 * 1024 + 1))).toMatchObject({ status: 400, code: "bad_file" });
+    expect(await send(pdf(4 * 1024 * 1024 + 1))).toMatchObject({ status: 400, code: "bad_file" });
     expect(await send(pdf(), { "content-length": String(20 * 1024 * 1024) })).toMatchObject({
       status: 400,
       code: "bad_file",
@@ -148,6 +149,16 @@ describe("POST /api/agreement", () => {
   it("limits checks per minute", async () => {
     for (let i = 0; i < 5; i++) await send(pdf());
     expect(await send(pdf())).toMatchObject({ status: 429, code: "busy" });
+  });
+
+  it("stops at the daily limit and does not count bad files", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test");
+    vi.stubEnv("GEMINI_DAILY_LIMIT", "1");
+    fetchMock.mockResolvedValue(geminiReply({ rent: 900 }));
+    expect(await send(new File(["hello"], "a.pdf"))).toMatchObject({ status: 400 });
+    expect(await send(pdf())).toMatchObject({ status: 200 });
+    expect(await send(pdf())).toMatchObject({ status: 429, code: "daily_limit" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("reports Gemini failures", async () => {
