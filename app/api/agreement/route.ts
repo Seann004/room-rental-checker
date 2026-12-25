@@ -1,9 +1,9 @@
 import { readAgreement } from "@/lib/agreement";
 import { DEFAULT_MODEL } from "@/lib/gemini";
 import { fail } from "@/lib/http";
-import { limit } from "@/lib/limit";
+import { limit, takeGemini } from "@/lib/limit";
 
-const MAX_FILE = 10 * 1024 * 1024;
+const MAX_FILE = 4 * 1024 * 1024;
 const TYPES: [string, number[]][] = [
   ["application/pdf", [0x25, 0x50, 0x44, 0x46]],
   ["image/png", [0x89, 0x50, 0x4e, 0x47]],
@@ -15,7 +15,7 @@ function fileType(bytes: Uint8Array): string | null {
 }
 
 export async function POST(request: Request) {
-  const badFile = () => fail(400, "bad_file", "Use a PDF, PNG or JPG under 10 MB.");
+  const badFile = () => fail(400, "bad_file", "Use a PDF, PNG or JPG under 4 MB.");
   if (Number(request.headers.get("content-length")) > MAX_FILE + 100_000) return badFile();
   const busy = limit(request, "agreement", 5);
   if (busy) return busy;
@@ -29,6 +29,7 @@ export async function POST(request: Request) {
 
   const key = process.env.GEMINI_API_KEY;
   if (!key) return fail(422, "no_key", "Agreement checks are not set up here.");
+  if (!takeGemini()) return fail(429, "daily_limit", "Agreement checks are used up for today. Try again tomorrow.");
   try {
     const base64 = Buffer.from(bytes).toString("base64");
     const result = await readAgreement({ mimeType, base64 }, key, process.env.GEMINI_MODEL || DEFAULT_MODEL);

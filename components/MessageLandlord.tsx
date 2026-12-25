@@ -28,17 +28,29 @@ export function MessageLandlord({ adText, questions }: { adText: string; questio
   const lang = chosen ?? detectLanguage(adText);
   const phone = findPhone(adText);
   const name = useId();
+  const message = buildMessage(questions, lang);
+  const [copied, setCopied] = useState("");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopied("Copied");
+    } catch {
+      setCopied("Could not copy");
+    }
+  }
 
   return (
+    <>
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <a
         className="primary press inline-flex items-center justify-center gap-3"
-        href={waLink(phone, buildMessage(questions, lang))}
+        href={waLink(phone, message)}
         target="_blank"
         rel="noreferrer"
       >
         <Bubble />
-        <span className="tabular-nums">{phone ? `Message ${showPhone(phone)}` : "Message landlord"}</span>
+        <span className="tabular-nums">{phone ? `WhatsApp ${showPhone(phone)}` : "Send on WhatsApp"}</span>
       </a>
       <fieldset className="flex gap-1.5">
         <legend className="sr-only">Message language</legend>
@@ -52,12 +64,26 @@ export function MessageLandlord({ adText, questions }: { adText: string; questio
               name={name}
               className="sr-only"
               checked={lang === value}
-              onChange={() => setChosen(value)}
+              onChange={() => {
+                setChosen(value);
+                setCopied("");
+              }}
             />
             {label}
           </label>
         ))}
       </fieldset>
     </div>
+    <details className="mt-3">
+      <summary className="font-semibold">See the {questions.length} questions</summary>
+      <p className="mt-2 break-words whitespace-pre-wrap">{message}</p>
+      <button type="button" className="secondary press mt-3" onClick={copy}>
+        Copy message
+      </button>
+      <span aria-live="polite" className="ml-3">
+        {copied}
+      </span>
+    </details>
+    </>
   );
 }

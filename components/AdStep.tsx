@@ -136,7 +136,7 @@ export function AdStep({ text, screenshot, reading, error, aiReading, onChange, 
           <p className="text-sm text-muted">Google reads your ad and may use it to improve its products.</p>
         )}
         <button type="submit" className="primary press" aria-disabled={reading}>
-          {reading ? "Reading the ad..." : "Read the ad"}
+          {reading ? "Reading the ad..." : "Check this ad"}
         </button>
       </div>
     </form>

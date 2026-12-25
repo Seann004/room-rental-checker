@@ -2,8 +2,6 @@ import type { Point } from "./stations";
 
 export type PlaceHints = { link: string | null; stations: string[]; pin: Point | null };
 
-export const NO_HINTS: PlaceHints = { link: null, stations: [], pin: null };
-
 export const BOX = { minLat: 2.6, maxLat: 3.5, minLon: 101.2, maxLon: 102.0 };
 
 export const inBox = ({ lat, lon }: Point) =>

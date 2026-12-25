@@ -107,6 +107,19 @@ describe("parseAd", () => {
     ["rm 350 (before rm 450)", 350],
     ["Rent RM 1,200.50 per month", 1200.5],
     ["Studio rent rm2.5k", 2500],
+    ["Master room Cheras 1.1k, deposit 2+1", 1100],
+    ["Rent 1k, near MRT", 1000],
+    ["1k/month", 1000],
+    ["Room 350 je sebulan", 350],
+    ["1000令吉/月", 1000],
+    ["Access card RM200, room RM650", 650],
+    ["Access card provided, RM650", 650],
+    ["1.1k-1.3k", null],
+    ["Deposit 1.1k", null],
+    ["1.2k sqft condo", null],
+    ["Mall 1.5km away", null],
+    ["4K TV in the hall", null],
+    ["Gym 1k steps away", null],
   ])("finds the rent in %s", (text, rent) => {
     expect(parseAd(text).rent).toBe(rent);
   });
@@ -120,6 +133,9 @@ describe("parseAd", () => {
     ["Bangsar South", "Bangsar South"],
     ["Best room in Klang Valley", null],
     ["Jalan Klang Lama", null],
+    ["Bilik di Ara Damansara, PJ", "Ara Damansara"],
+    ["Condo in Mont'Kiara, KL", "Mont Kiara"],
+    ["Mont Kiara", "Mont Kiara"],
   ])("finds the area in %s", (text, area) => {
     expect(parseAd(text).area).toBe(area);
   });
@@ -145,6 +161,14 @@ describe("parseAd", () => {
     ["Deposit 2+1+0.5. Near LRT", 2, 1],
     ["RM500, deposit sebulan", 1, undefined],
     ["2+1 utilities deposit, 2+1 deposit", 2, 1],
+    ["RM500 sebulan. Deposit sebulan, pendahuluan sebulan", 1, 1],
+    ["押金两个月，上期一个月", 2, 1],
+    ["押金两个月上期一个月", 2, 1],
+    ["上期一个月押金两个月", 2, 1],
+    ["Deposit 2 months advance 1 month", 2, 1],
+    ["2 months deposit 1 month advance", 2, 1],
+    ["dep 1.5 mth", 1.5, undefined],
+    ["RM500 sebulan pendahuluan", undefined, undefined],
     ["24h security RM650", undefined, undefined],
     ["6 months + 1 month free", undefined, undefined],
   ])("reads the deposit in %s", (text, security, advance) => {
@@ -155,6 +179,19 @@ describe("parseAd", () => {
 
   it.each(["012.345.6789", "(012) 345 6789", "+60 (12) 345-6789"])("removes %s", (phone) => {
     expect(removePhones(`Call ${phone} now`)).not.toMatch(/\d/);
+  });
+
+  it.each([
+    ["Kontrak setahun", 12],
+    ["Minimum setahun", 12],
+    ["Servis aircond setahun sekali", null],
+    ["Kontrak setengah tahun", 6],
+  ])("reads the tenancy in %s", (text, tenancyMonths) => expect(parseAd(text).tenancyMonths).toBe(tenancyMonths));
+
+  it("reads a card price as a card deposit", () => {
+    expect(parseAd("Kad akses RM100, deposit RM500")).toMatchObject({ otherDeposit: rm(100), security: rm(500) });
+    expect(parseAd("Lost access card RM100").otherDeposit).toBeUndefined();
+    expect(parseAd("Card access, RM650")).not.toHaveProperty("otherDeposit");
   });
 
   it("does not read a room count as a deposit", () => {

@@ -57,6 +57,8 @@ const TRANSLATIONS: Record<"ms" | "zh", Record<string, string>> = {
     "Is it a single, medium or master room?": "Bilik single, medium atau master?",
     "Are water, electricity and WiFi included?": "Sewa termasuk air, elektrik dan WiFi?",
     "How much is the security deposit?": "Berapa deposit sekuriti?",
+    "With zero deposit, is the rent higher, and what else must I pay?":
+      "Kalau zero deposit, sewa lebih mahal ke? Ada bayaran lain?",
     "How much rent do I pay in advance?": "Berapa bulan sewa perlu bayar dahulu?",
     "How much is the utility deposit?": "Berapa deposit utiliti?",
     "How long is the tenancy?": "Tempoh sewa berapa lama?",
@@ -73,6 +75,7 @@ const TRANSLATIONS: Record<"ms" | "zh", Record<string, string>> = {
     "Is it a single, medium or master room?": "是小房、中房还是主人房？",
     "Are water, electricity and WiFi included?": "包水电和WiFi吗？",
     "How much is the security deposit?": "押金多少？",
+    "With zero deposit, is the rent higher, and what else must I pay?": "零押金的话，月租会比较贵吗？还要付什么费用？",
     "How much rent do I pay in advance?": "要先付几个月租金？",
     "How much is the utility deposit?": "水电押金多少？",
     "How long is the tenancy?": "租约多长？",

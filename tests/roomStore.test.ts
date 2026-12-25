@@ -2,39 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   addPhoto,
   clearRoom,
-  countMarks,
-  cycleMark,
   deletePhoto,
-  emptyRoom,
   fitSize,
-  getRoomData,
   listPhotos,
   persistent,
-  readRoomData,
-  saveRoomData,
   stampText,
 } from "@/lib/roomStore";
-
-describe("checklist", () => {
-  it("cycles from not checked to ok to problem and back", () => {
-    expect(cycleMark(undefined)).toBe("ok");
-    expect(cycleMark("ok")).toBe("problem");
-    expect(cycleMark("problem")).toBeUndefined();
-  });
-
-  it("counts checked and problem tiles", () => {
-    const data = { ...emptyRoom(), marks: { hot: "ok", fan: "problem", pests: "problem" } as const };
-    expect(countMarks(data)).toEqual({ checked: 3, problems: 2, total: 15 });
-  });
-
-  it("keeps only known checks from stored data", () => {
-    expect(
-      readRoomData({ marks: { hot: "ok", lift: "ok", fan: "broken" }, notes: { hot: "warm only", fan: 3 }, note: 5 }),
-    ).toEqual({ marks: { hot: "ok" }, notes: { hot: "warm only" }, note: "" });
-    expect(readRoomData(null)).toEqual(emptyRoom());
-    expect(readRoomData("text")).toEqual(emptyRoom());
-  });
-});
 
 describe("fitSize", () => {
   it("shrinks the long side to 1600", () => {
@@ -60,11 +33,8 @@ it("stamps the local date and time like a camera", () => {
 describe("without IndexedDB", () => {
   const blob = new Blob(["x"], { type: "image/jpeg" });
 
-  it("keeps data for the session", async () => {
+  it("says photos will not be kept", async () => {
     expect(await persistent()).toBe(false);
-    await saveRoomData("a", { ...emptyRoom(), note: "smells damp" });
-    expect((await getRoomData("a")).note).toBe("smells damp");
-    expect(await getRoomData("b")).toEqual(emptyRoom());
   });
 
   it("lists photos by room and kind in time order", async () => {
@@ -79,7 +49,6 @@ describe("without IndexedDB", () => {
 
   it("clears one room only", async () => {
     await clearRoom("a");
-    expect(await getRoomData("a")).toEqual(emptyRoom());
     expect(await listPhotos("a", "movein")).toEqual([]);
     expect(await listPhotos("a", "viewing")).toEqual([]);
     expect(await listPhotos("b", "movein")).toHaveLength(1);

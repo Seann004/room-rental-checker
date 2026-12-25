@@ -10,7 +10,16 @@ const PINS = [
   /\bll\.(-?\d+\.\d+),(-?\d+\.\d+)/,
 ];
 const SHORT = /^https:\/\/(?:maps\.app\.goo\.gl|goo\.gl)\//i;
-const GOOGLE = /^https:\/\/(?:[a-z]+\.)*(?:google\.[a-z.]+|goo\.gl)\//i;
+// Country domains are listed because others can own names like google.com.de.
+const MAP_HOST =
+  /^(?:(?:maps\.app\.)?goo\.gl|(?:(?:www|maps|consent)\.)?google\.(?:com|com\.(?:au|bd|bn|hk|kh|my|ph|pk|sg|tw|vn)|co\.(?:id|in|jp|kr|th|uk))|(?:(?:www|ul)\.)?waze\.com)$/;
+const MAX_HOPS = 3;
+
+function isMapLink(link: string): boolean {
+  if (!URL.canParse(link)) return false;
+  const { protocol, port, hostname } = new URL(link);
+  return protocol === "https:" && !port && MAP_HOST.test(hostname);
+}
 
 // The place pin (!3d!4d) comes before the map centre (@).
 export function pointFromLink(url: string): Point | null {
@@ -26,12 +35,12 @@ export function pointFromLink(url: string): Point | null {
   return null;
 }
 
-// Short links only hold the place after a redirect.
+// Short links only hold the place after a redirect. Every hop must stay on a map site.
 async function readLink(url: string): Promise<Point | null> {
-  let current = url;
-  for (let hop = 0; hop < 3; hop++) {
+  let current = url.replace(/^http:/i, "https:");
+  for (let hop = 0; isMapLink(current); hop++) {
     const point = pointFromLink(current);
-    if (point || !(hop ? GOOGLE : SHORT).test(current)) return point;
+    if (point || hop === MAX_HOPS || (hop === 0 && !SHORT.test(current))) return point;
     const response = await fetch(current, {
       redirect: "manual",
       signal: AbortSignal.timeout(5_000),
@@ -40,7 +49,7 @@ async function readLink(url: string): Promise<Point | null> {
     if (!next) return null;
     current = new URL(next, current).href;
   }
-  return pointFromLink(current);
+  return null;
 }
 
 export function matchStation(hints: string[]): Station | null {

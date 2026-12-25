@@ -32,7 +32,7 @@ const cases: [string, Expected][] = [
   ["Smoking: no\nWindow and fan", { window: "stated", fan: "stated" }],
   ["3 bed 2 bath condo, bedroom near dining table. No bed bugs. Exhaust fan", {}],
   ["Maybank a/c no 123, utility deposit RM300", {}],
-  ["Electricity by sub meter", { utilities: "stated" }],
+  ["Electricity by sub meter", { utilities: "excluded" }],
   ["Bilik ada katil, almari, meja dan kipas", { bed: "stated", wardrobe: "stated", desk: "stated", fan: "stated" }],
   ["Bilik tanpa tingkap, kipas sahaja", { window: "excluded", fan: "stated", aircond: "excluded" }],
   ["Tiada katil atau almari. Penghawa dingin ada", { bed: "excluded", wardrobe: "excluded", aircond: "stated" }],

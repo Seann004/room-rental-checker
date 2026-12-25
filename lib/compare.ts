@@ -20,10 +20,18 @@ export function getYearCost({ rent, utilities }: Details): YearCost | null {
   return { low: fixed + low, high: fixed + high, rent: rent * 12, utilities: { low, high }, stampDuty };
 }
 
+// Rent plus utilities for one month. A range when utilities are extra or unknown.
+export function getMonthly({ rent, utilities }: Details): Range | null {
+  if (!rent) return null;
+  const [least, most] = UTILITIES_A_MONTH;
+  return { low: rent + (utilities === "no" ? least : 0), high: rent + (utilities === "yes" ? 0 : most) };
+}
+
 export function getMoveIn(details: Details): MoveIn | null {
-  const { security, advance, utilityDeposit, moveIn, moveInPartial } = getCosts(details);
-  if (security === null && advance === null && utilityDeposit === null) return null;
-  const deposits = security === null && utilityDeposit === null ? null : (security ?? 0) + (utilityDeposit ?? 0);
+  const { security, advance, utilityDeposit, otherDeposit, moveIn, moveInPartial } = getCosts(details);
+  const held = [security, utilityDeposit, otherDeposit].filter((part) => part !== null);
+  if (!held.length && advance === null) return null;
+  const deposits = held.length ? held.reduce((sum, part) => sum + part, 0) : null;
   return { total: moveIn, partial: moveInPartial, deposits };
 }
 

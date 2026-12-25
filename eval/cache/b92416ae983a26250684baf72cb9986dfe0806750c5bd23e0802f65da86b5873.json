@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": "{\n  \"candidates\": [\n    {\n      \"content\": {\n        \"parts\": [\n          {\n            \"text\": \"{\\n  \\\"rent\\\": 300,\\n  \\\"area\\\": \\\"加影\\\",\\n  \\\"roomType\\\": \\\"single\\\",\\n  \\\"utilities\\\": \\\"unknown\\\",\\n  \\\"security\\\": {\\n    \\\"value\\\": 300,\\n    \\\"unit\\\": \\\"rm\\\"\\n  },\\n  \\\"advance\\\": null,\\n  \\\"utilityDeposit\\\": null,\\n  \\\"tenancyMonths\\\": null,\\n  \\\"claimedWalkMin\\\": null,\\n  \\\"adText\\\": \\\"便宜出租, 先说清楚缺点:老排屋, 没冷气, 隔音普通, 房间只放得下一张单人床。加影, 一个月300, 水电算在里面。押金也是300, 退房没问题就还你。来看了再决定, 不急。\\\",\\n  \\\"quotes\\\": []\\n}\",\n            \"thoughtSignature\": \"EqQBCqEBAVjVB3sZNQe7sHuLoHzCd4a3QzVWmdIcApPRXnqcL0uSgTfCWdVzGyDbi77IsiZ0l262pV5Q1fCvDSQslYRUamrLTnpbkT2/XfsR74VmZ+ZZKu4HbMHDpWVnRiCPyFQsa58rCekJ6RHBPCMR4vgMhplzr6tZ7mTXngZzyJ01vrD9xDy+69b1bt/AbPYGBnFD9vTV+NfN9AgwzObqq1Tbnbg=\"\n          }\n        ],\n        \"role\": \"model\"\n      },\n      \"finishReason\": \"STOP\",\n      \"index\": 0\n    }\n  ],\n  \"usageMetadata\": {\n    \"promptTokenCount\": 500,\n    \"candidatesTokenCount\": 183,\n    \"totalTokenCount\": 683,\n    \"promptTokensDetails\": [\n      {\n        \"modality\": \"TEXT\",\n        \"tokenCount\": 500\n      }\n    ],\n    \"serviceTier\": \"standard\"\n  },\n  \"modelVersion\": \"gemini-3.5-flash-lite\",\n  \"responseId\": \"cO8ta8PXF5C-694P4fmw8Ao\"\n}\n",
+  "ms": 1069,
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T04:22:09.030Z"
+}

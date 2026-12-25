@@ -26,6 +26,8 @@ export const areas: Area[] = [
   { name: "Sri Petaling", aliases: ["sri petaling", "大城堡"], zone: null },
   { name: "Kelana Jaya", aliases: ["kelana jaya"], zone: null },
   { name: "Kota Damansara", aliases: ["kota damansara"], zone: null },
+  { name: "Ara Damansara", aliases: ["ara damansara"], zone: null },
+  { name: "Mont Kiara", aliases: ["mont kiara", "mont' kiara", "mont'kiara", "montkiara", "满家乐"], zone: null },
   { name: "Subang Jaya", aliases: ["subang jaya", "subang", "梳邦"], zone: null },
   { name: "Bandar Sunway", aliases: ["bandar sunway", "sunway", "双威"], zone: null },
   { name: "Petaling Jaya", aliases: ["petaling jaya", "pj", "八打灵"], zone: null, broad: true },

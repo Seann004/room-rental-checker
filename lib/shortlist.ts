@@ -1,11 +1,13 @@
+import { cleanTicks } from "./payChecks";
 import { isPin } from "./place";
 import type { Point } from "./stations";
-import type { Details, Part, Walk } from "./types";
+import type { Details, Part, Quote, Walk } from "./types";
+import { checkQuotes } from "./warnings";
 
 export const MAX_ROOMS = 5;
 export const ROOMS_KEY = "room-checker:rooms:v1";
 
-export type Saved = { key: string; adText: string; details: Details; walk: Walk | null; pin: Point | null };
+export type Saved = { key: string; adText: string; quotes: Quote[]; details: Details; walk: Walk | null; pin: Point | null; ticks: string[] };
 
 const ROOM_TYPES = ["single", "medium", "master", "studio", "unknown"];
 const UTILITIES = ["yes", "no", "unknown"];
@@ -29,6 +31,7 @@ function isDetails(value: unknown): value is Details {
     isPart(value.security) &&
     isPart(value.advance) &&
     isPart(value.utilityDeposit) &&
+    isPart(value.otherDeposit ?? null) &&
     orNull(value.tenancyMonths, isNumber) &&
     orNull(value.claimedWalkMin, isNumber)
   );
@@ -56,7 +59,8 @@ export function loadRooms(raw: string | null): Saved[] {
     if (!isDetails(room.details) || rooms.some((saved) => saved.key === room.key)) continue;
     const walk = isWalk(room.walk) ? room.walk : null;
     const pin = isPin(room.pin) ? { lat: room.pin.lat, lon: room.pin.lon } : null;
-    rooms.push({ key: room.key, adText: room.adText, details: room.details, walk, pin });
+    const quotes = checkQuotes(room.quotes, room.adText);
+    rooms.push({ key: room.key, adText: room.adText, quotes, details: room.details, walk, pin, ticks: cleanTicks(room.ticks) });
   }
   return rooms;
 }

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { Agreement, FlagLevel } from "@/lib/agreement";
 
-const MAX_FILE = 10 * 1024 * 1024;
+const MAX_FILE = 4 * 1024 * 1024;
 const TYPES = ["application/pdf", "image/png", "image/jpeg"];
 
 const rm = (value: number) =>
@@ -113,7 +113,7 @@ export function AgreementCheck({ rent }: { rent?: number | null }) {
 
   async function check(file: File | undefined) {
     if (!file || reading) return;
-    if (!TYPES.includes(file.type) || file.size > MAX_FILE) return setError("Use a PDF, PNG or JPG under 10 MB.");
+    if (!TYPES.includes(file.type) || file.size > MAX_FILE) return setError("Use a PDF, PNG or JPG under 4 MB.");
     const id = ++request.current;
     setReading(true);
     setError("");

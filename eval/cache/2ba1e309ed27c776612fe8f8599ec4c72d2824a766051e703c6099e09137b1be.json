@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": "{\n  \"candidates\": [\n    {\n      \"content\": {\n        \"parts\": [\n          {\n            \"text\": \"{\\n  \\\"rent\\\": 650,\\n  \\\"area\\\": \\\"Sunway\\\",\\n  \\\"roomType\\\": \\\"single\\\",\\n  \\\"utilities\\\": \\\"yes\\\",\\n  \\\"security\\\": {\\n    \\\"value\\\": 1,\\n    \\\"unit\\\": \\\"months\\\"\\n  },\\n  \\\"advance\\\": null,\\n  \\\"utilityDeposit\\\": null,\\n  \\\"tenancyMonths\\\": null,\\n  \\\"claimedWalkMin\\\": 10,\\n  \\\"adText\\\": \\\"双威附近小房招租, 欢迎留学生!走路10分钟到大学。月租650包水电和WiFi。房东就住楼下, 看过房满意再签约, 签约当天付一个月押金就可以。\\\",\\n  \\\"quotes\\\": []\\n}\",\n            \"thoughtSignature\": \"EqQBCqEBAVjVB3vl/ndonzH36a2GLgWtLcQkurCkuvRdl2UyjrQb5P8oXwyBEK+f4V8dATroZAbJ5XpNOWpFlWgc4dToUbP0NGa9AyBLArbEY3OKnG2aal1HoY73mewuFNYdNniLaG8zSWE4oQD1rboJsL+9ROgSEsIappmPUK86fatGZfXksaES+MpMXw+gkplXYB/KHCW229znkaasWqNWykVrayk=\"\n          }\n        ],\n        \"role\": \"model\"\n      },\n      \"finishReason\": \"STOP\",\n      \"index\": 0\n    }\n  ],\n  \"usageMetadata\": {\n    \"promptTokenCount\": 482,\n    \"candidatesTokenCount\": 165,\n    \"totalTokenCount\": 647,\n    \"promptTokensDetails\": [\n      {\n        \"modality\": \"TEXT\",\n        \"tokenCount\": 482\n      }\n    ],\n    \"serviceTier\": \"standard\"\n  },\n  \"modelVersion\": \"gemini-3.5-flash-lite\",\n  \"responseId\": \"pe4ta5a4OaXB694Ps8rhkQ0\"\n}\n",
+  "ms": 868,
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T04:18:46.409Z"
+}

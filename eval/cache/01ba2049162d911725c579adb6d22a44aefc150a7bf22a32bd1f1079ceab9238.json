@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": "{\n  \"candidates\": [\n    {\n      \"content\": {\n        \"parts\": [\n          {\n            \"text\": \"{\\\"rent\\\":800,\\\"area\\\":\\\"Ampang\\\",\\\"roomType\\\":\\\"master\\\",\\\"utilities\\\":\\\"no\\\",\\\"security\\\":null,\\\"advance\\\":null,\\\"utilityDeposit\\\":null,\\\"tenancyMonths\\\":6,\\\"claimedWalkMin\\\":null,\\\"adText\\\":\\\"大房 安邦 800 不包水电 限女生 半年起租\\\",\\\"quotes\\\":[]}\",\n            \"thoughtSignature\": \"EqQBCqEBAVjVB3sLl6JkzcaUixULIJmnpTm0rmL9FnuGe8YjPT2PaBf18zmkJ2TJ0T3YWss0LIfjOYStP5JpDuI9rZQ5y6C22+eeF0wui8btqFA5Eosz27uQ+wcAY0ix7lBAgt+JhGFqCe7Mi1U38LjP8cSsHrOEK3gNwzpmetI2ex5onLz1XHIPt7qbVTgu8vu9jYr9Ed/+cgsfTVMAmTeCQrM1CpA=\"\n          }\n        ],\n        \"role\": \"model\"\n      },\n      \"finishReason\": \"STOP\",\n      \"index\": 0\n    }\n  ],\n  \"usageMetadata\": {\n    \"promptTokenCount\": 446,\n    \"candidatesTokenCount\": 70,\n    \"totalTokenCount\": 516,\n    \"promptTokensDetails\": [\n      {\n        \"modality\": \"TEXT\",\n        \"tokenCount\": 446\n      }\n    ],\n    \"serviceTier\": \"standard\"\n  },\n  \"modelVersion\": \"gemini-3.5-flash-lite\",\n  \"responseId\": \"p-4ta5SIMsaz694Py7LnoA4\"\n}\n",
+  "ms": 813,
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T04:18:48.231Z"
+}
