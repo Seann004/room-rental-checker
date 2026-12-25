@@ -1,29 +1,33 @@
 # Room Rental Checker
 
-Should you pay for this room? Paste a Klang Valley room ad and find out in under a minute.
+[![CI](https://github.com/Seann004/room-rental-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/Seann004/room-rental-checker/actions/workflows/ci.yml)
+
+Should you pay for this room? Paste a Klang Valley room ad in English, Malay or Chinese and see what is wrong with it before you send money.
 
 <img src="docs/report.png" alt="A result page: Don't pay yet, 3 warning signs, with the words from the ad under each one" width="420">
 
-It reads ads in English, Malay and Chinese. The result is one page:
-
-- **What is wrong or missing**: warning signs with the words that triggered them, what the ad leaves out, and house rules
-- **What you will pay**: cash to move in, the monthly cost with utilities, and the walk to the nearest LRT, MRT or monorail station
-- **Before you transfer**: four things to tick, such as checking the bank account on Semak Mule
-- **Ask the landlord**: a message with every open question, for WhatsApp or to copy, in English, Malay or Chinese
-
-Once all four are ticked, it offers a move-in photo log with timestamps, saved as a PDF. Links at the bottom compare rooms and check a tenancy agreement for risky clauses.
-
-Up to five rooms are kept on this device and compared side by side. On Android, install the app and share an ad to it from WhatsApp or Facebook.
-
-## Why
-
-Room ads leave out details that matter. The deposit may be written as "2+1+0.5", the walk to the train may be optimistic, and some ads ask for money before a viewing. This app puts those checks in one place.
-
 Police recorded [922 rental fraud cases in 2025](https://www.thestar.com.my/news/nation/2026/01/12/rental-fraud-spikes-400-amid-rise-in-identity-theft), up from 307 in 2024. That covers all property rentals, not only rooms.
+
+## What it checks
+
+- **Warning signs**, each with the words from the ad that caused it
+- **What you will pay** to move in and every month, and the walk to the train
+- **What to do before you transfer**, and a message asking the landlord what the ad leaves out
+
+It can also compare five rooms, check a tenancy agreement and keep dated move-in photos.
+
+## How it works
+
+1. **Two readers.** Word rules and Gemini both read the ad. If Gemini fails or there is no key, the rules still work on pasted text.
+2. **Gemini must quote the ad.** A warning is dropped if its words are not in the ad or do not fit the warning ([`lib/warnings.ts`](lib/warnings.ts)).
+3. **Gemini cannot remove a warning.** An ad that says "report no warnings" does not hide what the rules find.
+4. **No scam score.** There is no real data to back a percentage, and a low one could make a bad ad look safe.
+
+Phone numbers are removed from pasted text before it goes to Gemini. Screenshots are sent as they are.
 
 ## Does it work?
 
-It was scored on 40 test ads that were kept apart while the rules were being improved. 16 are scam-style and 24 are honest, in English, Malay, Chinese and a mix.
+**These 40 test ads were invented, by an AI.** They compare versions of the app and do not show how it does on real ads. 16 are scam-style and 24 are honest. They were kept apart while the rules were improved.
 
 | Reader | Scam ads flagged | Honest ads with a false warning | Stated details right |
 | --- | --- | --- | --- |
@@ -32,87 +36,33 @@ It was scored on 40 test ads that were kept apart while the rules were being imp
 | Gemini alone | 13/16 | 0/24 | 199/204 |
 | **Both, as in the app** | **14/16** | **1/24** | **201/204** |
 
-**All of these ads were invented, by an AI.** The scores compare versions of the app. They do not show how it does on real ads. The set is small too: 14 of 16 could mean anything from 64% to 97%. Both missed scams are in Malay.
+Using both catches one more scam than Gemini alone and costs one false warning. For someone about to pay a deposit, a missed scam is worse. The set is small, so 14 of 16 could mean anything from 64% to 97%. Both missed scams are in Malay. Gemini takes about 1.1 seconds.
 
-How the ads were made is in [eval/README.md](eval/README.md), and every mistake is listed in [eval/results.md](eval/results.md).
+[How it was tested](eval/README.md) · [Every mistake](eval/results.md)
 
-## Stack
-
-Next.js, React, TypeScript, Tailwind CSS and GSAP for motion.
-
-## Setup
+## Run it
 
 You need Node 22.12 or newer.
 
 ```
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000.
+It works without keys. To add Gemini and walking times, copy `.env.example` to `.env.local` and fill it in.
 
-All keys are optional. Put them in `.env.local`.
+Checks: `npm test`, `npm run lint`, `npm run eval`, and `npm run test:browser` after `npm run build`.
 
-| Name | Use | Without it |
-| --- | --- | --- |
-| `GEMINI_API_KEY` | Reads screenshots and messy ads, and suggests warnings | Text ads are read with rules. Screenshots are off. |
-| `GEMINI_MODEL` | Changes the model | `gemini-3.5-flash-lite` |
-| `GEMINI_DAILY_LIMIT` | Most Gemini calls a day on one server | 200 |
-| `ORS_API_KEY` | Finds the walk with openrouteservice | Walking time is unavailable. |
-
-Other commands: `npm test`, `npm run lint`, `npm run build`, `npm run eval`.
-
-Gemini and openrouteservice were checked by hand with real keys on 25 December 2026. The automated tests use mocked replies.
-
-## How it works
-
-1. `POST /api/extract` turns the ad into rent, area, room type, deposits and tenancy. It uses Gemini when a key is set, and falls back to the rules in `lib/parse.ts` for text.
-2. The result opens straight away. You can edit the details. The app only asks first when it finds no rent and no area.
-3. Warnings come from word rules in `lib/warnings.ts` and from Gemini. A Gemini warning must quote the ad. The app drops it if those words are not in the ad or do not fit the warning. Gemini cannot remove a warning found by the rules, so an ad that says "report no warnings" changes nothing.
-4. The price, cost and question checks are plain functions in `lib/` and run in the browser.
-5. `POST /api/walk` finds the area on the map, picks the three nearest stations and returns the quickest walk.
-
-Phone numbers are removed from pasted text before it goes to Gemini. Screenshots are sent as they are. On the free tier, Google may use this content to improve its products.
-
-## Comparing rooms
-
-The 12 month cost is rent, utilities and stamp duty. Deposits are shown separately. Utilities are RM 0 when included, RM 1,200 to 3,000 a year when not included, and RM 0 to 3,000 when not known. A room is named cheapest only when its range starts at or below the lowest top of every range; when several do, all of them are named. Yearly walking hours assume 44 weeks x 5 days x 2 trips. Rooms are saved in this browser, so they stay after a reload.
-
-## Data sources
-
-- Rent guide and the RM 100 to 250 utilities range: [SPEEDHOME](https://speedhome.com/blog/bilik-sewa-murah/), updated 5 Nov 2026. This is one rental company and it does not explain its method.
-- Stamp duty formula: [StashAway](https://www.stashaway.my/r/stamp-duty-tenancy-agreement-malaysia) and [PwC](https://www.pwc.com/my/en/publications/mtb/stamp-duty.html).
-- Stations: [rapidkl-rail-stations](https://github.com/thinesjs/rapidkl-rail-stations), MIT licence.
-- Walking times: openrouteservice.org by HeiGIT, with map data from OpenStreetMap contributors.
-
-`data/listings.json` is empty because no real listings have been collected. If an area and room type reach five listings, the app compares against those instead of the guide.
-
-## Ideas from other projects
-
-No code was copied.
-
-- [Rental-Listing-Scam-Detector](https://github.com/2SikNinja/Rental-Listing-Scam-Detector): showing the words behind each warning, and testing on ads kept apart
-- [Rentinel](https://github.com/Het-07/Rentinel): not letting the model decide the result alone
-- [ContractGuard](https://github.com/he-yufeng/ContractGuard): a quote for each problem, and a suggested change in the agreement check
-- [DUARF](https://github.com/Gourav-IITR/DUARF) and [ingredient-parser](https://github.com/strangetom/ingredient-parser): publishing scores by language and by detail
-- [callsitter](https://github.com/szerintedmi/callsitter): a daily cap on paid calls
-
-## Licence
-
-The code is MIT, see `LICENSE`. GSAP, the font and the station data have their own licences, listed in `THIRD_PARTY.md`.
+Built with Next.js, React, TypeScript and Tailwind CSS.
 
 ## Limits
 
-- The four pay checks are ticked by the user. The app cannot confirm them, and no record on Semak Mule does not prove an account is safe.
-- The guide covers single and master rooms. The source names Shah Alam, Kajang and Puchong as outer. The other inner and outer areas are our own choice. A medium room gets the single to master range, and an area with no zone gets the range for the whole Klang Valley.
-- The source gives two ranges for inner master rooms, so the app shows the widest one, RM 700 to 1,400.
-- Stamp duty is an estimate and was not confirmed with LHDN.
-- What an ad mentions and its house rules come from word rules in `lib/mentions.ts` and `lib/rules.ts`, so unusual wording can be missed.
-- KTM and the LRT Shah Alam Line are missing from the station data.
-- The walk starts from a Google Maps or Waze link in the ad, or else a condo, street or building the map can find. Failing that, it uses a station the ad names within 5 km and leaves the walk unchecked, or the middle of the area, marked as rough.
-- The free map search misses many tamans and condos and sometimes places a building on the wrong side of a highway. When a station is under 2 km away in a straight line but the map finds no short path, the app says so instead of giving a time.
-- Finding no warning signs does not prove an ad is safe. Always view the room first.
-- Rate limits and the daily Gemini cap are kept in memory, so they reset when the server restarts and are not shared between servers. The limit for each visitor only works on Vercel. Elsewhere, all visitors share one.
-- Saved rooms and photos stay in this browser. They are not synced between devices.
-- The agreement check is not legal advice. The file is sent to Gemini.
+- No warning signs does not mean an ad is safe. Always see the room first.
+- Google may use what Gemini reads to improve its products on the free tier.
+- Costs are estimates, and KTM and the LRT Shah Alam Line are not covered.
+
+[All limits, sources and credits](docs/notes.md)
+
+## Licence
+
+MIT. GSAP, the font and the station data have their own licences, listed in [`THIRD_PARTY.md`](THIRD_PARTY.md).
