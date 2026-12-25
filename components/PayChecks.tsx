@@ -1,5 +1,5 @@
 import { PAY_CHECKS } from "@/lib/payChecks";
-import { usePhotos } from "./Viewing";
+import { usePhotos } from "./photos";
 
 type Props = { roomKey: string; ticks: string[]; onTicks: (ticks: string[]) => void; onPhotos: () => void };
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { stampText, type Photo } from "@/lib/roomStore";
-import { Icon, PhotoButton, Ring, Thumb, usePhotos, useSaveState, type IconName } from "./Viewing";
+import { Icon, PhotoButton, Ring, Thumb, usePhotos, useSaveState, type IconName } from "./photos";
 
 const SHOTS: [id: string, name: string, icon: IconName][] = [
   ["door", "Door", "door"],

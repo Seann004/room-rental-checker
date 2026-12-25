@@ -67,9 +67,6 @@ const toWalk = ({ seconds, ...walk }: StationWalk) => ({
   minutes: Math.max(1, Math.round(seconds / 60)),
 });
 
-export const walkTimes = async (point: Point, stations: Station[], key: string) =>
-  quickest(await walkEach(point, stations, key));
-
 export async function walkEach(point: Point, stations: Station[], key: string) {
   const data = await getJson(MATRIX, key, {
     locations: [point, ...stations].map(({ lon, lat }) => [lon, lat]),
