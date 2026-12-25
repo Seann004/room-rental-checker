@@ -164,7 +164,7 @@ export function checkAgreement(data: Record<string, unknown>): Agreement {
 function addRuleFlags(facts: AgreementFacts, flags: Flag[]): Flag[] {
   const added: Flag[] = [];
   const add = (topic: RegExp, flag: Flag) => {
-    if (!flags.some((item) => topic.test(`${item.title} ${item.why}`))) added.push(flag);
+    if (!flags.some((item) => item.level !== "green" && topic.test(`${item.title} ${item.why}`))) added.push(flag);
   };
   const refund = { ask: "Refund within 14 days of move-out", why: "Without a date, refunds can drag on." };
   if (facts.refundDays === null) {

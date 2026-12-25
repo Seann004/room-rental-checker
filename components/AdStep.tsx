@@ -14,7 +14,7 @@ WhatsApp me for viewing`;
 
 function Phone() {
   return (
-    <svg aria-hidden="true" viewBox="-94 -14 156 106" className="h-20">
+    <svg aria-hidden="true" viewBox="-94 -14 156 106" className="h-20 min-w-0">
       <g opacity={0.2}>
         <Face axis="z" at={[0.3, 0.1, 0]} size={[1.5, 2.6]} fill="#4b3a2a" />
       </g>
@@ -42,7 +42,7 @@ type Props = {
 export function AdStep({ text, screenshot, reading, error, aiReading, onChange, onError, onRead }: Props) {
   function pickFile(file: File | undefined) {
     if (!file) return;
-    if (!["image/png", "image/jpeg"].includes(file.type) || file.size > MAX_IMAGE) {
+    if (!["image/png", "image/jpeg"].includes(file.type) || !file.size || file.size > MAX_IMAGE) {
       return onError("Use a PNG or JPG under 4 MB.");
     }
     onChange(text, { file, url: URL.createObjectURL(file) });
@@ -51,21 +51,21 @@ export function AdStep({ text, screenshot, reading, error, aiReading, onChange, 
   return (
     <form
       noValidate
-      className="grid gap-6 p-4 pt-6 sm:p-8"
+      className="grid grid-cols-1 gap-6 p-4 pt-6 sm:p-8"
       onSubmit={(event) => {
         event.preventDefault();
         onRead();
         if (!text.trim() && !screenshot) document.getElementById("ad-text")?.focus();
       }}
     >
-      <Title>Is this room worth it?</Title>
+      <Title>Check a room ad before you pay</Title>
       <div>
         <div className="mb-2 flex items-baseline justify-between gap-4">
           <label htmlFor="ad-text" className="font-semibold">
             Ad text
           </label>
           {!text && !screenshot && (
-            <button type="button" className="link text-sm" onClick={() => onChange(SAMPLE, null)}>
+            <button type="button" className="link -my-2 py-3 text-sm" onClick={() => onChange(SAMPLE, null)}>
               Try a sample ad
             </button>
           )}
@@ -74,7 +74,6 @@ export function AdStep({ text, screenshot, reading, error, aiReading, onChange, 
           id="ad-text"
           className="field block h-40 resize-y sm:h-44 placeholder:text-muted read-only:opacity-60"
           placeholder="Paste the ad here"
-          maxLength={5000}
           value={text}
           readOnly={reading || !!screenshot}
           aria-invalid={!!error}

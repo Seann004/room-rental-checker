@@ -47,8 +47,6 @@ type QuoteId = Exclude<Id, "low-rent">;
 
 const viewedFirst = (text: string) => VIEWED.test(text.replace(/refund\w*[^\n.;!]{0,40}view\w*/gi, ""));
 
-const signedFirst = (sentence: string) => SIGNED.test(sentence) && !BALANCE.test(sentence);
-
 const before = (text: string, at: number) => text.slice(0, at).split(/[\n.,;!?。]/).at(-1)!;
 const after = (text: string, at: number) => text.slice(at).split(/[\n.,;!?。]/)[0];
 const isNegated = (text: string, start: number, end: number) => NEGATED.test(before(text, start)) || NOT_NEEDED.test(text.slice(end));
@@ -59,10 +57,10 @@ function sentence(text: string, start: number, end: number): string {
 }
 
 type Skip = (text: string, start: number, end: number) => boolean;
-const whenSigned: Skip = (text, start, end) => signedFirst(sentence(text, start, end));
+const whenSigned: Skip = (text, start, end) => SIGNED.test(sentence(text, start, end)) && !BALANCE.test(sentence(text, start, end));
 const atHandover: Skip = (text, start, end) => whenSigned(text, start, end) || MOVING_OUT.test(sentence(text, start, end));
-const forTenant: Skip = (text, start, end) => TENANT.test(before(text, start) + text.slice(start, end) + after(text, end).slice(0, 12));
-const fromTenantOrPast: Skip = (text, start, end) => forTenant(text, start, end) || PAST.test(before(text, start));
+const fromTenantOrPast: Skip = (text, start, end) =>
+  TENANT.test(before(text, start) + text.slice(start, end) + after(text, end).slice(0, 12)) || PAST.test(before(text, start));
 
 function findPhrase(text: string, patterns: RegExp[], skip?: Skip): string | null {
   for (const pattern of patterns) {
@@ -176,7 +174,7 @@ export function findWarnings(input: string, details: Details, price: PriceResult
   add("keys-remote", findPhrase(text, KEYS_POSTED) ?? (viewed ? null : findPhrase(text, KEYS_LEFT, atHandover)) ?? quote("keys-remote"));
   if (!AGENT_NUMBER.test(text)) add("agent-no-number", findPhrase(text, AGENT) ?? quote("agent-no-number"));
 
-  const base = price.kind === "listings" ? price.median : price.kind === "guide" ? price.low : null;
+  const base = price.kind === "guide" ? price.low : null;
   if (base && details.rent && details.rent < base * LOW_RENT) add("low-rent", `RM ${details.rent.toLocaleString("en-MY")}`);
 
   if (warnings.length) add("urgent", findPhrase(text, URGENT) ?? quote("urgent"));

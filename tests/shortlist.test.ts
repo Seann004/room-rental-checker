@@ -14,19 +14,12 @@ const details: Details = {
   claimedWalkMin: null,
 };
 const walk = { station: "Bangsar", line: "LRT Kelana Jaya Line", minutes: 8, metres: 640, from: "Bangsar" };
-const room = (key: string): Saved => ({ key, adText: "Room in Bangsar", quotes: [], details, walk: null, pin: null, ticks: [] });
+const room = (key: string): Saved => ({ key, adText: "Room in Bangsar", quotes: [], details, walk: null, ticks: [] });
 
 describe("loadRooms", () => {
   it("reads back what was saved", () => {
     const rooms = [room("a"), { ...room("b"), walk }];
     expect(loadRooms(saveRooms(rooms))).toEqual(rooms);
-  });
-
-  it("keeps a pin in the Klang Valley and drops a bad one", () => {
-    const pinned = { ...room("a"), pin: { lat: 3.13, lon: 101.67 } };
-    expect(loadRooms(saveRooms([pinned]))[0].pin).toEqual({ lat: 3.13, lon: 101.67 });
-    for (const pin of [{ lat: 5.4, lon: 100.3 }, { lat: "3", lon: 101 }, "here", undefined])
-      expect(loadRooms(JSON.stringify([{ ...room("a"), pin }]))[0].pin).toBeNull();
   });
 
   it("keeps known pay checks and starts older rooms with none", () => {

@@ -1,6 +1,6 @@
 import rows from "@/data/stations.json";
 import { geocode, type Located } from "./ors";
-import { inBox, isPin } from "./place";
+import { inBox } from "./place";
 import { distanceKm, RENAMED, type Point, type Station } from "./stations";
 
 const PINS = [
@@ -66,10 +66,9 @@ export function matchStation(hints: string[]): Station | null {
 export type Place = Located & { station?: Station };
 
 // An exact place wins. Otherwise a station the ad names beats the middle of the area.
-export type Where = { area: string; link: string; stations: string[]; pin: Point | null };
+export type Where = { area: string; link: string; stations: string[] };
 
-export async function locate({ area, link, stations, pin }: Where, key: string): Promise<Place | null> {
-  if (pin) return { ...pin, label: "your pin", precise: true };
+export async function locate({ area, link, stations }: Where, key: string): Promise<Place | null> {
   if (link) {
     const point = await readLink(link).catch(() => null);
     if (point) return { ...point, label: "the map link in the ad", precise: true };
@@ -87,6 +86,5 @@ const text = (value: unknown, max: number) => (typeof value === "string" ? value
 export function readPlace(body: unknown, area = ""): Where {
   const data = (body ?? {}) as Record<string, unknown>;
   const stations = Array.isArray(data.stations) ? data.stations.map((item) => text(item, 60)).filter(Boolean) : [];
-  const pin = isPin(data.pin) ? { lat: data.pin.lat, lon: data.pin.lon } : null;
-  return { area, link: text(data.link, 500), stations: stations.slice(0, 3), pin };
+  return { area, link: text(data.link, 500), stations: stations.slice(0, 3) };
 }

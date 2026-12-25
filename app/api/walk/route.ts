@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const area = typeof body?.area === "string" ? body.area.trim() : "";
   const where = readPlace(body, area);
-  if ((!area && !where.link && !where.pin) || area.length > 100)
+  if ((!area && !where.link) || area.length > 100)
     return fail(400, "no_area", "Add an area to see the walk.");
 
   const key = process.env.ORS_API_KEY;
@@ -21,8 +21,6 @@ export async function POST(request: Request) {
 
   try {
     const point = await locate(where, key);
-    // Where the walk starts, so the map opens there.
-    const start = point && { lat: point.lat, lon: point.lon };
     if (point?.station) {
       const { name, line } = point.station;
       return Response.json({
@@ -33,7 +31,6 @@ export async function POST(request: Request) {
         from: point.label,
         precise: false,
         unchecked: true,
-        start,
       });
     }
     const named = point?.precise ? matchStation(where.stations) : null;
@@ -50,17 +47,15 @@ export async function POST(request: Request) {
         404,
         "no_path",
         `The map has no short walking path. ${closest.name} is ${km(closest)} away in a straight line.${also}`,
-        { start },
       );
     }
     if (!point || !walk || walk.minutes > MAX_WALK)
-      return fail(404, "no_station", "No station within a 45 min walk.", { start });
+      return fail(404, "no_station", "No station within a 45 min walk.");
     const toNamed = named && named.name !== walk.station ? minutesTo(walks, named.name) : null;
     return Response.json({
       ...walk,
       from: point.label,
       precise: point.precise,
-      start,
       ...(toNamed && {
         named: {
           station: toNamed.station,

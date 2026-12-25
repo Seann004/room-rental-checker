@@ -1,8 +1,10 @@
-import type { Item, Mentions } from "./mentions";
+import { isMentioned, type Item } from "./mentions";
+import { normalise } from "./parse";
 import type { Details } from "./types";
 
-function askAboutRoom(mentions: Mentions): string[] {
-  const silent = (item: Item) => mentions[item].state === "not mentioned";
+function askAboutRoom(adText: string): string[] {
+  const ad = normalise(adText);
+  const silent = (item: Item) => !isMentioned(item, ad);
   const furniture = (["bed", "desk", "wardrobe"] as const).filter(silent);
   const list = furniture.join(", ").replace(/, (?=\w+$)/, " or ");
   return [
@@ -27,7 +29,7 @@ export function getMissing(details: Details, zeroDeposit = false): { label: stri
   return all.filter(([isMissing]) => isMissing).map(([, label, question]) => ({ label, question }));
 }
 
-export function getQuestions(details: Details, mentions?: Mentions, zeroDeposit = false): string[] {
+export function getQuestions(details: Details, adText?: string, zeroDeposit = false): string[] {
   return [
     "Does the bank account name match the owner's name?",
     "Can I view the room in person, or see recent photos first?",
@@ -35,6 +37,6 @@ export function getQuestions(details: Details, mentions?: Mentions, zeroDeposit 
     "Can you show proof that you own the unit or may sublet it?",
     ...(zeroDeposit ? ["With zero deposit, is the rent higher, and what else must I pay?"] : []),
     ...getMissing(details, zeroDeposit).map(({ question }) => question),
-    ...(mentions ? askAboutRoom(mentions) : []),
+    ...(adText === undefined ? [] : askAboutRoom(adText)),
   ];
 }

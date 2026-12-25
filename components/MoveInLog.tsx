@@ -62,11 +62,7 @@ export function MoveInLog({ roomKey, roomName }: { roomKey: string; roomName: st
   const done = SHOTS.filter(([id]) => latest(id)).length;
   const ordered = [...SHOTS.flatMap(([id]) => photos.filter((photo) => photo.label === id)), ...extras];
   const ring = (
-    <Ring
-      parts={[{ value: done, color: "var(--color-accent)" }]}
-      total={SHOTS.length}
-      label={`${done} of ${SHOTS.length} photos`}
-    />
+    <Ring done={done} total={SHOTS.length} label={`${done} of ${SHOTS.length} photos`} />
   );
 
   if (!open && !photos.length) {
@@ -82,11 +78,11 @@ export function MoveInLog({ roomKey, roomName }: { roomKey: string; roomName: st
 
   return (
     <>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         {ring}
         <button
           type="button"
-          className="primary press inline-flex items-center justify-center gap-2"
+          className="primary press inline-flex flex-1 items-center justify-center gap-2"
           aria-disabled={!photos.length}
           onClick={() => photos.length && setPrinting((run) => run + 1)}
         >
@@ -97,7 +93,7 @@ export function MoveInLog({ roomKey, roomName }: { roomKey: string; roomName: st
         {error ? <span className="text-red">{error}</span> : kept}
       </p>
 
-      <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(max(6.5rem,40%),1fr))] gap-2.5 sm:grid-cols-4">
         {SHOTS.map(([id, name, icon]) => {
           const photo = latest(id);
           return (
@@ -106,10 +102,10 @@ export function MoveInLog({ roomKey, roomName }: { roomKey: string; roomName: st
                 label={photo ? `Retake ${name}` : `Photo of ${name}`}
                 busy={busy === id}
                 onFile={(file) => take(file, id)}
-                className={`press relative flex aspect-square w-full flex-col justify-between overflow-hidden rounded-md border-2 p-2.5 font-semibold leading-tight ${photo ? "border-accent bg-ink text-white" : "border-dashed border-line bg-paper"}`}
+                className={`press relative flex aspect-square w-full flex-col justify-between rounded-md border-2 p-2.5 font-semibold leading-tight ${photo ? "border-accent bg-ink text-white" : "border-dashed border-line bg-paper"}`}
               >
                 {photo && (
-                  <Thumb blob={photo.blob} alt="" className="absolute inset-0 size-full object-cover opacity-80" />
+                  <Thumb blob={photo.blob} alt="" className="absolute inset-0 size-full rounded-sm object-cover opacity-80" />
                 )}
                 <span className="relative flex items-start justify-between">
                   <Icon name={icon} className="size-8 drop-shadow" />

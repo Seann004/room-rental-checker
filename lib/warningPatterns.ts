@@ -18,7 +18,7 @@ export const PAY_FIRST = [
   any(`(?:bayar\\w*|transfer|bank in|deposit|booking)${gap(30, SEE)}\\bbaru (?:boleh |dapat |leh )?(?:${SEE}|datang|bagi alamat)\\w*`),
   /(?:bayar|deposit)[^\n.;!]{0,25}sebelum (?:tengok|lihat|viewing|melawat)/i,
   /(?:deposit|booking(?: fee)?) first\b(?! month)/i,
-  /\bview\w*[^\n.;!,\d]{0,15}\bafter\b[^\n.;!,\d]{0,15}(?:deposit|pay\w*|booking)/i,
+  /\b(?:view|tengok|lihat)\w*[^\n.;!,\d]{0,15}\b(?:after|lepas|selepas)\b[^\n.;!,\d]{0,15}(?:deposit|pay\w*|booking|transfer|bayar)/i,
   any(`\\b(?:once|after|upon|lepas|selepas)\\b${gap(15, SEE)}${PAID}${gap(30, SEE)}\\b(?:view(?:ing)?|see the|visit|address|alamat|location|lokasi|tengok|lihat)\\b`),
   any(`\\b(?:address|alamat|unit number)\\b[^\\n.;!,\\d]{0,25}\\b(?:once|after|upon|lepas|selepas)\\b${gap(15, SEE)}${PAID}\\w*`),
   any(`(?:\\bpay\\w*|transfer|deposit|booking)${gap(30, SEE)}\\bthen${gap(20, SEE)}\\b(?:address|location)\\b`),
@@ -35,7 +35,7 @@ export const PAY_NOW = [
 const HOLD = "(?:reserv\\w*|secure|hold|lock|book|tempah|booking)";
 const CONFIRM = "(?:confirm|guarantee|sahkan|simpan|cop)";
 const MONEY = "(?:pay\\w*|transfer|bank in|deposit|fee|bayar\\w*)";
-const NOT_VISIT = "(?! (?:an? |your |the )?(?:view|appointment|visit|facilit))";
+const NOT_VISIT = "(?! (?:an? |your |the )?(?:view|appointment|visit|facilit|parking))";
 export const RESERVE = [
   any(`\\b${MONEY}\\b${gap(40, CONTACT)}\\b(?:to|for|untuk) (?:\\w+ )?(?:${HOLD}|${CONFIRM})\\b${NOT_VISIT}`),
   any(`\\brm ?\\d[\\d,.]*(?: (?:refundable|only|je|sahaja|now))? (?:to|untuk) (?:${HOLD}|${CONFIRM})\\b${NOT_VISIT}`),
@@ -51,7 +51,7 @@ export const RESERVE = [
 // Paying after seeing the room is normal.
 export const VIEWED = any(
   `\\b(?:after|once|upon|lepas|selepas)\\b(?:(?!${PAID}).){0,15}\\b(?:view|tengok|lihat)`,
-  "(?<!\\b(?:no|not|cannot|can't|without) )\\bview\\w*\\b(?:(?!\\b(?:only|not|no|cannot)\\b).){0,15}\\b(?:first|then|before)\\b",
+  `(?<!\\b(?:no|not|cannot|can't|without) )\\bview\\w*\\b(?:(?!\\b(?:only|not|no|cannot|photos?|pictures?|videos?)\\b)[^\\n.;!]){0,15}\\b(?:first(?! month| come)|then|before (?:\\w+ ){0,2}${PAID})`,
   "看[房屋](?:后|後)|先看[房屋]|满意(?:后|後|才|再)",
 );
 
@@ -60,9 +60,9 @@ export const SIGNED =
   /\b(?:after|once|upon|when|on|during|lepas|selepas|semasa|masa)\b.{0,20}(?:\bsign|agreement|tandatangan|perjanjian)|[签簽](?:约|約|合同|合约)/i;
 export const BALANCE = /balance|remaining|\bbaki\b|余款|尾款/i;
 
-const LIMITED = "(?! (?:you )?(?:after|before|at|on|during|until|unless|without|weekdays?|weekends?|today|tonight|malam|lepas|selepas|sebelum|hujung)\\b)";
+const LIMITED = "(?! (?:you |bilik |rumah )?(?:after|before|at|on|during|until|unless|without|weekdays?|weekends?|today|tonight|malam|lepas|selepas|sebelum|hujung|waktu|masa|pada|hari)\\b)";
 export const NO_VIEWING = [
-  /\bno viewings?\b(?! (?:fee|charge|deposit|before|until|unless|without))/i,
+  any(`\\bno viewings?\\b(?! (?:fee|charge|deposit)\\b)${LIMITED}`),
   any(`(?:cannot|can't|can not|unable to|not able to) (?:arrange |do |allow )?(?:an? |any )?(?:view(?:ing)?s?|show|meet)\\b(?! (?:you )?(?:the )?(?:room |unit )?(?:after|before|at|on|during|until|unless|without|weekdays?|weekends?|today|tonight)\\b)`),
   /viewings? (?:is |are )?(?:currently |now )?(?:not (?:possible|available|allowed)|unavailable|impossible)/i,
   /\bno need (?:to|for) (?:an? )?(?:view|visit)(?:ing)?\b(?! fee)/i,
@@ -92,6 +92,7 @@ export const OVERSEAS = [
   /(?:\bi am|\bi'm|\bowner|\blandlord|\bcurrently)(?:(?!\bnot\b)[^\n.;!]){0,25}(?:overseas|abroad|outside malaysia|out of (?:the )?country)(?! (?:student|tenant))/i,
   /\boversea(?:s)? (?:owner|landlord)\b/i,
   any(`\\b${AWAY} (?:and \\w+ |now |currently |permanently )?(?:(?:in|at) )?${ABROAD}(?! (?:student|tenant))`),
+  any(`\\bi (?:now |currently )?(?:live|work|stay|study) (?:in |at )?${ABROAD}`),
   any(`\\b(?:relocated|moved|transferred|posted) (?:\\w+ )?(?:to |in )?${ABROAD}`),
   any(`${OWNER}${gap(25, "\\b(?:not|from|back|studied|worked|previously|looking|moving|brand|company|operator)\\b|,")}\\b(?:in|at) ${ABROAD}`),
   /\bnot (?:\w+ )?(?:in|around in) (?:malaysia|the country)\b/i,
@@ -144,11 +145,11 @@ export const URGENT = [
 ];
 
 export const NEGATED =
-  /(?:\b(?:no|not|never|don't|dont|without|tak|tidak|tanpa|jangan|bukan)\b(?: [\w']+){0,3} ?|(?:不|不用|不要|无需|无须|不需|不需要|不必|不是|没有|别|勿))$/i;
+  /(?:\b(?:no|not|never|don't|dont|without|tak|tidak|tanpa|jangan|bukan)\b(?: (?!pets?\b|smok|cook|visitors?\b|part(?:y|ies)\b|merokok|masak)[\w']+){0,3} ?|\b(?:beware|scammers?)\b.*|(?:不|不用|不要|无需|无须|不需|不需要|不必|不是|没有|别|勿))$/i;
 export const NOT_NEEDED = /^[^\n.,;!?。]{0,20}(?:\bnot (?:required|needed|necessary)|\btak perlu|不需要)/i;
 
 // Handing the key back at the end of a stay.
-export const MOVING_OUT = /\b(?:mov(?:e|ing)|check(?:ing)?)[- ]?out\b/i;
+export const MOVING_OUT = /\b(?:mov(?:e|ing)|check(?:ing)?)[- ]?out\b|退房|退租/i;
 
 export const PAST = /\b(?:previously|used to|formerly|was|were|pernah)\b|以前|曾/i;
 

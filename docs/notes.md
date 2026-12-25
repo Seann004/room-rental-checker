@@ -13,13 +13,11 @@ The 12 month cost is rent, utilities and stamp duty. Deposits are shown separate
 - Stations: [rapidkl-rail-stations](https://github.com/thinesjs/rapidkl-rail-stations), MIT licence.
 - Walking times: openrouteservice.org by HeiGIT, with map data from OpenStreetMap contributors.
 
-`data/listings.json` is empty because no real listings have been collected. If an area and room type reach five listings, the app compares against those instead of the guide.
-
 ## Limits
 
 - The four pay checks are ticked by the user. The app cannot confirm them, and no record on Semak Mule does not prove an account is safe.
-- The guide covers single and master rooms. The source names Shah Alam, Kajang and Puchong as outer. The other inner and outer areas are our own choice. A medium room gets the single to master range, and an area with no zone gets the range for the whole Klang Valley.
-- The source gives two ranges for inner master rooms, so the app shows the widest one, RM 700 to 1,400.
+- The rent guide only feeds the warning for a very low rent, which shows below 60% of the lowest usual rent. The source names Shah Alam, Kajang and Puchong as outer. The other inner and outer areas are our own choice.
+- The source gives RM 700 and RM 900 as the lowest rent for an inner master room. The app uses RM 700.
 - Stamp duty is an estimate and was not confirmed with LHDN.
 - What an ad mentions and its house rules come from word rules in `lib/mentions.ts` and `lib/rules.ts`, so unusual wording can be missed.
 - KTM and the LRT Shah Alam Line are missing from the station data.

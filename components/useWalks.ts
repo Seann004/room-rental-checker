@@ -1,6 +1,5 @@
 import { useRef } from "react";
 import { findHints } from "@/lib/place";
-import type { Point } from "@/lib/stations";
 import type { Details, Walk } from "@/lib/types";
 
 export type WalkStatus =
@@ -9,11 +8,11 @@ export type WalkStatus =
   | { state: "done"; walk: Walk }
   | { state: "error"; message: string; retry: boolean; far?: boolean; pathless?: boolean };
 
-type Start = { details: Details; adText: string; pin: Point | null };
+type Start = { details: Details; adText: string };
 
-const walkKey = ({ details: { area }, adText, pin }: Start) => {
+const walkKey = ({ details: { area }, adText }: Start) => {
   const { link, stations } = findHints(adText);
-  return [area ?? "", link ?? "", pin ? `${pin.lat},${pin.lon}` : "", ...stations].join("\n").toLowerCase();
+  return [area ?? "", link ?? "", ...stations].join("\n").toLowerCase();
 };
 
 // Finds walks and remembers them, so going back to a room does not ask again.
@@ -25,10 +24,10 @@ export function useWalks(save: (id: number, walk: WalkStatus) => void) {
   }
 
   async function findWalk({ id, ...start }: Start & { id: number }) {
-    const { details, adText, pin } = start;
+    const { details, adText } = start;
     const { area } = details;
     const { link, stations } = findHints(adText);
-    if (!area && !link && !pin) return save(id, { state: "none" });
+    if (!area && !link) return save(id, { state: "none" });
     const key = walkKey(start);
     const known = walks.current.get(key);
     if (known) return save(id, known);
@@ -37,10 +36,10 @@ export function useWalks(save: (id: number, walk: WalkStatus) => void) {
       const response = await fetch("/api/walk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ area: area ?? "", link, stations, pin }),
+        body: JSON.stringify({ area: area ?? "", link, stations }),
       });
       const body = await response.json();
-      const retry = response.status >= 500 && body.error?.code !== "no_key";
+      const retry = (response.status >= 500 || response.status === 429) && body.error?.code !== "no_key";
       const walk: WalkStatus = response.ok
         ? { state: "done", walk: body }
         : { state: "error", message: body.error.message, retry, far: body.error.code === "no_station", pathless: body.error.code === "no_path" };

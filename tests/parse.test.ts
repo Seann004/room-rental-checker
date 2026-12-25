@@ -204,3 +204,31 @@ describe("parseAd", () => {
     expect(text).not.toMatch(/6789|1234/);
   });
 });
+
+describe("wording found by edge case tests", () => {
+  const months = (value: number) => ({ value, unit: "months" });
+
+  it("reads three deposits written in a row", () => {
+    const parts = { security: months(2), advance: months(1), utilityDeposit: months(0.5) };
+    expect(parseAd("2 months deposit 1 month advance 0.5 month utility deposit, rent RM800")).toMatchObject({ rent: 800, ...parts });
+    expect(parseAd("押金2个月 上期1个月")).toMatchObject({ security: months(2), advance: months(1) });
+    expect(parseAd("deposit 2 months advance 1 month")).toMatchObject({ security: months(2), advance: months(1) });
+  });
+
+  it.each([
+    ["Deposit 2+1 RM850/month", 850],
+    ["wifi RM850/month", 850],
+    ["RM 1 200/month", 1200],
+    ["Parking RM250/month", null],
+  ])("reads the rent in %s", (text, rent) => expect(parseAd(text).rent).toBe(rent));
+
+  it("reads who pays for utilities", () => {
+    expect(parseAd("All utilities included except aircond").utilities).toBe("no");
+    expect(parseAd("Rent inclusive of utilities").utilities).toBe("yes");
+    expect(parseAd("Not inclusive of utilities").utilities).toBe("no");
+  });
+
+  it.each(["012–3456789", "012 3456 789", "088-234567", "+60 12–345 6789"])("removes the phone number %s", (phone) => {
+    expect(removePhones(`Call ${phone} now`)).not.toMatch(/\d{3}/);
+  });
+});
