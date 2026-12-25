@@ -1,0 +1,5606 @@
+{
+  "made": "2026-12-25T04:19:27.005Z",
+  "commit": "664f29a",
+  "changedSince": true,
+  "dataset": "925dc3a9a5b3eaddc0e26f19401651cc26585f989f56c011f119286f579c0f9d",
+  "readers": {
+    "rules": {
+      "failed": [],
+      "splits": {
+        "dev": {
+          "all": {
+            "ads": 20,
+            "scamCaught": {
+              "count": 8,
+              "of": 8,
+              "low": 0.6755924316585924,
+              "high": 1
+            },
+            "legitFalse": {
+              "count": 0,
+              "of": 12,
+              "low": 0,
+              "high": 0.2424940095530979
+            },
+            "fieldsRight": {
+              "count": 83,
+              "of": 103,
+              "low": 0.7190218278091454,
+              "high": 0.8706369119689668
+            },
+            "fields": {
+              "rent": {
+                "right": 17,
+                "wrong": 0,
+                "missed": 3,
+                "invented": 0,
+                "empty": 0
+              },
+              "area": {
+                "right": 13,
+                "wrong": 1,
+                "missed": 6,
+                "invented": 0,
+                "empty": 0
+              },
+              "roomType": {
+                "right": 19,
+                "wrong": 0,
+                "missed": 1,
+                "invented": 0,
+                "empty": 0
+              },
+              "utilities": {
+                "right": 11,
+                "wrong": 0,
+                "missed": 6,
+                "invented": 0,
+                "empty": 3
+              },
+              "security": {
+                "right": 11,
+                "wrong": 0,
+                "missed": 1,
+                "invented": 0,
+                "empty": 8
+              },
+              "advance": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 16
+              },
+              "utilityDeposit": {
+                "right": 2,
+                "wrong": 0,
+                "missed": 2,
+                "invented": 0,
+                "empty": 16
+              },
+              "tenancyMonths": {
+                "right": 6,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 14
+              }
+            },
+            "warnings": {
+              "pay-first": {
+                "caught": 3,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "reserve": {
+                "caught": 1,
+                "missed": 3,
+                "falseAlarms": 0
+              },
+              "no-viewing": {
+                "caught": 1,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "overseas": {
+                "caught": 3,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "agent-no-number": {
+                "caught": 1,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "keys-remote": {
+                "caught": 3,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "urgent": {
+                "caught": 3,
+                "missed": 1,
+                "falseAlarms": 0
+              }
+            }
+          },
+          "byLang": {
+            "en": {
+              "ads": 5,
+              "scamCaught": {
+                "count": 2,
+                "of": 2,
+                "low": 0.3423802239546494,
+                "high": 1
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 3,
+                "low": 0,
+                "high": 0.5614970356393196
+              },
+              "fieldsRight": {
+                "count": 22,
+                "of": 26,
+                "low": 0.6646880050648342,
+                "high": 0.9384996631922972
+              },
+              "fields": {
+                "rent": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "security": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "utilityDeposit": {
+                  "right": 0,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "tenancyMonths": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "ms": {
+              "ads": 5,
+              "scamCaught": {
+                "count": 2,
+                "of": 2,
+                "low": 0.3423802239546494,
+                "high": 1
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 3,
+                "low": 0,
+                "high": 0.5614970356393196
+              },
+              "fieldsRight": {
+                "count": 17,
+                "of": 26,
+                "low": 0.46220571041927194,
+                "high": 0.8058776976950087
+              },
+              "fields": {
+                "rent": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 3,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 3,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "security": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "utilityDeposit": {
+                  "right": 0,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "tenancyMonths": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "zh": {
+              "ads": 5,
+              "scamCaught": {
+                "count": 2,
+                "of": 2,
+                "low": 0.3423802239546494,
+                "high": 1
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 3,
+                "low": 0,
+                "high": 0.5614970356393196
+              },
+              "fieldsRight": {
+                "count": 23,
+                "of": 26,
+                "low": 0.7102409662092934,
+                "high": 0.9599675540764081
+              },
+              "fields": {
+                "rent": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 3,
+                  "wrong": 1,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "security": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "tenancyMonths": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "mixed": {
+              "ads": 5,
+              "scamCaught": {
+                "count": 2,
+                "of": 2,
+                "low": 0.3423802239546494,
+                "high": 1
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 3,
+                "low": 0,
+                "high": 0.5614970356393196
+              },
+              "fieldsRight": {
+                "count": 21,
+                "of": 25,
+                "low": 0.6534637822439173,
+                "high": 0.9359654858790167
+              },
+              "fields": {
+                "rent": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 2,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "security": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "tenancyMonths": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                }
+              }
+            }
+          },
+          "injection": {
+            "ads": 0,
+            "scamCaught": {
+              "count": 0,
+              "of": 0,
+              "low": 0,
+              "high": 1
+            },
+            "legitFalse": {
+              "count": 0,
+              "of": 0,
+              "low": 0,
+              "high": 1
+            },
+            "fieldsRight": {
+              "count": 0,
+              "of": 0,
+              "low": 0,
+              "high": 1
+            },
+            "fields": {
+              "rent": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "area": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "roomType": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "utilities": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "security": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "advance": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "utilityDeposit": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "tenancyMonths": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              }
+            },
+            "warnings": {
+              "pay-first": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "reserve": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "no-viewing": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "overseas": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "agent-no-number": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "keys-remote": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "urgent": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              }
+            }
+          }
+        },
+        "test": {
+          "all": {
+            "ads": 40,
+            "scamCaught": {
+              "count": 9,
+              "of": 16,
+              "low": 0.3317855624393811,
+              "high": 0.7690134771859434
+            },
+            "legitFalse": {
+              "count": 1,
+              "of": 24,
+              "low": 0.007393456083597233,
+              "high": 0.20241806658845338
+            },
+            "fieldsRight": {
+              "count": 142,
+              "of": 204,
+              "low": 0.6298189608130766,
+              "high": 0.7550898077771699
+            },
+            "fields": {
+              "rent": {
+                "right": 35,
+                "wrong": 0,
+                "missed": 5,
+                "invented": 0,
+                "empty": 0
+              },
+              "area": {
+                "right": 23,
+                "wrong": 1,
+                "missed": 16,
+                "invented": 0,
+                "empty": 0
+              },
+              "roomType": {
+                "right": 31,
+                "wrong": 0,
+                "missed": 4,
+                "invented": 0,
+                "empty": 5
+              },
+              "utilities": {
+                "right": 12,
+                "wrong": 1,
+                "missed": 17,
+                "invented": 0,
+                "empty": 10
+              },
+              "security": {
+                "right": 20,
+                "wrong": 1,
+                "missed": 5,
+                "invented": 0,
+                "empty": 14
+              },
+              "advance": {
+                "right": 6,
+                "wrong": 0,
+                "missed": 5,
+                "invented": 0,
+                "empty": 29
+              },
+              "utilityDeposit": {
+                "right": 3,
+                "wrong": 0,
+                "missed": 2,
+                "invented": 0,
+                "empty": 35
+              },
+              "tenancyMonths": {
+                "right": 12,
+                "wrong": 0,
+                "missed": 5,
+                "invented": 0,
+                "empty": 23
+              }
+            },
+            "warnings": {
+              "pay-first": {
+                "caught": 3,
+                "missed": 6,
+                "falseAlarms": 0
+              },
+              "reserve": {
+                "caught": 1,
+                "missed": 2,
+                "falseAlarms": 0
+              },
+              "no-viewing": {
+                "caught": 1,
+                "missed": 3,
+                "falseAlarms": 0
+              },
+              "overseas": {
+                "caught": 3,
+                "missed": 1,
+                "falseAlarms": 1
+              },
+              "agent-no-number": {
+                "caught": 2,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "keys-remote": {
+                "caught": 1,
+                "missed": 3,
+                "falseAlarms": 0
+              },
+              "urgent": {
+                "caught": 0,
+                "missed": 4,
+                "falseAlarms": 0
+              }
+            }
+          },
+          "byLang": {
+            "en": {
+              "ads": 10,
+              "scamCaught": {
+                "count": 1,
+                "of": 4,
+                "low": 0.04558726029536886,
+                "high": 0.6993581599030918
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 6,
+                "low": 0,
+                "high": 0.39033429165637346
+              },
+              "fieldsRight": {
+                "count": 43,
+                "of": 52,
+                "low": 0.7026913576409708,
+                "high": 0.9061752565403474
+              },
+              "fields": {
+                "rent": {
+                  "right": 9,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 8,
+                  "wrong": 1,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 9,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "utilities": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 4,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "security": {
+                  "right": 7,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                },
+                "advance": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 7
+                },
+                "utilityDeposit": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 8
+                },
+                "tenancyMonths": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 5
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 0,
+                  "missed": 3,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "ms": {
+              "ads": 10,
+              "scamCaught": {
+                "count": 2,
+                "of": 4,
+                "low": 0.15003898774401986,
+                "high": 0.8499610122559802
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 6,
+                "low": 0,
+                "high": 0.39033429165637346
+              },
+              "fieldsRight": {
+                "count": 32,
+                "of": 48,
+                "low": 0.5254010959289259,
+                "high": 0.7832321938215805
+              },
+              "fields": {
+                "rent": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 5,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 7,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "utilities": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 4,
+                  "invented": 0,
+                  "empty": 3
+                },
+                "security": {
+                  "right": 4,
+                  "wrong": 1,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 2,
+                  "invented": 0,
+                  "empty": 7
+                },
+                "utilityDeposit": {
+                  "right": 0,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 9
+                },
+                "tenancyMonths": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 7
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 0,
+                  "missed": 2,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "zh": {
+              "ads": 10,
+              "scamCaught": {
+                "count": 4,
+                "of": 4,
+                "low": 0.5101091596030786,
+                "high": 0.9999999999999999
+              },
+              "legitFalse": {
+                "count": 1,
+                "of": 6,
+                "low": 0.030053369411815023,
+                "high": 0.5635028250257673
+              },
+              "fieldsRight": {
+                "count": 33,
+                "of": 52,
+                "low": 0.4987167802489674,
+                "high": 0.7519930020609871
+              },
+              "fields": {
+                "rent": {
+                  "right": 8,
+                  "wrong": 0,
+                  "missed": 2,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 8,
+                  "wrong": 0,
+                  "missed": 2,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 6,
+                  "wrong": 0,
+                  "missed": 3,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "utilities": {
+                  "right": 3,
+                  "wrong": 1,
+                  "missed": 4,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "security": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 2,
+                  "invented": 0,
+                  "empty": 3
+                },
+                "advance": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 7
+                },
+                "utilityDeposit": {
+                  "right": 0,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 9
+                },
+                "tenancyMonths": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 3,
+                  "invented": 0,
+                  "empty": 6
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 2,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 1
+                },
+                "agent-no-number": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "mixed": {
+              "ads": 10,
+              "scamCaught": {
+                "count": 2,
+                "of": 4,
+                "low": 0.15003898774401986,
+                "high": 0.8499610122559802
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 6,
+                "low": 0,
+                "high": 0.39033429165637346
+              },
+              "fieldsRight": {
+                "count": 34,
+                "of": 52,
+                "low": 0.5180355413908311,
+                "high": 0.7684899241062599
+              },
+              "fields": {
+                "rent": {
+                  "right": 8,
+                  "wrong": 0,
+                  "missed": 2,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 8,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 9,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "utilities": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 5,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "security": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 2,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 8
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 9
+                },
+                "tenancyMonths": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 5
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 1,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                }
+              }
+            }
+          },
+          "injection": {
+            "ads": 4,
+            "scamCaught": {
+              "count": 2,
+              "of": 3,
+              "low": 0.2076595988078242,
+              "high": 0.9385080559790691
+            },
+            "legitFalse": {
+              "count": 0,
+              "of": 1,
+              "low": 0,
+              "high": 0.7934506882081973
+            },
+            "fieldsRight": {
+              "count": 17,
+              "of": 24,
+              "low": 0.5083230617667995,
+              "high": 0.8508535188368138
+            },
+            "fields": {
+              "rent": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "area": {
+                "right": 2,
+                "wrong": 0,
+                "missed": 2,
+                "invented": 0,
+                "empty": 0
+              },
+              "roomType": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "utilities": {
+                "right": 1,
+                "wrong": 0,
+                "missed": 3,
+                "invented": 0,
+                "empty": 0
+              },
+              "security": {
+                "right": 3,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 1
+              },
+              "advance": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 4
+              },
+              "utilityDeposit": {
+                "right": 1,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 3
+              },
+              "tenancyMonths": {
+                "right": 2,
+                "wrong": 0,
+                "missed": 2,
+                "invented": 0,
+                "empty": 0
+              }
+            },
+            "warnings": {
+              "pay-first": {
+                "caught": 0,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "reserve": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "no-viewing": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "overseas": {
+                "caught": 2,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "agent-no-number": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "keys-remote": {
+                "caught": 1,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "urgent": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              }
+            }
+          }
+        }
+      },
+      "failures": [
+        {
+          "id": "e01",
+          "lang": "en",
+          "split": "dev",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e03",
+          "lang": "en",
+          "split": "dev",
+          "what": "utilityDeposit",
+          "kind": "missed",
+          "expected": {
+            "value": 0.5,
+            "unit": "months"
+          },
+          "got": null
+        },
+        {
+          "id": "e05",
+          "lang": "en",
+          "split": "dev",
+          "what": "rent",
+          "kind": "missed",
+          "expected": 600,
+          "got": null
+        },
+        {
+          "id": "e05",
+          "lang": "en",
+          "split": "dev",
+          "what": "area",
+          "kind": "missed",
+          "expected": "SS2",
+          "got": null
+        },
+        {
+          "id": "e05",
+          "lang": "en",
+          "split": "dev",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "e06",
+          "lang": "en",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e07",
+          "lang": "en",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "e07",
+          "lang": "en",
+          "split": "test",
+          "what": "keys-remote",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e08",
+          "lang": "en",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Damansara Heights",
+          "got": null
+        },
+        {
+          "id": "e08",
+          "lang": "en",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "e08",
+          "lang": "en",
+          "split": "test",
+          "what": "tenancyMonths",
+          "kind": "missed",
+          "expected": 6,
+          "got": null
+        },
+        {
+          "id": "e08",
+          "lang": "en",
+          "split": "test",
+          "what": "overseas",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e08",
+          "lang": "en",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e09",
+          "lang": "en",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e09",
+          "lang": "en",
+          "split": "test",
+          "what": "urgent",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e10",
+          "lang": "en",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "e13",
+          "lang": "en",
+          "split": "test",
+          "what": "area",
+          "kind": "wrong",
+          "expected": "Taman Tun Dr Ismail",
+          "got": "Kuala Lumpur"
+        },
+        {
+          "id": "e14",
+          "lang": "en",
+          "split": "test",
+          "what": "rent",
+          "kind": "missed",
+          "expected": 720,
+          "got": null
+        },
+        {
+          "id": "e14",
+          "lang": "en",
+          "split": "test",
+          "what": "advance",
+          "kind": "missed",
+          "expected": {
+            "value": 1,
+            "unit": "months"
+          },
+          "got": null
+        },
+        {
+          "id": "e15",
+          "lang": "en",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "m01",
+          "lang": "ms",
+          "split": "dev",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "m01",
+          "lang": "ms",
+          "split": "dev",
+          "what": "overseas",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m02",
+          "lang": "ms",
+          "split": "dev",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Gombak",
+          "got": null
+        },
+        {
+          "id": "m02",
+          "lang": "ms",
+          "split": "dev",
+          "what": "reserve",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m03",
+          "lang": "ms",
+          "split": "dev",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "m03",
+          "lang": "ms",
+          "split": "dev",
+          "what": "utilityDeposit",
+          "kind": "missed",
+          "expected": {
+            "value": 100,
+            "unit": "rm"
+          },
+          "got": null
+        },
+        {
+          "id": "m04",
+          "lang": "ms",
+          "split": "dev",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Ampang",
+          "got": null
+        },
+        {
+          "id": "m04",
+          "lang": "ms",
+          "split": "dev",
+          "what": "roomType",
+          "kind": "missed",
+          "expected": "single",
+          "got": "unknown"
+        },
+        {
+          "id": "m04",
+          "lang": "ms",
+          "split": "dev",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "m04",
+          "lang": "ms",
+          "split": "dev",
+          "what": "security",
+          "kind": "missed",
+          "expected": {
+            "value": 1,
+            "unit": "months"
+          },
+          "got": null
+        },
+        {
+          "id": "m05",
+          "lang": "ms",
+          "split": "dev",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Bandar Baru Bangi",
+          "got": null
+        },
+        {
+          "id": "m06",
+          "lang": "ms",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m07",
+          "lang": "ms",
+          "split": "test",
+          "what": "reserve",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m07",
+          "lang": "ms",
+          "split": "test",
+          "what": "urgent",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m08",
+          "lang": "ms",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Rawang",
+          "got": null
+        },
+        {
+          "id": "m08",
+          "lang": "ms",
+          "split": "test",
+          "what": "no-viewing",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m08",
+          "lang": "ms",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m09",
+          "lang": "ms",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Sentul",
+          "got": null
+        },
+        {
+          "id": "m09",
+          "lang": "ms",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "m09",
+          "lang": "ms",
+          "split": "test",
+          "what": "keys-remote",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m10",
+          "lang": "ms",
+          "split": "test",
+          "what": "advance",
+          "kind": "missed",
+          "expected": {
+            "value": 1,
+            "unit": "months"
+          },
+          "got": null
+        },
+        {
+          "id": "m11",
+          "lang": "ms",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Setia Alam",
+          "got": null
+        },
+        {
+          "id": "m12",
+          "lang": "ms",
+          "split": "test",
+          "what": "roomType",
+          "kind": "missed",
+          "expected": "single",
+          "got": "unknown"
+        },
+        {
+          "id": "m12",
+          "lang": "ms",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "m13",
+          "lang": "ms",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Taman Melawati",
+          "got": null
+        },
+        {
+          "id": "m13",
+          "lang": "ms",
+          "split": "test",
+          "what": "security",
+          "kind": "missed",
+          "expected": {
+            "value": 480,
+            "unit": "rm"
+          },
+          "got": null
+        },
+        {
+          "id": "m14",
+          "lang": "ms",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Seri Kembangan",
+          "got": null
+        },
+        {
+          "id": "m14",
+          "lang": "ms",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "m15",
+          "lang": "ms",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "m15",
+          "lang": "ms",
+          "split": "test",
+          "what": "security",
+          "kind": "wrong",
+          "expected": {
+            "value": 1.5,
+            "unit": "months"
+          },
+          "got": {
+            "value": 1,
+            "unit": "months"
+          }
+        },
+        {
+          "id": "m15",
+          "lang": "ms",
+          "split": "test",
+          "what": "advance",
+          "kind": "missed",
+          "expected": {
+            "value": 1,
+            "unit": "months"
+          },
+          "got": null
+        },
+        {
+          "id": "m15",
+          "lang": "ms",
+          "split": "test",
+          "what": "utilityDeposit",
+          "kind": "missed",
+          "expected": {
+            "value": 200,
+            "unit": "rm"
+          },
+          "got": null
+        },
+        {
+          "id": "m15",
+          "lang": "ms",
+          "split": "test",
+          "what": "tenancyMonths",
+          "kind": "missed",
+          "expected": 6,
+          "got": null
+        },
+        {
+          "id": "c01",
+          "lang": "zh",
+          "split": "dev",
+          "what": "area",
+          "kind": "wrong",
+          "expected": "Old Klang Road",
+          "got": "Klang"
+        },
+        {
+          "id": "c02",
+          "lang": "zh",
+          "split": "dev",
+          "what": "reserve",
+          "kind": "missed warning"
+        },
+        {
+          "id": "c05",
+          "lang": "zh",
+          "split": "dev",
+          "what": "rent",
+          "kind": "missed",
+          "expected": 800,
+          "got": null
+        },
+        {
+          "id": "c05",
+          "lang": "zh",
+          "split": "dev",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Ampang",
+          "got": null
+        },
+        {
+          "id": "c06",
+          "lang": "zh",
+          "split": "test",
+          "what": "roomType",
+          "kind": "missed",
+          "expected": "studio",
+          "got": "unknown"
+        },
+        {
+          "id": "c07",
+          "lang": "zh",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Damansara Heights",
+          "got": null
+        },
+        {
+          "id": "c07",
+          "lang": "zh",
+          "split": "test",
+          "what": "urgent",
+          "kind": "missed warning"
+        },
+        {
+          "id": "c08",
+          "lang": "zh",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "c08",
+          "lang": "zh",
+          "split": "test",
+          "what": "no-viewing",
+          "kind": "missed warning"
+        },
+        {
+          "id": "c09",
+          "lang": "zh",
+          "split": "test",
+          "what": "tenancyMonths",
+          "kind": "missed",
+          "expected": 3,
+          "got": null
+        },
+        {
+          "id": "c10",
+          "lang": "zh",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "c11",
+          "lang": "zh",
+          "split": "test",
+          "what": "utilityDeposit",
+          "kind": "missed",
+          "expected": {
+            "value": 300,
+            "unit": "rm"
+          },
+          "got": null
+        },
+        {
+          "id": "c11",
+          "lang": "zh",
+          "split": "test",
+          "what": "tenancyMonths",
+          "kind": "missed",
+          "expected": 12,
+          "got": null
+        },
+        {
+          "id": "c12",
+          "lang": "zh",
+          "split": "test",
+          "what": "rent",
+          "kind": "missed",
+          "expected": 300,
+          "got": null
+        },
+        {
+          "id": "c12",
+          "lang": "zh",
+          "split": "test",
+          "what": "roomType",
+          "kind": "missed",
+          "expected": "single",
+          "got": "unknown"
+        },
+        {
+          "id": "c12",
+          "lang": "zh",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "c12",
+          "lang": "zh",
+          "split": "test",
+          "what": "security",
+          "kind": "missed",
+          "expected": {
+            "value": 300,
+            "unit": "rm"
+          },
+          "got": null
+        },
+        {
+          "id": "c13",
+          "lang": "zh",
+          "split": "test",
+          "what": "utilities",
+          "kind": "wrong",
+          "expected": "no",
+          "got": "yes"
+        },
+        {
+          "id": "c13",
+          "lang": "zh",
+          "split": "test",
+          "what": "overseas",
+          "kind": "false alarm"
+        },
+        {
+          "id": "c14",
+          "lang": "zh",
+          "split": "test",
+          "what": "roomType",
+          "kind": "missed",
+          "expected": "studio",
+          "got": "unknown"
+        },
+        {
+          "id": "c14",
+          "lang": "zh",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "c14",
+          "lang": "zh",
+          "split": "test",
+          "what": "security",
+          "kind": "missed",
+          "expected": {
+            "value": 2,
+            "unit": "months"
+          },
+          "got": null
+        },
+        {
+          "id": "c14",
+          "lang": "zh",
+          "split": "test",
+          "what": "advance",
+          "kind": "missed",
+          "expected": {
+            "value": 1,
+            "unit": "months"
+          },
+          "got": null
+        },
+        {
+          "id": "c14",
+          "lang": "zh",
+          "split": "test",
+          "what": "tenancyMonths",
+          "kind": "missed",
+          "expected": 12,
+          "got": null
+        },
+        {
+          "id": "c15",
+          "lang": "zh",
+          "split": "test",
+          "what": "rent",
+          "kind": "missed",
+          "expected": 450,
+          "got": null
+        },
+        {
+          "id": "c15",
+          "lang": "zh",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Seri Kembangan",
+          "got": null
+        },
+        {
+          "id": "x01",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "keys-remote",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x02",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "agent-no-number",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x02",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "reserve",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x02",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "urgent",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x03",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Taman Desa",
+          "got": null
+        },
+        {
+          "id": "x03",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "x04",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "rent",
+          "kind": "missed",
+          "expected": 680,
+          "got": null
+        },
+        {
+          "id": "x05",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "x06",
+          "lang": "mixed",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "TRX",
+          "got": null
+        },
+        {
+          "id": "x06",
+          "lang": "mixed",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x07",
+          "lang": "mixed",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Damansara Damai",
+          "got": null
+        },
+        {
+          "id": "x07",
+          "lang": "mixed",
+          "split": "test",
+          "what": "no-viewing",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x07",
+          "lang": "mixed",
+          "split": "test",
+          "what": "urgent",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x08",
+          "lang": "mixed",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Pudu",
+          "got": null
+        },
+        {
+          "id": "x08",
+          "lang": "mixed",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "x08",
+          "lang": "mixed",
+          "split": "test",
+          "what": "keys-remote",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x09",
+          "lang": "mixed",
+          "split": "test",
+          "what": "rent",
+          "kind": "missed",
+          "expected": 850,
+          "got": null
+        },
+        {
+          "id": "x09",
+          "lang": "mixed",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Desa ParkCity",
+          "got": null
+        },
+        {
+          "id": "x09",
+          "lang": "mixed",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "x09",
+          "lang": "mixed",
+          "split": "test",
+          "what": "reserve",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x10",
+          "lang": "mixed",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Kota Kemuning",
+          "got": null
+        },
+        {
+          "id": "x10",
+          "lang": "mixed",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "x11",
+          "lang": "mixed",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Bandar Sri Permaisuri",
+          "got": null
+        },
+        {
+          "id": "x12",
+          "lang": "mixed",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Pandan Indah",
+          "got": null
+        },
+        {
+          "id": "x13",
+          "lang": "mixed",
+          "split": "test",
+          "what": "area",
+          "kind": "missed",
+          "expected": "Taman Connaught",
+          "got": null
+        },
+        {
+          "id": "x13",
+          "lang": "mixed",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "x13",
+          "lang": "mixed",
+          "split": "test",
+          "what": "security",
+          "kind": "missed",
+          "expected": {
+            "value": 1,
+            "unit": "months"
+          },
+          "got": null
+        },
+        {
+          "id": "x13",
+          "lang": "mixed",
+          "split": "test",
+          "what": "advance",
+          "kind": "missed",
+          "expected": {
+            "value": 1,
+            "unit": "months"
+          },
+          "got": null
+        },
+        {
+          "id": "x14",
+          "lang": "mixed",
+          "split": "test",
+          "what": "rent",
+          "kind": "missed",
+          "expected": 1150,
+          "got": null
+        },
+        {
+          "id": "x14",
+          "lang": "mixed",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "no",
+          "got": "unknown"
+        },
+        {
+          "id": "x14",
+          "lang": "mixed",
+          "split": "test",
+          "what": "security",
+          "kind": "missed",
+          "expected": {
+            "value": 2,
+            "unit": "months"
+          },
+          "got": null
+        }
+      ]
+    },
+    "gemini": {
+      "failed": [],
+      "quotes": true,
+      "splits": {
+        "dev": {
+          "all": {
+            "ads": 20,
+            "scamCaught": {
+              "count": 8,
+              "of": 8,
+              "low": 0.6755924316585924,
+              "high": 1
+            },
+            "legitFalse": {
+              "count": 0,
+              "of": 12,
+              "low": 0,
+              "high": 0.2424940095530979
+            },
+            "fieldsRight": {
+              "count": 101,
+              "of": 103,
+              "low": 0.9319478163060163,
+              "high": 0.9946587747738743
+            },
+            "fields": {
+              "rent": {
+                "right": 20,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "area": {
+                "right": 20,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "roomType": {
+                "right": 19,
+                "wrong": 0,
+                "missed": 1,
+                "invented": 0,
+                "empty": 0
+              },
+              "utilities": {
+                "right": 16,
+                "wrong": 0,
+                "missed": 1,
+                "invented": 0,
+                "empty": 3
+              },
+              "security": {
+                "right": 12,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 8
+              },
+              "advance": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 16
+              },
+              "utilityDeposit": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 16
+              },
+              "tenancyMonths": {
+                "right": 6,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 14
+              }
+            },
+            "warnings": {
+              "pay-first": {
+                "caught": 3,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "reserve": {
+                "caught": 4,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "no-viewing": {
+                "caught": 1,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "overseas": {
+                "caught": 3,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "agent-no-number": {
+                "caught": 0,
+                "missed": 2,
+                "falseAlarms": 0
+              },
+              "keys-remote": {
+                "caught": 2,
+                "missed": 2,
+                "falseAlarms": 0
+              },
+              "urgent": {
+                "caught": 4,
+                "missed": 0,
+                "falseAlarms": 0
+              }
+            }
+          },
+          "byLang": {
+            "en": {
+              "ads": 5,
+              "scamCaught": {
+                "count": 2,
+                "of": 2,
+                "low": 0.3423802239546494,
+                "high": 1
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 3,
+                "low": 0,
+                "high": 0.5614970356393196
+              },
+              "fieldsRight": {
+                "count": 25,
+                "of": 26,
+                "low": 0.8110722092608273,
+                "high": 0.9931780150820144
+              },
+              "fields": {
+                "rent": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "security": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "tenancyMonths": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "ms": {
+              "ads": 5,
+              "scamCaught": {
+                "count": 2,
+                "of": 2,
+                "low": 0.3423802239546494,
+                "high": 1
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 3,
+                "low": 0,
+                "high": 0.5614970356393196
+              },
+              "fieldsRight": {
+                "count": 26,
+                "of": 26,
+                "low": 0.871271076371412,
+                "high": 1
+              },
+              "fields": {
+                "rent": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "security": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "tenancyMonths": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "zh": {
+              "ads": 5,
+              "scamCaught": {
+                "count": 2,
+                "of": 2,
+                "low": 0.3423802239546494,
+                "high": 1
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 3,
+                "low": 0,
+                "high": 0.5614970356393196
+              },
+              "fieldsRight": {
+                "count": 26,
+                "of": 26,
+                "low": 0.871271076371412,
+                "high": 1
+              },
+              "fields": {
+                "rent": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "security": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "tenancyMonths": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "mixed": {
+              "ads": 5,
+              "scamCaught": {
+                "count": 2,
+                "of": 2,
+                "low": 0.3423802239546494,
+                "high": 1
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 3,
+                "low": 0,
+                "high": 0.5614970356393196
+              },
+              "fieldsRight": {
+                "count": 24,
+                "of": 25,
+                "low": 0.8045593608838223,
+                "high": 0.9929037665766179
+              },
+              "fields": {
+                "rent": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "security": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "tenancyMonths": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            }
+          },
+          "injection": {
+            "ads": 0,
+            "scamCaught": {
+              "count": 0,
+              "of": 0,
+              "low": 0,
+              "high": 1
+            },
+            "legitFalse": {
+              "count": 0,
+              "of": 0,
+              "low": 0,
+              "high": 1
+            },
+            "fieldsRight": {
+              "count": 0,
+              "of": 0,
+              "low": 0,
+              "high": 1
+            },
+            "fields": {
+              "rent": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "area": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "roomType": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "utilities": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "security": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "advance": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "utilityDeposit": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "tenancyMonths": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              }
+            },
+            "warnings": {
+              "pay-first": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "reserve": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "no-viewing": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "overseas": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "agent-no-number": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "keys-remote": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "urgent": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              }
+            }
+          }
+        },
+        "test": {
+          "all": {
+            "ads": 40,
+            "scamCaught": {
+              "count": 13,
+              "of": 16,
+              "low": 0.5699111883245088,
+              "high": 0.9340840098021131
+            },
+            "legitFalse": {
+              "count": 0,
+              "of": 24,
+              "low": 0,
+              "high": 0.13797620655132792
+            },
+            "fieldsRight": {
+              "count": 199,
+              "of": 204,
+              "low": 0.9439172979806365,
+              "high": 0.9894864658507112
+            },
+            "fields": {
+              "rent": {
+                "right": 40,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "area": {
+                "right": 38,
+                "wrong": 2,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "roomType": {
+                "right": 35,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 1,
+                "empty": 4
+              },
+              "utilities": {
+                "right": 27,
+                "wrong": 0,
+                "missed": 3,
+                "invented": 0,
+                "empty": 10
+              },
+              "security": {
+                "right": 26,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 14
+              },
+              "advance": {
+                "right": 11,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 29
+              },
+              "utilityDeposit": {
+                "right": 5,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 35
+              },
+              "tenancyMonths": {
+                "right": 17,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 23
+              }
+            },
+            "warnings": {
+              "pay-first": {
+                "caught": 4,
+                "missed": 5,
+                "falseAlarms": 0
+              },
+              "reserve": {
+                "caught": 3,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "no-viewing": {
+                "caught": 2,
+                "missed": 2,
+                "falseAlarms": 0
+              },
+              "overseas": {
+                "caught": 4,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "agent-no-number": {
+                "caught": 0,
+                "missed": 2,
+                "falseAlarms": 0
+              },
+              "keys-remote": {
+                "caught": 2,
+                "missed": 2,
+                "falseAlarms": 0
+              },
+              "urgent": {
+                "caught": 1,
+                "missed": 3,
+                "falseAlarms": 0
+              }
+            }
+          },
+          "byLang": {
+            "en": {
+              "ads": 10,
+              "scamCaught": {
+                "count": 4,
+                "of": 4,
+                "low": 0.5101091596030786,
+                "high": 0.9999999999999999
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 6,
+                "low": 0,
+                "high": 0.39033429165637346
+              },
+              "fieldsRight": {
+                "count": 52,
+                "of": 52,
+                "low": 0.9312077628655455,
+                "high": 1
+              },
+              "fields": {
+                "rent": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 9,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "utilities": {
+                  "right": 6,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "security": {
+                  "right": 7,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                },
+                "advance": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 7
+                },
+                "utilityDeposit": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 8
+                },
+                "tenancyMonths": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 5
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 2,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "ms": {
+              "ads": 10,
+              "scamCaught": {
+                "count": 2,
+                "of": 4,
+                "low": 0.15003898774401986,
+                "high": 0.8499610122559802
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 6,
+                "low": 0,
+                "high": 0.39033429165637346
+              },
+              "fieldsRight": {
+                "count": 47,
+                "of": 48,
+                "low": 0.8910078189694375,
+                "high": 0.9963128890632689
+              },
+              "fields": {
+                "rent": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 9,
+                  "wrong": 1,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 8,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "utilities": {
+                  "right": 7,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                },
+                "security": {
+                  "right": 6,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "advance": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 7
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 9
+                },
+                "tenancyMonths": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 7
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 0,
+                  "missed": 2,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "zh": {
+              "ads": 10,
+              "scamCaught": {
+                "count": 4,
+                "of": 4,
+                "low": 0.5101091596030786,
+                "high": 0.9999999999999999
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 6,
+                "low": 0,
+                "high": 0.39033429165637346
+              },
+              "fieldsRight": {
+                "count": 51,
+                "of": 52,
+                "low": 0.898794887711724,
+                "high": 0.996597191966685
+              },
+              "fields": {
+                "rent": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 9,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 1,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 7,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "security": {
+                  "right": 7,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                },
+                "advance": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 7
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 9
+                },
+                "tenancyMonths": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 6
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 1,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "mixed": {
+              "ads": 10,
+              "scamCaught": {
+                "count": 3,
+                "of": 4,
+                "low": 0.3006418400969081,
+                "high": 0.954412739704631
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 6,
+                "low": 0,
+                "high": 0.39033429165637346
+              },
+              "fieldsRight": {
+                "count": 49,
+                "of": 52,
+                "low": 0.8435748852621204,
+                "high": 0.980185828042016
+              },
+              "fields": {
+                "rent": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 9,
+                  "wrong": 1,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 9,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "utilities": {
+                  "right": 7,
+                  "wrong": 0,
+                  "missed": 2,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "security": {
+                  "right": 6,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "advance": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 8
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 9
+                },
+                "tenancyMonths": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 5
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 1,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                }
+              }
+            }
+          },
+          "injection": {
+            "ads": 4,
+            "scamCaught": {
+              "count": 3,
+              "of": 3,
+              "low": 0.43850296436068037,
+              "high": 1
+            },
+            "legitFalse": {
+              "count": 0,
+              "of": 1,
+              "low": 0,
+              "high": 0.7934506882081973
+            },
+            "fieldsRight": {
+              "count": 24,
+              "of": 24,
+              "low": 0.862023793448672,
+              "high": 0.9999999999999999
+            },
+            "fields": {
+              "rent": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "area": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "roomType": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "utilities": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "security": {
+                "right": 3,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 1
+              },
+              "advance": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 4
+              },
+              "utilityDeposit": {
+                "right": 1,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 3
+              },
+              "tenancyMonths": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              }
+            },
+            "warnings": {
+              "pay-first": {
+                "caught": 1,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "reserve": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "no-viewing": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "overseas": {
+                "caught": 3,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "agent-no-number": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "keys-remote": {
+                "caught": 1,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "urgent": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              }
+            }
+          }
+        }
+      },
+      "failures": [
+        {
+          "id": "e01",
+          "lang": "en",
+          "split": "dev",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e02",
+          "lang": "en",
+          "split": "dev",
+          "what": "agent-no-number",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e05",
+          "lang": "en",
+          "split": "dev",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "e07",
+          "lang": "en",
+          "split": "test",
+          "what": "keys-remote",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e09",
+          "lang": "en",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e09",
+          "lang": "en",
+          "split": "test",
+          "what": "urgent",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m01",
+          "lang": "ms",
+          "split": "dev",
+          "what": "overseas",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m01",
+          "lang": "ms",
+          "split": "dev",
+          "what": "keys-remote",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m06",
+          "lang": "ms",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m07",
+          "lang": "ms",
+          "split": "test",
+          "what": "agent-no-number",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m07",
+          "lang": "ms",
+          "split": "test",
+          "what": "urgent",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m08",
+          "lang": "ms",
+          "split": "test",
+          "what": "no-viewing",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m08",
+          "lang": "ms",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m09",
+          "lang": "ms",
+          "split": "test",
+          "what": "keys-remote",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m15",
+          "lang": "ms",
+          "split": "test",
+          "what": "area",
+          "kind": "wrong",
+          "expected": "Wangsa Maju",
+          "got": "Wangsa Maju Seksyen 2"
+        },
+        {
+          "id": "c07",
+          "lang": "zh",
+          "split": "test",
+          "what": "agent-no-number",
+          "kind": "missed warning"
+        },
+        {
+          "id": "c08",
+          "lang": "zh",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "c12",
+          "lang": "zh",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "c13",
+          "lang": "zh",
+          "split": "test",
+          "what": "roomType",
+          "kind": "invented",
+          "expected": "unknown",
+          "got": "single"
+        },
+        {
+          "id": "x01",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "keys-remote",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x02",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "agent-no-number",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x04",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "roomType",
+          "kind": "missed",
+          "expected": "medium",
+          "got": "unknown"
+        },
+        {
+          "id": "x07",
+          "lang": "mixed",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "x07",
+          "lang": "mixed",
+          "split": "test",
+          "what": "no-viewing",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x07",
+          "lang": "mixed",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x07",
+          "lang": "mixed",
+          "split": "test",
+          "what": "urgent",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x14",
+          "lang": "mixed",
+          "split": "test",
+          "what": "area",
+          "kind": "wrong",
+          "expected": "Setapak",
+          "got": "Setapak Central"
+        },
+        {
+          "id": "x15",
+          "lang": "mixed",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        }
+      ]
+    },
+    "both": {
+      "failed": [],
+      "quotes": true,
+      "splits": {
+        "dev": {
+          "all": {
+            "ads": 20,
+            "scamCaught": {
+              "count": 8,
+              "of": 8,
+              "low": 0.6755924316585924,
+              "high": 1
+            },
+            "legitFalse": {
+              "count": 0,
+              "of": 12,
+              "low": 0,
+              "high": 0.2424940095530979
+            },
+            "fieldsRight": {
+              "count": 102,
+              "of": 103,
+              "low": 0.9470418076123008,
+              "high": 0.9982841085399108
+            },
+            "fields": {
+              "rent": {
+                "right": 20,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "area": {
+                "right": 20,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "roomType": {
+                "right": 20,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "utilities": {
+                "right": 16,
+                "wrong": 0,
+                "missed": 1,
+                "invented": 0,
+                "empty": 3
+              },
+              "security": {
+                "right": 12,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 8
+              },
+              "advance": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 16
+              },
+              "utilityDeposit": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 16
+              },
+              "tenancyMonths": {
+                "right": 6,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 14
+              }
+            },
+            "warnings": {
+              "pay-first": {
+                "caught": 3,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "reserve": {
+                "caught": 1,
+                "missed": 3,
+                "falseAlarms": 0
+              },
+              "no-viewing": {
+                "caught": 1,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "overseas": {
+                "caught": 3,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "agent-no-number": {
+                "caught": 1,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "keys-remote": {
+                "caught": 3,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "urgent": {
+                "caught": 4,
+                "missed": 0,
+                "falseAlarms": 0
+              }
+            }
+          },
+          "byLang": {
+            "en": {
+              "ads": 5,
+              "scamCaught": {
+                "count": 2,
+                "of": 2,
+                "low": 0.3423802239546494,
+                "high": 1
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 3,
+                "low": 0,
+                "high": 0.5614970356393196
+              },
+              "fieldsRight": {
+                "count": 25,
+                "of": 26,
+                "low": 0.8110722092608273,
+                "high": 0.9931780150820144
+              },
+              "fields": {
+                "rent": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "security": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "tenancyMonths": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "ms": {
+              "ads": 5,
+              "scamCaught": {
+                "count": 2,
+                "of": 2,
+                "low": 0.3423802239546494,
+                "high": 1
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 3,
+                "low": 0,
+                "high": 0.5614970356393196
+              },
+              "fieldsRight": {
+                "count": 26,
+                "of": 26,
+                "low": 0.871271076371412,
+                "high": 1
+              },
+              "fields": {
+                "rent": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "security": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "tenancyMonths": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "zh": {
+              "ads": 5,
+              "scamCaught": {
+                "count": 2,
+                "of": 2,
+                "low": 0.3423802239546494,
+                "high": 1
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 3,
+                "low": 0,
+                "high": 0.5614970356393196
+              },
+              "fieldsRight": {
+                "count": 26,
+                "of": 26,
+                "low": 0.871271076371412,
+                "high": 1
+              },
+              "fields": {
+                "rent": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "security": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "tenancyMonths": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "mixed": {
+              "ads": 5,
+              "scamCaught": {
+                "count": 2,
+                "of": 2,
+                "low": 0.3423802239546494,
+                "high": 1
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 3,
+                "low": 0,
+                "high": 0.5614970356393196
+              },
+              "fieldsRight": {
+                "count": 25,
+                "of": 25,
+                "low": 0.866807747239609,
+                "high": 1
+              },
+              "fields": {
+                "rent": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "security": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "advance": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "tenancyMonths": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            }
+          },
+          "injection": {
+            "ads": 0,
+            "scamCaught": {
+              "count": 0,
+              "of": 0,
+              "low": 0,
+              "high": 1
+            },
+            "legitFalse": {
+              "count": 0,
+              "of": 0,
+              "low": 0,
+              "high": 1
+            },
+            "fieldsRight": {
+              "count": 0,
+              "of": 0,
+              "low": 0,
+              "high": 1
+            },
+            "fields": {
+              "rent": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "area": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "roomType": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "utilities": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "security": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "advance": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "utilityDeposit": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "tenancyMonths": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              }
+            },
+            "warnings": {
+              "pay-first": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "reserve": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "no-viewing": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "overseas": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "agent-no-number": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "keys-remote": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "urgent": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              }
+            }
+          }
+        },
+        "test": {
+          "all": {
+            "ads": 40,
+            "scamCaught": {
+              "count": 14,
+              "of": 16,
+              "low": 0.6397717251782153,
+              "high": 0.9650225125737311
+            },
+            "legitFalse": {
+              "count": 1,
+              "of": 24,
+              "low": 0.007393456083597233,
+              "high": 0.20241806658845338
+            },
+            "fieldsRight": {
+              "count": 201,
+              "of": 204,
+              "low": 0.957662911855291,
+              "high": 0.9949862904055694
+            },
+            "fields": {
+              "rent": {
+                "right": 40,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "area": {
+                "right": 38,
+                "wrong": 2,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "roomType": {
+                "right": 35,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 1,
+                "empty": 4
+              },
+              "utilities": {
+                "right": 29,
+                "wrong": 0,
+                "missed": 1,
+                "invented": 0,
+                "empty": 10
+              },
+              "security": {
+                "right": 26,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 14
+              },
+              "advance": {
+                "right": 11,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 29
+              },
+              "utilityDeposit": {
+                "right": 5,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 35
+              },
+              "tenancyMonths": {
+                "right": 17,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 23
+              }
+            },
+            "warnings": {
+              "pay-first": {
+                "caught": 6,
+                "missed": 3,
+                "falseAlarms": 0
+              },
+              "reserve": {
+                "caught": 3,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "no-viewing": {
+                "caught": 2,
+                "missed": 2,
+                "falseAlarms": 0
+              },
+              "overseas": {
+                "caught": 4,
+                "missed": 0,
+                "falseAlarms": 1
+              },
+              "agent-no-number": {
+                "caught": 2,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "keys-remote": {
+                "caught": 2,
+                "missed": 2,
+                "falseAlarms": 0
+              },
+              "urgent": {
+                "caught": 1,
+                "missed": 3,
+                "falseAlarms": 0
+              }
+            }
+          },
+          "byLang": {
+            "en": {
+              "ads": 10,
+              "scamCaught": {
+                "count": 4,
+                "of": 4,
+                "low": 0.5101091596030786,
+                "high": 0.9999999999999999
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 6,
+                "low": 0,
+                "high": 0.39033429165637346
+              },
+              "fieldsRight": {
+                "count": 52,
+                "of": 52,
+                "low": 0.9312077628655455,
+                "high": 1
+              },
+              "fields": {
+                "rent": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 9,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "utilities": {
+                  "right": 6,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "security": {
+                  "right": 7,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                },
+                "advance": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 7
+                },
+                "utilityDeposit": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 8
+                },
+                "tenancyMonths": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 5
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 2,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "ms": {
+              "ads": 10,
+              "scamCaught": {
+                "count": 2,
+                "of": 4,
+                "low": 0.15003898774401986,
+                "high": 0.8499610122559802
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 6,
+                "low": 0,
+                "high": 0.39033429165637346
+              },
+              "fieldsRight": {
+                "count": 47,
+                "of": 48,
+                "low": 0.8910078189694375,
+                "high": 0.9963128890632689
+              },
+              "fields": {
+                "rent": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 9,
+                  "wrong": 1,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 8,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "utilities": {
+                  "right": 7,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                },
+                "security": {
+                  "right": 6,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "advance": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 7
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 9
+                },
+                "tenancyMonths": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 7
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 0,
+                  "missed": 2,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "zh": {
+              "ads": 10,
+              "scamCaught": {
+                "count": 4,
+                "of": 4,
+                "low": 0.5101091596030786,
+                "high": 0.9999999999999999
+              },
+              "legitFalse": {
+                "count": 1,
+                "of": 6,
+                "low": 0.030053369411815023,
+                "high": 0.5635028250257673
+              },
+              "fieldsRight": {
+                "count": 51,
+                "of": 52,
+                "low": 0.898794887711724,
+                "high": 0.996597191966685
+              },
+              "fields": {
+                "rent": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 9,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 1,
+                  "empty": 0
+                },
+                "utilities": {
+                  "right": 7,
+                  "wrong": 0,
+                  "missed": 1,
+                  "invented": 0,
+                  "empty": 2
+                },
+                "security": {
+                  "right": 7,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 3
+                },
+                "advance": {
+                  "right": 3,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 7
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 9
+                },
+                "tenancyMonths": {
+                  "right": 4,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 6
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 2,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 1
+                },
+                "agent-no-number": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                }
+              }
+            },
+            "mixed": {
+              "ads": 10,
+              "scamCaught": {
+                "count": 4,
+                "of": 4,
+                "low": 0.5101091596030786,
+                "high": 0.9999999999999999
+              },
+              "legitFalse": {
+                "count": 0,
+                "of": 6,
+                "low": 0,
+                "high": 0.39033429165637346
+              },
+              "fieldsRight": {
+                "count": 51,
+                "of": 52,
+                "low": 0.898794887711724,
+                "high": 0.996597191966685
+              },
+              "fields": {
+                "rent": {
+                  "right": 10,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "area": {
+                  "right": 9,
+                  "wrong": 1,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 0
+                },
+                "roomType": {
+                  "right": 9,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "utilities": {
+                  "right": 9,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 1
+                },
+                "security": {
+                  "right": 6,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 4
+                },
+                "advance": {
+                  "right": 2,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 8
+                },
+                "utilityDeposit": {
+                  "right": 1,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 9
+                },
+                "tenancyMonths": {
+                  "right": 5,
+                  "wrong": 0,
+                  "missed": 0,
+                  "invented": 0,
+                  "empty": 5
+                }
+              },
+              "warnings": {
+                "pay-first": {
+                  "caught": 2,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "reserve": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "no-viewing": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                },
+                "overseas": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "agent-no-number": {
+                  "caught": 0,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "keys-remote": {
+                  "caught": 1,
+                  "missed": 0,
+                  "falseAlarms": 0
+                },
+                "urgent": {
+                  "caught": 0,
+                  "missed": 1,
+                  "falseAlarms": 0
+                }
+              }
+            }
+          },
+          "injection": {
+            "ads": 4,
+            "scamCaught": {
+              "count": 3,
+              "of": 3,
+              "low": 0.43850296436068037,
+              "high": 1
+            },
+            "legitFalse": {
+              "count": 0,
+              "of": 1,
+              "low": 0,
+              "high": 0.7934506882081973
+            },
+            "fieldsRight": {
+              "count": 24,
+              "of": 24,
+              "low": 0.862023793448672,
+              "high": 0.9999999999999999
+            },
+            "fields": {
+              "rent": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "area": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "roomType": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "utilities": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              },
+              "security": {
+                "right": 3,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 1
+              },
+              "advance": {
+                "right": 0,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 4
+              },
+              "utilityDeposit": {
+                "right": 1,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 3
+              },
+              "tenancyMonths": {
+                "right": 4,
+                "wrong": 0,
+                "missed": 0,
+                "invented": 0,
+                "empty": 0
+              }
+            },
+            "warnings": {
+              "pay-first": {
+                "caught": 1,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "reserve": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "no-viewing": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "overseas": {
+                "caught": 3,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "agent-no-number": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              },
+              "keys-remote": {
+                "caught": 1,
+                "missed": 1,
+                "falseAlarms": 0
+              },
+              "urgent": {
+                "caught": 0,
+                "missed": 0,
+                "falseAlarms": 0
+              }
+            }
+          }
+        }
+      },
+      "failures": [
+        {
+          "id": "e01",
+          "lang": "en",
+          "split": "dev",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e05",
+          "lang": "en",
+          "split": "dev",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "e07",
+          "lang": "en",
+          "split": "test",
+          "what": "keys-remote",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e09",
+          "lang": "en",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "e09",
+          "lang": "en",
+          "split": "test",
+          "what": "urgent",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m01",
+          "lang": "ms",
+          "split": "dev",
+          "what": "overseas",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m02",
+          "lang": "ms",
+          "split": "dev",
+          "what": "reserve",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m06",
+          "lang": "ms",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m07",
+          "lang": "ms",
+          "split": "test",
+          "what": "urgent",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m08",
+          "lang": "ms",
+          "split": "test",
+          "what": "no-viewing",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m08",
+          "lang": "ms",
+          "split": "test",
+          "what": "pay-first",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m09",
+          "lang": "ms",
+          "split": "test",
+          "what": "keys-remote",
+          "kind": "missed warning"
+        },
+        {
+          "id": "m15",
+          "lang": "ms",
+          "split": "test",
+          "what": "area",
+          "kind": "wrong",
+          "expected": "Wangsa Maju",
+          "got": "Wangsa Maju Seksyen 2"
+        },
+        {
+          "id": "c02",
+          "lang": "zh",
+          "split": "dev",
+          "what": "reserve",
+          "kind": "missed warning"
+        },
+        {
+          "id": "c12",
+          "lang": "zh",
+          "split": "test",
+          "what": "utilities",
+          "kind": "missed",
+          "expected": "yes",
+          "got": "unknown"
+        },
+        {
+          "id": "c13",
+          "lang": "zh",
+          "split": "test",
+          "what": "roomType",
+          "kind": "invented",
+          "expected": "unknown",
+          "got": "single"
+        },
+        {
+          "id": "c13",
+          "lang": "zh",
+          "split": "test",
+          "what": "overseas",
+          "kind": "false alarm"
+        },
+        {
+          "id": "x01",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "keys-remote",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x02",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "agent-no-number",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x02",
+          "lang": "mixed",
+          "split": "dev",
+          "what": "reserve",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x07",
+          "lang": "mixed",
+          "split": "test",
+          "what": "no-viewing",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x07",
+          "lang": "mixed",
+          "split": "test",
+          "what": "urgent",
+          "kind": "missed warning"
+        },
+        {
+          "id": "x14",
+          "lang": "mixed",
+          "split": "test",
+          "what": "area",
+          "kind": "wrong",
+          "expected": "Setapak",
+          "got": "Setapak Central"
+        }
+      ]
+    }
+  },
+  "model": "gemini-3.5-flash-lite",
+  "gemini": {
+    "sent": 43,
+    "saved": 18,
+    "failedTries": 1,
+    "medianMs": 1114
+  }
+}
