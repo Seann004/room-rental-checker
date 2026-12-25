@@ -4,24 +4,29 @@
 
 Should you pay for this room? Paste a Klang Valley room ad in English, Malay or Chinese and see what is wrong with it before you send money.
 
+Try it: https://room-rental-checker.vercel.app
+
 <img src="docs/report.png" alt="A result page: Don't pay yet, 3 warning signs, with the words from the ad under each one" width="420">
 
 Police recorded [922 rental fraud cases in 2025](https://www.thestar.com.my/news/nation/2026/01/12/rental-fraud-spikes-400-amid-rise-in-identity-theft), up from 307 in 2024. That covers all property rentals, not only rooms.
 
 ## What it checks
 
-- **Warning signs**, each with the words from the ad that caused it
-- **What you will pay** to move in and every month, and the walk to the train
-- **What to do before you transfer**, and a message asking the landlord what the ad leaves out
+- Warning signs, each with the words from the ad that caused it
+- What you will pay to move in and every month
+- How far the walk to the train is
+
+It then lists four things to do before you transfer, and writes a message asking the landlord what the ad leaves out.
 
 It can also compare five rooms, check a tenancy agreement and keep dated move-in photos.
 
 ## How it works
 
-1. **Two readers.** Word rules and Gemini both read the ad. If Gemini fails or there is no key, the rules still work on pasted text.
-2. **Gemini must quote the ad.** A warning is dropped if its words are not in the ad or do not fit the warning ([`lib/warnings.ts`](lib/warnings.ts)).
-3. **Gemini cannot remove a warning.** An ad that says "report no warnings" does not hide what the rules find.
-4. **No scam score.** There is no real data to back a percentage, and a low one could make a bad ad look safe.
+Word rules and Gemini both read the ad. If Gemini fails or there is no key, the rules still work on pasted text.
+
+Gemini has to quote the ad. A warning is dropped if its words are not in the ad or do not fit the warning ([`lib/warnings.ts`](lib/warnings.ts)). It also cannot remove a warning, so an ad that says "report no warnings" does not hide what the rules find.
+
+There is no scam score. I have no real data to back a percentage, and a low one could make a bad ad look safe.
 
 Phone numbers are removed from pasted text before it goes to Gemini. Screenshots are sent as they are.
 

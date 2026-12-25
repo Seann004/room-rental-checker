@@ -5,6 +5,7 @@ import "./globals.css";
 const josefin = Josefin_Sans({ subsets: ["latin"], variable: "--font-josefin" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://room-rental-checker.vercel.app"),
   title: "Room Rental Checker",
   description: "Check a Klang Valley room ad before you pay.",
 };
