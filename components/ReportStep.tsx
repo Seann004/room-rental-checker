@@ -9,7 +9,7 @@ import type { Rule } from "@/lib/rules";
 import type { Details, Warning } from "@/lib/types";
 import { getVerdict } from "@/lib/verdict";
 import { PayChecks } from "./PayChecks";
-import type { WalkStatus } from "./Checker";
+import type { WalkStatus } from "./useWalks";
 import { MessageLandlord } from "./MessageLandlord";
 import { Title } from "./Title";
 

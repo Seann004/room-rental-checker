@@ -3,13 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import listings from "@/data/listings.json";
 import { getMentions } from "@/lib/mentions";
-import { findHints } from "@/lib/place";
 import { comparePrice } from "@/lib/price";
 import { clearRoom } from "@/lib/roomStore";
 import { getRules } from "@/lib/rules";
 import { loadRooms, MAX_ROOMS, newKey, readShare, ROOMS_KEY, saveRooms } from "@/lib/shortlist";
 import type { Point } from "@/lib/stations";
-import type { Details, Listing, Quote, Walk } from "@/lib/types";
+import type { Details, Listing, Quote } from "@/lib/types";
 import { findWarnings } from "@/lib/warnings";
 import { AdStep, type Screenshot } from "./AdStep";
 import { CompareStep } from "./CompareStep";
@@ -17,12 +16,7 @@ import { DetailsStep } from "./DetailsStep";
 import { gsap, isStill, useGSAP } from "./motion";
 import { NextSteps, type Page } from "./NextSteps";
 import { ReportFooter, ReportStep } from "./ReportStep";
-
-export type WalkStatus =
-  | { state: "none" }
-  | { state: "loading" }
-  | { state: "done"; walk: Walk }
-  | { state: "error"; message: string; retry: boolean; far?: boolean; pathless?: boolean; start?: Point };
+import { useWalks, type WalkStatus } from "./useWalks";
 
 const NETWORK_ERROR = "Could not finish the check. Try again.";
 
@@ -47,14 +41,9 @@ const EMPTY: Draft = { key: null, text: "", screenshot: null, adText: "", quotes
 
 export const roomName = (index: number) => `Room ${"ABCDE"[index]}`;
 
-const walkKey = (area: string | null, adText: string, pin: Point | null) => {
-  const { link, stations } = findHints(adText);
-  return [area ?? "", link ?? "", pin ? `${pin.lat},${pin.lon}` : "", ...stations].join("\n").toLowerCase();
-};
-
-export function getRoomChecks({ adText, quotes, details, pin }: Room) {
+export function getRoomChecks({ adText, quotes, details }: Room) {
   const price = comparePrice(details, listings as Listing[]);
-  return { price, warnings: findWarnings(adText, details, price, quotes), mentions: getMentions(adText), rules: getRules(adText), hints: { ...findHints(adText), pin } };
+  return { warnings: findWarnings(adText, details, price, quotes), mentions: getMentions(adText), rules: getRules(adText) };
 }
 
 export function Checker({ aiReading }: { aiReading: boolean }) {
@@ -69,13 +58,15 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
   const [loaded, setLoaded] = useState(false);
   const lastId = useRef(0);
   const readRequest = useRef(0);
-  const walks = useRef(new Map<string, WalkStatus>());
   const lastStep = useRef(step);
   const drawnStep = useRef(step);
   const sheet = useRef<HTMLElement>(null);
   const reportScroll = useRef<{ top: number; page: Page } | null>(null);
   const sharedText = useRef<string | null>(null);
   const comparing = rooms.length > 1;
+  const { findWalk, remember } = useWalks((id, walk) =>
+    setRooms((current) => current.map((room) => (room.id === id ? { ...room, walk } : room))),
+  );
 
   function setStep(next: Step) {
     setView("report");
@@ -122,7 +113,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
       saved = loadRooms(localStorage.getItem(ROOMS_KEY));
     } catch {}
     const restored = saved.map(({ key, adText, quotes, details, walk, pin, ticks }): Room => {
-      if (walk) walks.current.set(walkKey(details.area, adText, pin), { state: "done", walk });
+      if (walk) remember({ details, adText, pin }, walk);
       return {
         ...EMPTY,
         key,
@@ -155,6 +146,8 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     restored.forEach((room) => {
       if (room.walk.state !== "done") findWalk(room);
     });
+    // Saved rooms load once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -216,34 +209,6 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     if (id !== readRequest.current) return;
     setError(problem);
     setReading(false);
-  }
-
-  async function findWalk({ id, details, adText, pin }: Pick<Room, "id" | "details" | "adText" | "pin">) {
-    const area = details.area;
-    const save = (walk: WalkStatus) =>
-      setRooms((current) => current.map((room) => (room.id === id ? { ...room, walk } : room)));
-    const { link, stations } = findHints(adText);
-    if (!area && !link && !pin) return save({ state: "none" });
-    const key = walkKey(area, adText, pin);
-    const known = walks.current.get(key);
-    if (known) return save(known);
-    save({ state: "loading" });
-    try {
-      const response = await fetch("/api/walk", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ area: area ?? "", link, stations, pin }),
-      });
-      const body = await response.json();
-      const retry = response.status >= 500 && body.error?.code !== "no_key";
-      const walk: WalkStatus = response.ok
-        ? { state: "done", walk: body }
-        : { state: "error", message: body.error.message, retry, far: body.error.code === "no_station", pathless: body.error.code === "no_path", start: body.error.start };
-      if (!retry) walks.current.set(key, walk);
-      save(walk);
-    } catch {
-      save({ state: "error", message: "Walking time is unavailable.", retry: true });
-    }
   }
 
   function checkRoom(details: Details, source = draft) {
