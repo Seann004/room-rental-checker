@@ -31,7 +31,3 @@ SOFTWARE.
 ## Josefin Sans font
 
 Josefin Sans by Santiago Orozco (The Josefin Sans Project Authors) is loaded with `next/font/google`, which downloads it at build time and serves it from this app. It is under the SIL Open Font License 1.1. The full licence is in `app/fonts/OFL.txt`.
-
-## GSAP
-
-`gsap` 3.15.1 and `@gsap/react` 2.1.2, Copyright GreenSock. All rights reserved. They are installed from npm under GreenSock's standard "no charge" licence: https://gsap.com/standard-license. This is free for commercial sites but is not an open source licence.

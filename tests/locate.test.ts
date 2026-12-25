@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { locate, matchStation, pointFromLink, readPlace } from "@/lib/locate";
 import { findHints } from "@/lib/place";
 
-const where = (area: string, link = "", stations: string[] = []) => ({ area, link, stations, pin: null });
+const where = (area: string, link = "", stations: string[] = []) => ({ area, link, stations });
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
 afterEach(() => fetchMock.mockReset());
@@ -14,7 +14,6 @@ describe("findHints", () => {
     ).toEqual({
       link: "https://maps.app.goo.gl/AbC123",
       stations: ["Taman Connaught and LRT Cheras", "Cheras"],
-      pin: null,
     });
   });
 
@@ -31,7 +30,6 @@ describe("findHints", () => {
     expect(findHints("Room in Bangsar, RM 800")).toEqual({
       link: null,
       stations: [],
-      pin: null,
     });
   });
 });
@@ -85,9 +83,8 @@ describe("readPlace", () => {
       area: "",
       link: "https://x",
       stations: ["A", "B", "C"],
-      pin: null,
     });
-    expect(readPlace(null)).toEqual({ area: "", link: "", stations: [], pin: null });
+    expect(readPlace(null)).toEqual({ area: "", link: "", stations: [] });
   });
 });
 
@@ -240,23 +237,5 @@ describe("locate with a named station", () => {
   it("uses the station when the area is not found", async () => {
     fetchMock.mockResolvedValueOnce(Response.json({ features: [] }));
     expect(await locate(where("Taman Connaught", "", ["Taman Connaught"]), "key")).toMatchObject({ precise: false });
-  });
-});
-
-describe("pins", () => {
-  it("reads a pin inside the Klang Valley only", () => {
-    expect(readPlace({ pin: { lat: 3.1, lon: 101.7 } }).pin).toEqual({ lat: 3.1, lon: 101.7 });
-    expect(readPlace({ pin: { lat: 5.4, lon: 100.3 } }).pin).toBeNull();
-    expect(readPlace({ pin: { lat: "3.1", lon: 101.7 } }).pin).toBeNull();
-    expect(readPlace({ pin: { lat: NaN, lon: 101.7 } }).pin).toBeNull();
-  });
-
-  it("puts a pin before everything else", async () => {
-    const place = await locate(
-      { ...where("Bangsar", "https://maps.app.goo.gl/x"), pin: { lat: 3.1, lon: 101.7 } },
-      "key",
-    );
-    expect(place).toEqual({ lat: 3.1, lon: 101.7, label: "your pin", precise: true });
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

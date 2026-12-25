@@ -1,7 +1,6 @@
 import { bandSource } from "@/data/bands";
 import { getMonthly } from "@/lib/compare";
 import { getCosts } from "@/lib/costs";
-import type { Mentions } from "@/lib/mentions";
 import { offersZeroDeposit } from "@/lib/parse";
 import { PAY_CHECKS } from "@/lib/payChecks";
 import { getMissing, getQuestions } from "@/lib/questions";
@@ -19,23 +18,11 @@ export const rm = (value: number) =>
 export const rentLine = ({ rent, area }: Details) =>
   `${rent ? `${rm(rent)} a month` : "Rent not stated"}${area ? ` in ${area}` : ""}`;
 
-function CostRow({
-  label,
-  value,
-  unknown = "Ask landlord",
-  className = "",
-}: {
-  label: React.ReactNode;
-  value: React.ReactNode;
-  unknown?: string;
-  className?: string;
-}) {
+function CostRow({ label, value, unknown = "Ask landlord" }: { label: string; value: number | null; unknown?: string }) {
   return (
-    <div className={`flex justify-between gap-4 py-2 ${className}`}>
+    <div className="flex flex-wrap justify-between gap-x-4 py-2">
       <dt>{label}</dt>
-      <dd className="text-right font-semibold tabular-nums">
-        {value === null ? unknown : typeof value === "number" ? rm(value) : value}
-      </dd>
+      <dd className="ml-auto text-right font-semibold tabular-nums">{value === null ? unknown : rm(value)}</dd>
     </div>
   );
 }
@@ -55,7 +42,6 @@ type Props = {
   adText: string;
   warnings: Warning[];
   walk: WalkStatus;
-  mentions: Mentions;
   rules: Rule[];
   roomKey: string;
   ticks: string[];
@@ -69,7 +55,6 @@ export function ReportStep({
   adText,
   warnings,
   walk,
-  mentions,
   rules,
   roomKey,
   ticks,
@@ -100,7 +85,7 @@ export function ReportStep({
     <>
       <div className="p-4 pt-6 sm:p-8 sm:pb-6">
         <Title>{getVerdict(warnings, PAY_CHECKS.length - ticks.length)}</Title>
-        <p className="mt-3 text-lg">
+        <p className="mt-3 text-lg break-words">
           {rentLine(details)}{" "}
           <button type="button" className="link ml-1 min-h-11" onClick={onEdit}>
             Edit
@@ -127,7 +112,7 @@ export function ReportStep({
         )}
         {missing.length > 0 && (
           <p className="mt-4">
-            <span className="font-semibold">The ad does not say:</span> {missing.join(", ")}
+            <span className="font-semibold">Not clear in the ad:</span> {missing.join(", ")}
           </p>
         )}
         {rules.length > 0 && (
@@ -144,9 +129,9 @@ export function ReportStep({
         <h2 className="text-2xl leading-7">What you will pay</h2>
         <dl className="mt-2 divide-y divide-edge">
           {rows.map(([label, value]) => (
-            <div key={label} className="flex min-h-11 items-center justify-between gap-4 py-2">
+            <div key={label} className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 py-2">
               <dt className="text-muted">{label}</dt>
-              <dd className="text-right font-bold tabular-nums">{value}</dd>
+              <dd className="ml-auto text-right font-bold tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>
@@ -173,7 +158,7 @@ export function ReportStep({
       <PayChecks roomKey={roomKey} ticks={ticks} onTicks={onTicks} onPhotos={onPhotos} />
       <section className="border-t border-edge px-4 py-5 sm:px-8">
         <h2 className="mb-3 text-2xl leading-7">Ask the landlord</h2>
-        <MessageLandlord adText={adText} questions={getQuestions(details, mentions, zeroDeposit)} />
+        <MessageLandlord adText={adText} questions={getQuestions(details, adText, zeroDeposit)} />
       </section>
     </>
   );
@@ -215,7 +200,7 @@ export function ReportFooter({ comparing, hasWalk, onAgreement, onCompare, onRes
             , {bandSource.date}. The warning for a very low rent uses the same source.
           </li>
           <li>KTM and the LRT Shah Alam Line are not covered.</li>
-          {hasWalk && <li>Walk: © openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors</li>}
+          {hasWalk && <li className="break-words">Walk: © openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors</li>}
         </ul>
       </details>
     </div>

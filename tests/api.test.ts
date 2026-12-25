@@ -230,7 +230,6 @@ describe("POST /api/walk", () => {
       .mockResolvedValueOnce(Response.json({ durations: [[7200, 7300, 7400, 7500]], distances: [[9000, 9100, 9200, 9300]] }));
     const result = await sendArea("KLCC", { stations: ["Pasar Seni"] });
     expect(result.body.error.message).toMatch(/KLCC is 0\.\d km away in a straight line\. The ad names Pasar Seni, \d\.\d km away\./);
-    expect(result.body.error.start).toEqual({ lat: expect.any(Number), lon: expect.any(Number) });
   });
 
   it("treats a walk over 45 min from a close station as no clear path", async () => {

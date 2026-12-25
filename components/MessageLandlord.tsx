@@ -53,7 +53,7 @@ export function MessageLandlord({ adText, questions }: { adText: string; questio
         <span className="tabular-nums">{phone ? `WhatsApp ${showPhone(phone)}` : "Send on WhatsApp"}</span>
       </a>
       <fieldset className="flex gap-1.5">
-        <legend className="sr-only">Message language</legend>
+        <legend className="mb-1 text-sm text-muted">Message language</legend>
         {LANGS.map(([value, label]) => (
           <label
             key={value}

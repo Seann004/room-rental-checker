@@ -150,11 +150,12 @@ function Choices<T extends string>({
 type Props = {
   details: Details;
   adText: string;
+  saved: boolean;
   onBack: (details: Details) => void;
   onCheck: (details: Details) => void;
 };
 
-export function DetailsStep({ details, adText, onBack, onCheck }: Props) {
+export function DetailsStep({ details, adText, saved, onBack, onCheck }: Props) {
   const [form, setForm] = useState<Form>({
     rent: show(details.rent),
     area: details.area ?? "",
@@ -325,8 +326,8 @@ export function DetailsStep({ details, adText, onBack, onCheck }: Props) {
                 )
               }
             >
-              <div className="flex gap-2">
-                <div className="min-w-0 flex-1">{numberInput(name)}</div>
+              <div className="flex flex-wrap gap-2">
+                <div className="min-w-20 flex-1">{numberInput(name)}</div>
                 <Choices<Unit>
                   compact
                   name={`${name}-unit`}
@@ -352,7 +353,7 @@ export function DetailsStep({ details, adText, onBack, onCheck }: Props) {
           Show result
         </button>
         <button type="button" className="secondary press" onClick={() => onBack(getDetails())}>
-          Back to ad
+          {saved ? "Cancel" : "Back to ad"}
         </button>
       </div>
     </form>

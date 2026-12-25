@@ -16,36 +16,7 @@ export type Details = {
   claimedWalkMin: number | null;
 };
 
-export type Listing = {
-  area: string;
-  roomType: RoomType;
-  rent: number;
-  seenOn: string;
-  source: string;
-};
-
-export type PriceResult =
-  | {
-      kind: "listings";
-      median: number;
-      low: number;
-      high: number;
-      count: number;
-      diff: number;
-      updated: string;
-    }
-  | {
-      kind: "guide";
-      low: number;
-      high: number;
-      position: "below" | "within" | "above";
-      source: string;
-      date: string;
-      note: string;
-      // Empty when the guide is for this room type and zone, otherwise what it covers instead.
-      basis: string;
-    }
-  | { kind: "none" };
+export type PriceResult = { kind: "guide"; low: number } | { kind: "none" };
 
 // Words in the ad that Gemini linked to a warning id.
 export type Quote = { id: string; phrase: string };
@@ -74,5 +45,4 @@ export type Walk = {
   named?: { station: string; line: string; minutes: number };
   // Only the area is known, so the room is placed at the station the ad names.
   unchecked?: boolean;
-  start?: { lat: number; lon: number };
 };

@@ -1,19 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import listings from "@/data/listings.json";
-import { getMentions } from "@/lib/mentions";
 import { comparePrice } from "@/lib/price";
 import { clearRoom } from "@/lib/roomStore";
 import { getRules } from "@/lib/rules";
 import { loadRooms, MAX_ROOMS, newKey, readShare, ROOMS_KEY, saveRooms } from "@/lib/shortlist";
-import type { Point } from "@/lib/stations";
-import type { Details, Listing, Quote } from "@/lib/types";
+import type { Details, Quote } from "@/lib/types";
 import { findWarnings } from "@/lib/warnings";
 import { AdStep, type Screenshot } from "./AdStep";
 import { CompareStep } from "./CompareStep";
 import { DetailsStep } from "./DetailsStep";
-import { gsap, isStill, useGSAP } from "./motion";
 import { NextSteps, type Page } from "./NextSteps";
 import { ReportFooter, ReportStep } from "./ReportStep";
 import { useWalks, type WalkStatus } from "./useWalks";
@@ -21,6 +17,8 @@ import { useWalks, type WalkStatus } from "./useWalks";
 const NETWORK_ERROR = "Could not finish the check. Try again.";
 
 type Step = "ad" | "details" | "report" | "compare";
+// One screen, kept in the browser history so Back works.
+type Place = { step: Step; key: string | null; page?: Page };
 type Draft = {
   // Set when editing a saved room, so the room keeps its key.
   key: string | null;
@@ -29,25 +27,26 @@ type Draft = {
   adText: string;
   quotes: Quote[];
   details: Details | null;
-  // Where the user says the room is, which beats anything read from the ad.
-  pin: Point | null;
   // Pay checks the user has ticked for this room.
   ticks: string[];
 };
 // key is stable for the life of a saved room. id changes on every check and guards walk replies.
 export type Room = Draft & { key: string; id: number; details: Details; walk: WalkStatus };
 
-const EMPTY: Draft = { key: null, text: "", screenshot: null, adText: "", quotes: [], details: null, pin: null, ticks: [] };
+const EMPTY: Draft = { key: null, text: "", screenshot: null, adText: "", quotes: [], details: null, ticks: [] };
 
 export const roomName = (index: number) => `Room ${"ABCDE"[index]}`;
 
 export function getRoomChecks({ adText, quotes, details }: Room) {
-  const price = comparePrice(details, listings as Listing[]);
-  return { warnings: findWarnings(adText, details, price, quotes), mentions: getMentions(adText), rules: getRules(adText) };
+  const price = comparePrice(details);
+  return { warnings: findWarnings(adText, details, price, quotes), rules: getRules(adText) };
 }
 
+const home = (rooms: { key: string }[]): Place =>
+  rooms.length > 1 ? { step: "compare", key: null } : rooms.length ? { step: "report", key: rooms[0].key } : { step: "ad", key: null };
+
 export function Checker({ aiReading }: { aiReading: boolean }) {
-  const [step, setStepOnly] = useState<Step>("ad");
+  const [step, setStep] = useState<Step>("ad");
   const [view, setView] = useState<"report" | Page>("report");
   const [rooms, setRooms] = useState<Room[]>([]);
   // The saved room being viewed, edited or replaced. Null for a new room.
@@ -59,8 +58,6 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
   const lastId = useRef(0);
   const readRequest = useRef(0);
   const lastStep = useRef(step);
-  const drawnStep = useRef(step);
-  const sheet = useRef<HTMLElement>(null);
   const reportScroll = useRef<{ top: number; page: Page } | null>(null);
   const sharedText = useRef<string | null>(null);
   const comparing = rooms.length > 1;
@@ -68,9 +65,18 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     setRooms((current) => current.map((room) => (room.id === id ? { ...room, walk } : room))),
   );
 
-  function setStep(next: Step) {
-    setView("report");
-    setStepOnly(next);
+  function show({ step, key, page }: Place) {
+    readRequest.current++;
+    setReading(false);
+    setError("");
+    setActive(key);
+    setStep(step);
+    setView(page ?? "report");
+  }
+
+  function go(place: Place) {
+    history.pushState({ ...history.state, place }, "");
+    show(place);
   }
 
   useEffect(() => {
@@ -81,10 +87,29 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
   }, [step]);
 
   useEffect(() => {
-    const back = (event: PopStateEvent) => setView(event.state?.page ?? "report");
+    const back = (event: PopStateEvent) => {
+      const place: Place = event.state?.place ?? home(rooms);
+      const room = rooms.find((saved) => saved.key === place.key);
+      const newRoom = place.step === "ad" && !place.key && rooms.length < MAX_ROOMS;
+      if (room && place.step !== "report") setDraft(room);
+      else if (newRoom && draft.key) setDraft(EMPTY);
+      // The room may be gone by now.
+      show(room || newRoom ? place : home(rooms));
+    };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
-  }, []);
+  });
+
+  // Another tab changed the saved rooms.
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key !== ROOMS_KEY) return;
+      const next = openRooms(event.newValue);
+      if (step === "compare" ? next.length < 2 : step === "report" && !next.some((room) => room.key === active)) show(home(next));
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  });
 
   useEffect(() => {
     const from = reportScroll.current;
@@ -97,23 +122,9 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     return () => cancelAnimationFrame(frame);
   }, [view]);
 
-  useGSAP(
-    () => {
-      if (drawnStep.current === step) return;
-      drawnStep.current = step;
-      if (isStill()) return;
-      gsap.from(sheet.current, { opacity: 0, duration: 0.15, ease: "none", clearProps: "opacity" });
-    },
-    { dependencies: [step], revertOnUpdate: true },
-  );
-
-  useEffect(() => {
-    let saved: ReturnType<typeof loadRooms> = [];
-    try {
-      saved = loadRooms(localStorage.getItem(ROOMS_KEY));
-    } catch {}
-    const restored = saved.map(({ key, adText, quotes, details, walk, pin, ticks }): Room => {
-      if (walk) remember({ details, adText, pin }, walk);
+  function openRooms(saved: string | null): Room[] {
+    const opened = loadRooms(saved).map(({ key, adText, quotes, details, walk, ticks }): Room => {
+      if (walk) remember({ details, adText }, walk);
       return {
         ...EMPTY,
         key,
@@ -121,43 +132,47 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
         adText,
         quotes,
         details,
-        pin,
         ticks,
         id: ++lastId.current,
         walk: walk ? { state: "done", walk } : { state: "none" },
       };
     });
+    setRooms(opened);
+    opened.forEach((room) => {
+      if (room.walk.state !== "done") findWalk(room);
+    });
+    return opened;
+  }
+
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(ROOMS_KEY);
+    } catch {}
+    // localStorage only exists in the browser, so saved rooms load after hydration.
+    const restored = openRooms(saved);
     // React runs this twice in development, and the first run clears the address.
     sharedText.current ??= readShare(new URLSearchParams(location.search));
     const shared = sharedText.current;
-    const hash = ["#photos", "#agreement"].includes(location.hash) ? "" : location.hash;
-    if (shared) history.replaceState(history.state, "", location.pathname + hash);
-    else if (hash !== location.hash) history.replaceState(null, "", location.pathname + location.search);
-    const next: Step = shared ? "ad" : restored.length > 1 ? "compare" : restored.length ? "report" : "ad";
     // A shared ad on a full shortlist replaces the last room, as Replace would.
-    const keep = shared ? restored.length === MAX_ROOMS : restored.length === 1;
-    lastStep.current = next;
-    // localStorage only exists in the browser, so saved rooms load after hydration.
-    setRooms(restored);
-    setActive(keep ? restored[restored.length - 1].key : null);
+    const last = restored.length === MAX_ROOMS ? restored[MAX_ROOMS - 1].key : null;
+    const place: Place = shared ? { step: "ad", key: last } : home(restored);
+    lastStep.current = place.step;
+    history.replaceState({ ...history.state, place }, "", location.pathname);
     if (shared) setDraft({ ...EMPTY, text: shared });
-    setStep(next);
+    show(place);
     setLoaded(true);
-    restored.forEach((room) => {
-      if (room.walk.state !== "done") findWalk(room);
-    });
     // Saved rooms load once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!loaded) return;
-    const saved = rooms.map(({ key, adText, quotes, details, walk, pin, ticks }) => ({
+    const saved = rooms.map(({ key, adText, quotes, details, walk, ticks }) => ({
       key,
       adText,
       quotes,
       details,
-      pin,
       ticks,
       walk: walk.state === "done" ? walk.walk : null,
     }));
@@ -173,14 +188,14 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
 
   function changeAd(text: string, screenshot: Screenshot | null) {
     if (draft.screenshot !== screenshot) dropScreenshot(draft.screenshot, rooms);
-    setDraft({ ...EMPTY, key: draft.key, text, screenshot, pin: draft.pin });
+    setDraft({ ...EMPTY, key: draft.key, text, screenshot });
     setError("");
   }
 
   async function readAd() {
     if (reading) return;
     const { key, text, screenshot, details } = draft;
-    if (details) return setStep("details");
+    if (details) return openRead(details, draft);
     if (!text.trim() && !screenshot) return setError("Paste the ad or upload a screenshot first.");
 
     const id = ++readRequest.current;
@@ -191,15 +206,13 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
       const form = new FormData();
       if (screenshot) form.set("image", screenshot.file);
       else form.set("text", text);
-      const response = await fetch("/api/extract", { method: "POST", body: form });
+      const response = await fetch("/api/extract", { method: "POST", body: form, signal: AbortSignal.timeout(45_000) });
       const body = await response.json();
       if (id !== readRequest.current) return;
       if (response.ok) {
-        const read: Draft = { key, text, screenshot, adText: body.adText, quotes: body.quotes, details: body.details, pin: draft.pin, ticks: [] };
+        const read: Draft = { key, text, screenshot, adText: body.adText, quotes: body.quotes, details: body.details, ticks: [] };
         setDraft(read);
-        // With no rent and no area there is nothing to check yet, so ask for them.
-        if (body.details.rent === null && !body.details.area) setStep("details");
-        else checkRoom(body.details, read);
+        openRead(body.details, read);
       } else {
         problem = body.error.message;
       }
@@ -209,6 +222,12 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     if (id !== readRequest.current) return;
     setError(problem);
     setReading(false);
+  }
+
+  // With no rent and no area there is nothing to check yet, so ask for them.
+  function openRead(details: Details, read: Draft) {
+    if (details.rent === null && !details.area) go({ step: "details", key: active });
+    else checkRoom(details, read);
   }
 
   function checkRoom(details: Details, source = draft) {
@@ -222,8 +241,9 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
     if (index >= 0) dropScreenshot(rooms[index].screenshot, next);
     if (index >= 0 && rooms[index].key !== key) forget(rooms[index].key);
     setRooms(place);
-    setActive(key);
-    setStep(next.length > 1 ? "compare" : "report");
+    // Back from the result opens this room again, not a blank one.
+    history.replaceState({ ...history.state, place: { step, key } }, "");
+    go(home(next));
     findWalk(room);
   }
 
@@ -232,31 +252,24 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
   }
 
   function openAd(key: string | null) {
-    readRequest.current++;
-    setReading(false);
-    setError("");
-    setActive(key);
     setDraft(EMPTY);
-    setStep("ad");
+    go({ step: "ad", key });
   }
 
   function openDetails(key = active) {
     const room = rooms.find((saved) => saved.key === key);
     if (!room) return;
-    setActive(room.key);
     setDraft(room);
-    setStep("details");
+    go({ step: "details", key: room.key });
   }
 
   function openReport(key: string) {
-    setActive(key);
-    setStep("report");
+    go({ step: "report", key });
   }
 
   function openPage(page: Page) {
     reportScroll.current = { top: window.scrollY, page };
-    history.pushState({ page }, "", `#${page}`);
-    setView(page);
+    go({ step: "report", key: active, page });
     window.scrollTo(0, 0);
   }
 
@@ -276,10 +289,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
   // Leaves an unfinished room and keeps the finished ones.
   function cancel() {
     dropScreenshot(draft.screenshot, rooms);
-    openAd(null);
-    if (comparing) return setStep("compare");
-    setActive(rooms[0].key);
-    setStep("report");
+    go(home(rooms));
   }
 
   function reset() {
@@ -294,7 +304,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
   if (step === "compare" && comparing) {
     return (
       <div className="overflow-x-clip">
-        <main ref={sheet}>
+        <main>
           <CompareStep
             rooms={rooms}
             onReport={openReport}
@@ -315,19 +325,20 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
   const room = step === "report" ? rooms[index] : undefined;
   const checks = room && getRoomChecks(room);
   const { text, screenshot, adText, details } = draft;
-  const canCancel = !room && rooms.some((saved) => saved.key !== active);
+  const canCancel = room ? comparing && view === "report" : rooms.some((saved) => saved.key !== active);
+  const replacing = step === "ad" && index >= 0 && !draft.key;
 
   return (
     <div className="min-h-dvh overflow-x-clip">
       <div className="mx-auto w-full max-w-[680px] px-3 pt-3 pb-14 sm:px-6 sm:pt-8">
-        <main ref={sheet}>
+        <main>
           <div className="sheet">
             <header className="px-4 pt-5 sm:px-8 sm:pt-7">
               <p className="sign text-xl">Room Rental Checker</p>
             </header>
             {(place > 0 || comparing) && (
               <div className="mx-4 mt-4 flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-edge py-2 sm:mx-8">
-                <p className="sign text-xl">{roomName(place)}</p>
+                <p className="sign text-xl">{replacing ? `This replaces ${roomName(place)} and its photos` : roomName(place)}</p>
                 {canCancel && (
                   <button type="button" className="secondary press" onClick={cancel}>
                     {comparing ? "Back to comparison" : "Back to room A"}
@@ -351,9 +362,11 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
               <DetailsStep
                 details={details}
                 adText={adText}
+                saved={!!draft.key}
                 onBack={(changed) => {
+                  if (draft.key) return history.back();
                   setDraft({ ...draft, details: changed });
-                  setStep("ad");
+                  go({ step: "ad", key: active });
                 }}
                 onCheck={checkRoom}
               />
@@ -375,7 +388,6 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
                 adText={room.adText}
                 walk={room.walk}
                 warnings={checks.warnings}
-                mentions={checks.mentions}
                 rules={checks.rules}
                 roomKey={room.key}
                 ticks={room.ticks}
@@ -389,7 +401,7 @@ export function Checker({ aiReading }: { aiReading: boolean }) {
                 comparing={comparing}
                 hasWalk={room.walk.state === "done"}
                 onAgreement={() => openPage("agreement")}
-                onCompare={() => (comparing ? setStep("compare") : openAd(null))}
+                onCompare={() => (comparing ? go(home(rooms)) : openAd(null))}
                 onReset={reset}
               />
             )}

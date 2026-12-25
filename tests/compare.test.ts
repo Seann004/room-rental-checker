@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCheaper, getCheapest, getMonthly, getMoveIn, getYearCost, walkHours } from "@/lib/compare";
+import { getCheapest, getMonthly, getMoveIn, getYearCost, walkHours } from "@/lib/compare";
 import type { Details } from "@/lib/types";
 
 const room: Details = {
@@ -13,9 +13,6 @@ const room: Details = {
   tenancyMonths: 24,
   claimedWalkMin: null,
 };
-const cheaper = (a: Partial<Details>, b: Partial<Details>) =>
-  getCheaper(getYearCost({ ...room, ...a }), getYearCost({ ...room, ...b }));
-
 describe("getMonthly", () => {
   it("adds utilities unless they are included", () => {
     expect(getMonthly(room)).toEqual({ low: 650, high: 650 });
@@ -44,27 +41,6 @@ describe("getYearCost", () => {
 
   it("is unknown without rent", () => {
     expect(getYearCost({ ...room, rent: null })).toBeNull();
-  });
-});
-
-describe("getCheaper", () => {
-  it("names a room only when the ranges are apart", () => {
-    expect(cheaper({}, { utilities: "no" })).toBe("a");
-    expect(cheaper({ rent: 900 }, {})).toBe("b");
-    expect(cheaper({ utilities: "no" }, { rent: 1000, utilities: "no" })).toBe("a");
-  });
-
-  it("is too close when the ranges overlap or touch", () => {
-    expect(cheaper({ rent: 800 }, { utilities: "no" })).toBe("close");
-    expect(cheaper({ utilities: "no" }, { rent: 700, utilities: "unknown" })).toBe("close");
-    expect(cheaper({ rent: 700 }, { utilities: "unknown" })).toBe("close");
-    expect(cheaper({}, {})).toBe("close");
-    expect(getCheaper({ low: 1, high: 5 }, { low: 5, high: 9 })).toBe("close");
-  });
-
-  it("is unknown when a cost is missing", () => {
-    expect(cheaper({ rent: null }, {})).toBe("unknown");
-    expect(cheaper({}, { rent: null })).toBe("unknown");
   });
 });
 

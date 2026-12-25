@@ -35,13 +35,6 @@ export function getMoveIn(details: Details): MoveIn | null {
   return { total: moveIn, partial: moveInPartial, deposits };
 }
 
-export function getCheaper(a: Range | null, b: Range | null): "a" | "b" | "close" | "unknown" {
-  if (!a || !b) return "unknown";
-  if (a.high < b.low) return "a";
-  if (b.high < a.low) return "b";
-  return "close";
-}
-
 // Rooms that could still be the cheapest: each starts at or below the lowest top of any range.
 export function getCheapest(costs: (Range | null)[]): number[] | null {
   if (!costs.length || costs.some((cost) => cost === null)) return null;

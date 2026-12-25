@@ -65,4 +65,4 @@ Built with Next.js, React, TypeScript and Tailwind CSS.
 
 ## Licence
 
-MIT. GSAP, the font and the station data have their own licences, listed in [`THIRD_PARTY.md`](THIRD_PARTY.md).
+MIT. The font and the station data have their own licences, listed in [`THIRD_PARTY.md`](THIRD_PARTY.md).

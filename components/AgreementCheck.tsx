@@ -1,11 +1,9 @@
 import { useRef, useState } from "react";
 import type { Agreement, FlagLevel } from "@/lib/agreement";
+import { rm } from "./ReportStep";
 
 const MAX_FILE = 4 * 1024 * 1024;
 const TYPES = ["application/pdf", "image/png", "image/jpeg"];
-
-const rm = (value: number) =>
-  `RM\u00a0${value.toLocaleString("en-MY", { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`;
 
 const CARD: Record<FlagLevel, string> = {
   red: "border-red bg-redtint text-red",
@@ -26,7 +24,7 @@ function Fact({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="rounded-md bg-sand p-3">
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className={`sign text-2xl leading-7 tabular-nums ${value ? "" : "text-muted"}`}>{value ?? "?"}</dd>
+      <dd className={`sign text-[clamp(16px,6vw,1.5rem)] leading-7 tabular-nums ${value ? "" : "text-muted"}`}>{value ?? "?"}</dd>
     </div>
   );
 }
@@ -59,7 +57,7 @@ function Result({ agreement, rent }: { agreement: Agreement; rent?: number | nul
           {flags.map((flag) => (
             <li
               key={flag.title}
-              className={`border-t-4 p-4 ${CARD[flag.level]}`}
+              className={`border-t-4 p-4 break-words ${CARD[flag.level]}`}
             >
               <h3 className="font-bold">
                 <span className="sr-only">{flag.level}: </span>
@@ -72,7 +70,7 @@ function Result({ agreement, rent }: { agreement: Agreement; rent?: number | nul
               {flag.ask && (
                 <p className="mt-2 flex gap-2 font-semibold text-accent">
                   <span aria-hidden="true">→</span>
-                  <span>
+                  <span className="min-w-0">
                     <span className="sr-only">Ask for: </span>
                     {flag.ask}
                   </span>
@@ -82,7 +80,7 @@ function Result({ agreement, rent }: { agreement: Agreement; rent?: number | nul
           ))}
         </ul>
       )}
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 sm:grid-cols-3">
         <Fact label="Rent" value={facts.rent ? rm(facts.rent) : null} />
         <Fact label="Deposits" value={deposits.length ? rm(deposits.reduce((sum, value) => sum + value, 0)) : null} />
         <Fact label="Months" value={facts.tenancyMonths ? String(facts.tenancyMonths) : null} />

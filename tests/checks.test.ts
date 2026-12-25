@@ -4,7 +4,7 @@ import { parseAd } from "@/lib/parse";
 import { comparePrice } from "@/lib/price";
 import { getQuestions } from "@/lib/questions";
 import { nearestStations } from "@/lib/stations";
-import type { Details, Listing, Quote } from "@/lib/types";
+import type { Details, Quote } from "@/lib/types";
 import { checkQuotes, findWarnings } from "@/lib/warnings";
 import { ads } from "./ads";
 
@@ -20,66 +20,26 @@ const base: Details = {
   claimedWalkMin: null,
 };
 
-// Made up rents, used only to test the maths.
-const listings: Listing[] = [500, 900, 600, 800, 700].map((rent, index) => ({
-  area: "bangsar",
-  roomType: "single",
-  rent,
-  seenOn: `2026-01-0${index + 1}`,
-  source: "test",
-}));
-
 const warningIds = (text: string) => {
   const details = parseAd(text);
-  return findWarnings(text, details, comparePrice(details, [])).map((warning) => warning.id);
+  return findWarnings(text, details, comparePrice(details)).map((warning) => warning.id);
 };
 
 describe("comparePrice", () => {
-  it("uses listings only when there are five", () => {
-    expect(comparePrice(base, listings.slice(0, 4)).kind).toBe("guide");
-    expect(comparePrice(base, listings)).toEqual({
-      kind: "listings",
-      median: 700,
-      low: 500,
-      high: 900,
-      count: 5,
-      diff: -50,
-      updated: "2026-01-05",
-    });
-  });
-
-  it("averages the middle two rents for an even count", () => {
-    const six = [...listings, { ...listings[0], rent: 1000 }];
-    expect(comparePrice(base, six)).toMatchObject({ median: 750, count: 6 });
-  });
-
   it.each([
-    [699, "below"],
-    [700, "within"],
-    [1000, "within"],
-    [1001, "above"],
-  ])("places RM%i %s the guide", (rent, position) => {
-    expect(comparePrice({ ...base, rent }, [])).toMatchObject({ kind: "guide", position });
-  });
-
-  it.each([
-    [{ roomType: "medium" as const }, 700, 1400, "single to master rooms"],
-    [{ area: "Cheras" }, 550, 1000, "all of the Klang Valley"],
-    [{ area: "Somewhere else", roomType: "master" as const }, 700, 1400, "all of the Klang Valley"],
-    [{ area: "Kajang", roomType: "medium" as const }, 550, 1100, "single to master rooms"],
-    [{ area: "Cheras", roomType: "medium" as const }, 550, 1400, "single to master rooms, all of the Klang Valley"],
-  ])("widens the guide for %o", (change, low, high, basis) => {
-    expect(comparePrice({ ...base, ...change }, [])).toMatchObject({ kind: "guide", low, high, basis });
-  });
-
-  it("says nothing extra when the guide fits exactly", () => {
-    expect(comparePrice(base, [])).toMatchObject({ basis: "" });
+    [{}, 700],
+    [{ roomType: "medium" as const }, 700],
+    [{ area: "Cheras" }, 550],
+    [{ area: "Somewhere else", roomType: "master" as const }, 700],
+    [{ area: "Kajang", roomType: "medium" as const }, 550],
+  ])("gives the lowest usual rent for %o", (change, low) => {
+    expect(comparePrice({ ...base, ...change })).toEqual({ kind: "guide", low });
   });
 
   it.each([{ area: null }, { rent: null }, { roomType: "studio" as const }, { roomType: "unknown" as const }])(
     "has no result for %o",
     (change) => {
-      expect(comparePrice({ ...base, ...change }, [])).toEqual({ kind: "none" });
+      expect(comparePrice({ ...base, ...change })).toEqual({ kind: "none" });
     },
   );
 });
@@ -153,7 +113,7 @@ describe("findWarnings", () => {
   });
 
   it("shows the matched phrase and uses the 60% cutoff", () => {
-    const price = comparePrice({ ...base, rent: 419 }, []);
+    const price = comparePrice({ ...base, rent: 419 });
     expect(findWarnings("", { ...base, rent: 419 }, price)[0]).toMatchObject({ id: "low-rent", phrase: "RM 419" });
     expect(findWarnings("", { ...base, rent: 420 }, price)).toEqual([]);
     expect(findWarnings("Please pay first", base, { kind: "none" })[0].phrase).toBe("pay first");
@@ -351,5 +311,35 @@ describe("nearestStations", () => {
 
   it("returns nothing beyond 5 km", () => {
     expect(nearestStations({ lat: 2.7, lon: 101.3 })).toEqual([]);
+  });
+});
+
+describe("wording found by edge case tests", () => {
+  const ids = (text: string, quotes: { id: string; phrase: string }[] = []) =>
+    findWarnings(text, parseAd(text), { kind: "none" }, quotes).map(({ id }) => id);
+
+  it.each([
+    ["Viewing available before 8pm. Transfer RM300 now to reserve.", "pay-first"],
+    ["View photos first. Pay RM300 to reserve", "reserve"],
+    ["Boleh tengok bilik selepas bayar deposit", "pay-first"],
+    ["Viewing only after you transfer the booking fee", "pay-first"],
+    ["No pets no smoking pay deposit before viewing", "pay-first"],
+    ["Viewing fee RM50", "pay-first"],
+    ["I live in Dubai", "overseas"],
+    ["Tiada viewing", "no-viewing"],
+  ])("warns about %s", (text, id) => expect(ids(text)).toContain(id));
+
+  it.each([
+    "No viewing on Sundays",
+    "Tidak boleh tengok bilik waktu malam",
+    "退房时把钥匙交给保安",
+    "Pay to book parking",
+    "Beware of scammers asking for deposit before viewing",
+    "View the room first, then pay deposit to reserve",
+    "No need to pay deposit before viewing",
+  ])("does not warn about %s", (text) => expect(ids(text)).toEqual([]));
+
+  it("keeps a payment quote when the ad only mentions viewing hours", () => {
+    expect(ids("Viewing before 8pm. RM300 locks the room for you", [{ id: "reserve", phrase: "RM300 locks the room" }])).toEqual(["reserve"]);
   });
 });

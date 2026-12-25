@@ -51,38 +51,21 @@ export function Icon({ name, className = "size-7" }: { name: IconName; className
 const RADIUS = 20;
 const ROUND = 2 * Math.PI * RADIUS;
 
-export function Ring({
-  parts,
-  total,
-  label,
-}: {
-  parts: { value: number; color: string }[];
-  total: number;
-  label: string;
-}) {
-  const done = parts.reduce((sum, part) => sum + part.value, 0);
+export function Ring({ done, total, label }: { done: number; total: number; label: string }) {
   return (
     <div role="img" aria-label={label} className="relative size-16 shrink-0">
       <svg viewBox="0 0 48 48" className="size-full -rotate-90">
         <circle cx={24} cy={24} r={RADIUS} fill="none" stroke="#e6dccd" strokeWidth={6} />
-        {parts.map(({ value, color }, index) => {
-          const length = (value / total) * ROUND;
-          const start = parts.slice(0, index).reduce((sum, part) => sum + part.value, 0);
-          return (
-            <circle
-              key={color}
-              cx={24}
-              cy={24}
-              r={RADIUS}
-              fill="none"
-              stroke={color}
-              strokeWidth={6}
-              strokeDasharray={`${length} ${ROUND}`}
-              strokeDashoffset={(-start / total) * ROUND}
-              className="transition-all duration-500"
-            />
-          );
-        })}
+        <circle
+          cx={24}
+          cy={24}
+          r={RADIUS}
+          fill="none"
+          stroke="var(--color-accent)"
+          strokeWidth={6}
+          strokeDasharray={`${(done / total) * ROUND} ${ROUND}`}
+          className="transition-all duration-500"
+        />
       </svg>
       <span className="sign absolute inset-0 grid place-items-center text-xl tabular-nums">
         <span>

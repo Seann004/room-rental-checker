@@ -70,7 +70,7 @@ function Row({
       </tr>
       <tr aria-live={live ? "polite" : undefined}>
         {children.map((child, index) => (
-          <td key={index} className="px-4 pt-2 pb-6 align-top sm:px-8">
+          <td key={index} className="pt-2 pr-1 pb-6 pl-4 align-top sm:pl-8">
             {tagged && (
               <span aria-hidden="true" className="sign mb-1 block text-lg leading-5 text-muted">
                 {LETTERS[index]}
@@ -85,7 +85,7 @@ function Row({
 }
 
 const Big = ({ children }: { children: React.ReactNode }) => (
-  <p className="sign text-[26px] leading-7 text-balance tabular-nums sm:text-[34px] sm:leading-9">{children}</p>
+  <p className="sign text-[clamp(18px,7vw,26px)] leading-7 text-balance break-words tabular-nums lg:text-[34px] lg:leading-9">{children}</p>
 );
 
 function Cost({ room, cost }: { room: Room; cost: YearCost | null }) {
@@ -198,8 +198,8 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
             <Title>{many ? "Which room?" : "Room A or room B?"}</Title>
             {many && <p className="mt-2 text-muted sm:hidden">Swipe to see all {rooms.length} rooms →</p>}
           </div>
-          <div className={many ? "snap-x snap-mandatory overflow-x-auto overscroll-x-contain" : undefined}>
-            <table className="w-full table-fixed" style={many ? { minWidth: `${rooms.length * 10.5}rem` } : undefined}>
+          <div className="snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
+            <table className="w-full table-fixed" style={{ minWidth: many ? `${rooms.length * 10.5}rem` : "16rem" }}>
               <thead className="border-t border-edge">
                 <tr>
                   {rooms.map((room, index) => (
@@ -224,6 +224,11 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
                   ))}
                 </tr>
               </thead>
+              <Row title="Warning signs">
+                {rooms.map((room, index) => (
+                  <Big key={room.key}>{warnings[index] ? `Don't pay yet: ${warnings[index]}` : "None in the ad"}</Big>
+                ))}
+              </Row>
               <Row
                 title="12 month cost"
                 note={
@@ -251,11 +256,6 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
                   <WalkTime key={room.key} room={room} onRetry={() => onRetryWalk(room)} />
                 ))}
               </Row>
-              <Row title="Warning signs">
-                {rooms.map((room, index) => (
-                  <Big key={room.key}>{warnings[index] || "None in the ad"}</Big>
-                ))}
-              </Row>
               {ruled && (
                 <Row title="House rules">
                   {rooms.map((room, index) => (
@@ -268,9 +268,9 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
               <tbody className="border-t border-edge">
                 <tr>
                   {rooms.map((room, index) => (
-                    <td key={room.key} className="px-4 py-6 align-top sm:px-8">
+                    <td key={room.key} className="py-6 pr-1 pl-4 align-top sm:pl-8">
                       <button type="button" className="secondary press" onClick={() => onReport(room.key)}>
-                        Report {LETTERS[index]}
+                        See room {LETTERS[index]}
                       </button>
                       <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm">
                         <button type="button" className="link min-h-11" onClick={() => onEdit(room.key)}>
@@ -299,7 +299,7 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
               </a>
               , {bandSource.date}
             </p>
-            {hasWalk && <p>© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors</p>}
+            {hasWalk && <p className="break-words">© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors</p>}
           </details>
           <div className="flex flex-col gap-3 border-t border-edge p-4 sm:flex-row sm:px-8 sm:py-6">
             {rooms.length < MAX_ROOMS ? (
@@ -310,7 +310,7 @@ export function CompareStep({ rooms, onReport, onReplace, onRetryWalk, onEdit, o
               <p className="text-muted sm:self-center">{MAX_ROOMS} rooms is the most. Remove one to add another.</p>
             )}
             <button type="button" className="secondary press" onClick={onReset}>
-              Start again
+              Start over
             </button>
           </div>
         </div>

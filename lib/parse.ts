@@ -19,9 +19,9 @@ export function normalise(text: string): string {
 }
 
 const PHONES = [
-  /(?<!\d)\+\d[\d .()-]{7,14}\d/g,
-  /(?<!\d)\(?(?:6[ .-]?)?\(?01\d\)?[ .-]{0,2}\d{3,4}[ .-]?\d{4}(?!\d)/g,
-  /(?<!\d)\(?(?:6[ .-]?)?\(?0[3-9]\d?\)?[ .-]{0,2}\d{3,4}[ .-]?\d{4}(?!\d)/g,
+  /(?<!\d)\+\d[\d .()–—-]{7,14}\d/g,
+  /(?<!\d)\(?(?:6[ .–—-]?)?\(?01\d\)?[ .–—-]{0,2}\d{3,4}[ .–—-]?\d{3,4}(?!\d)/g,
+  /(?<!\d)\(?(?:6[ .–—-]?)?\(?0[3-9]\d?\)?[ .–—-]{0,2}\d{3,4}[ .–—-]?\d{3,4}(?!\d)/g,
 ];
 
 export function removePhones(text: string): string {
@@ -30,7 +30,7 @@ export function removePhones(text: string): string {
 
 // "1000令吉" and "马币1000" read the same as "RM1000".
 const toRm = (text: string) =>
-  text.replace(/马币 ?(?=\d)/g, "RM").replace(/(?<![\d.,]|rm ?)(\d{1,2},\d{3}|\d{2,5})(\.\d{1,2})? ?(?:令吉|马币|ringgit\b)/gi, "RM$1$2");
+  text.replace(/马币 ?(?=\d)/g, "RM").replace(/(rm ?\d) (?=\d{3}(?!\d))/gi, "$1").replace(/(?<![\d.,]|rm ?)(\d{1,2},\d{3}|\d{2,5})(\.\d{1,2})? ?(?:令吉|马币|ringgit\b)/gi, "RM$1$2");
 
 const NUM = "\\d+(?:\\.\\d+)?|half|setengah|one|two|three|satu|dua|tiga|半|一|二|两|三";
 const WORD_NUMBERS: Record<string, number> = {
@@ -79,7 +79,9 @@ function parseRent(input: string): number | null {
       const otherAt = lastIndex(OTHER_WORD, before);
       const billsIncluded =
         /(?:incl|termasuk|包)/i.test(before) && !/(?:excl|not incl|(?:tak|tidak|\bx) ?termasuk|不包)/i.test(before);
-      if (otherAt > rentAt && !billsIncluded) continue;
+      // "Deposit 2+1 RM850/month" still states the rent.
+      const monthly = PER_MONTH.test(after) && /^(?:depo|wifi|押金)/i.test(before.slice(otherAt));
+      if (otherAt > rentAt && !billsIncluded && !monthly) continue;
 
       const besideRent =
         rentAt >= 0 && /^\S+[\s:=-]*(?:is|only|from|dari|是|为)?[\s:=-]*$/i.test(before.slice(rentAt));
@@ -111,7 +113,7 @@ function months(value: string | undefined): Part {
 function parsePart(text: string, label: string): Part {
   const month = `(?:${NUM})\\s*${MONTH}`;
   // In "deposit 2 months advance 1 month" the 2 belongs to the deposit.
-  const taken = `(?<=(?:${DEPOSIT}|advance|pendahuluan|上期)[\\s:=-]*)${month}\\s*${label}[\\s:=-]*${month}`;
+  const taken = `(?<=(?<!${MONTH}\\s*(?:of |for )?(?:\\w+ )?)(?:${DEPOSIT}|advance|pendahuluan|上期)[\\s:=-]*)${month}\\s*${label}[\\s:=-]*${month}`;
   const inMonths =
     text.match(new RegExp(`(?<![\\d.+])(?!${taken})(${NUM})\\s*${MONTH}\\s*(?:of |for )?(?:rental |rent )?${label}`, "i")) ??
     text.match(new RegExp(`${label}[\\s:=-]*(?:is )?(${NUM})\\s*${MONTH}`, "i"));
@@ -181,7 +183,7 @@ function parseDeposits(text: string): Pick<Details, "security" | "advance" | "ut
   };
 }
 
-export const BILLS = "(?:utilit\\w*|water|electric\\w*|elektrik|letrik|air,? ?(?:dan |& ?)?api|api air|电费|水费|bills?\\b|\\bbil\\b|水电)";
+const BILLS = "(?:utilit\\w*|water|electric\\w*|elektrik|letrik|air,? ?(?:dan |& ?)?api|api air|电费|水费|bills?\\b|\\bbil\\b|水电)";
 
 function firstMatch(text: string, patterns: string[]): string | null {
   for (const pattern of patterns) {
@@ -194,8 +196,9 @@ function firstMatch(text: string, patterns: string[]): string | null {
 const POWER = "(?:electric\\w*|elektrik|letrik|air[- ]?con\\w*|电费|冷气)";
 
 // Ads often say "utilities included" when the room's own electricity is metered or only shared areas are covered.
-export function findRoomPower(text: string): { value: "no" | "unknown"; phrase: string } | null {
+function findRoomPower(text: string): { value: "no" | "unknown"; phrase: string } | null {
   const metered = firstMatch(text, [
+    `(?:except|kecuali|除了)[^\\n.;。]{0,15}${POWER}`,
     "(?<!\\bno )\\b(?:sub|separate|individual|own)[- ]?meter|meter (?:asing|sendiri)|独立电表",
     `${POWER}[^\\n.;。\\d]{0,25}(?:separate|by usage|per usage|pay per use|(?:per|by) meter|ikut (?:guna|penggunaan|meter)|按表)`,
     `${POWER}[^\\n;。\\d]{0,15}(?:rm ?)?\\d*\\.?\\d+ ?(?:sen)? ?(?:/|per|se) ?(?:unit|kwh|hour|jam)`,
@@ -207,7 +210,7 @@ export function findRoomPower(text: string): { value: "no" | "unknown"; phrase: 
 
 export function findUtilities(text: string): { value: Utilities; phrase: string } {
   const no = [
-    `(?:exclud\\w*|\\bexcl\\b\\.?|not includ\\w*|not incl\\b\\.?|(?:tak|tidak|\\bx) ?termasuk|不包括?|不含)[^\\n.;。\\d]{0,25}${BILLS}`,
+    `(?:exclud\\w*|\\bexcl\\b\\.?|not inclu[ds]\\w*|not incl\\b\\.?|(?:tak|tidak|\\bx) ?termasuk|不包括?|不含)[^\\n.;。\\d]{0,25}${BILLS}`,
     `${BILLS}[^,\\n.;。\\d]{0,20}(?:exclud|\\bexcl\\b|not incl|(?:tak|tidak|\\bx) ?termasuk|asing|不包|另计|另算|自付)`,
   ];
   const excluded = firstMatch(text, no);
@@ -216,7 +219,7 @@ export function findUtilities(text: string): { value: Utilities; phrase: string 
   if (power) return power;
 
   const yes = [
-    `(?<!not )(?<!(?:tak|tidak) )(?:\\binclud\\w*|\\bincl?\\b\\.?|termasuk|(?<!不)包括?|(?<!不)含)[^\\n.;。\\d]{0,30}${BILLS}`,
+    `(?<!not )(?<!(?:tak|tidak) )(?:\\binclu[ds]\\w*|\\bincl?\\b\\.?|termasuk|(?<!不)包括?|(?<!不)含)[^\\n.;。\\d]{0,30}${BILLS}`,
     `${BILLS}[^\\n.;。\\d]{0,30}(?<!not )(?<!(?:tak|tidak) )(?:\\binclud|\\bincl?\\b|termasuk|(?<!不)包)`,
     "\\ball[ -]in\\b(?! one)|全包",
   ];
