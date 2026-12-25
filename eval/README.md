@@ -48,7 +48,7 @@ node --env-file=.env.local --experimental-strip-types --no-warnings eval/run.ts 
 - `--delay` and `--max-calls` slow down or cap the calls
 - `--root <folder> --commit <hash> --out <file>.json` scores an older copy of the code
 
-Results go to `results.md` and `results.json`. Runs with `--split` or `--ads` go to `private/`. `baseline.json` holds the rules at commit 664f29a. Gemini replies are saved in `cache/`, so scoring again is free until the prompt, model or ads change.
+Results go to `results.md` and `results.json`. Runs with `--split` or `--ads` go to `private/`. `baseline.json` holds the rules at commit 63437f4. Gemini replies are saved in `cache/`, so scoring again is free until the prompt, model or ads change.
 
 ## Donated ads
 

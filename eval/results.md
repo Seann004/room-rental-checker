@@ -4,16 +4,16 @@ Made by `eval/run.ts`. Do not edit by hand.
 
 **All ads are invented, by an AI. These numbers do not show how well the app does on real ads.**
 
-Code: 664f29a plus uncommitted changes. Made: 2026-12-25T04:19:27.005Z. Ranges are 95% Wilson intervals.
+Code: da93c8d. Made: 2026-12-25T04:29:10.202Z. Ranges are 95% Wilson intervals.
 
-Gemini: gemini-3.5-flash-lite. 18 saved replies used, 43 calls sent this time, 1 failed. Median reply 1114 ms.
+Gemini: gemini-3.5-flash-lite. 60 saved replies used, 0 calls sent this time, 0 failed. Median reply 1114 ms.
 An ad with no Gemini answer is left out of the Gemini row. In the Both row it is read by the rules, as in the app.
 
 ## Dev ads
 
 | Reader | Scam ads flagged | Honest ads with a false warning | Stated details right | No Gemini answer |
 | --- | --- | --- | --- | --- |
-| Rules before (664f29a) | 3/8 (14% to 69%) | 0/12 (0% to 24%) | 80/103 (69% to 85%) | - |
+| Rules before (63437f4) | 3/8 (14% to 69%) | 0/12 (0% to 24%) | 80/103 (69% to 85%) | - |
 | Rules | 8/8 (68% to 100%) | 0/12 (0% to 24%) | 83/103 (72% to 87%) | - |
 | Gemini | 8/8 (68% to 100%) | 0/12 (0% to 24%) | 101/103 (93% to 99%) | 0 |
 | Both (the app) | 8/8 (68% to 100%) | 0/12 (0% to 24%) | 102/103 (95% to 100%) | 0 |
@@ -112,7 +112,7 @@ An ad with no Gemini answer is left out of the Gemini row. In the Both row it is
 
 | Reader | Scam ads flagged | Honest ads with a false warning | Stated details right | No Gemini answer |
 | --- | --- | --- | --- | --- |
-| Rules before (664f29a) | 5/16 (14% to 56%) | 1/24 (1% to 20%) | 139/204 (61% to 74%) | - |
+| Rules before (63437f4) | 5/16 (14% to 56%) | 1/24 (1% to 20%) | 139/204 (61% to 74%) | - |
 | Rules | 9/16 (33% to 77%) | 1/24 (1% to 20%) | 142/204 (63% to 76%) | - |
 | Gemini | 13/16 (57% to 93%) | 0/24 (0% to 14%) | 199/204 (94% to 99%) | 0 |
 | Both (the app) | 14/16 (64% to 97%) | 1/24 (1% to 20%) | 201/204 (96% to 99%) | 0 |
