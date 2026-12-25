@@ -2,7 +2,7 @@
 
 Made by `eval/run.ts`. Do not edit by hand.
 
-**All ads are invented, by an AI. These numbers do not show how well the app does on real ads.**
+All ads are synthetic. These numbers do not show how well the app does on real ads.
 
 Code: 07c2136. Made: 2026-12-25T04:34:12.746Z. Ranges are 95% Wilson intervals.
 

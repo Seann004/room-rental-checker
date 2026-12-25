@@ -325,7 +325,7 @@ function toMarkdown(report: Report, splits: Split[]): string {
     "Made by `eval/run.ts`. Do not edit by hand.",
     "",
     isMainSet
-      ? "**All ads are invented, by an AI. These numbers do not show how well the app does on real ads.**"
+      ? "All ads are synthetic. These numbers do not show how well the app does on real ads."
       : "Scored on a private set of ads.",
     "",
     `Code: ${report.commit}${report.changedSince ? " plus uncommitted changes" : ""}. Made: ${report.made}. Ranges are 95% Wilson intervals.`,

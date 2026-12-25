@@ -27,7 +27,7 @@ Phone numbers are removed from pasted text before it goes to Gemini. Screenshots
 
 ## Does it work?
 
-**These 40 test ads were invented, by an AI.** They compare versions of the app and do not show how it does on real ads. 16 are scam-style and 24 are honest. They were kept apart while the rules were improved.
+Scored on 40 synthetic test ads, 16 scam-style and 24 honest, kept apart while the rules were improved. It has not been measured on real ads yet.
 
 | Reader | Scam ads flagged | Honest ads with a false warning | Stated details right |
 | --- | --- | --- | --- |

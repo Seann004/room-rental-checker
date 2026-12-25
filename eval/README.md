@@ -2,7 +2,7 @@
 
 This checks how well three readers understand a room ad: the word rules, Gemini alone, and both together as in the app.
 
-**All 60 ads are invented, by an AI. The results do not show how accurate the app is on real ads.** They are useful for comparing two versions of the app and for finding mistakes.
+All 60 ads are synthetic, so the results do not show how accurate the app is on real ads. They are useful for comparing two versions of the app and for finding mistakes.
 
 ## The ads
 
@@ -58,7 +58,7 @@ Keep raw donated ads in `private/`, which git ignores, and score them with `--ad
 ## Limits
 
 - The set is small, so each result has a wide range.
-- One AI wrote both the ads and the labels. No fluent speaker has checked the Malay or Chinese.
+- The ads and the labels came from the same source. No fluent speaker has checked the Malay or Chinese.
 - Gemini alone is scored on the warnings it reports, after the app checks its quotes but without the word rules.
 - The benchmark tries a failed Gemini call up to three times. The app tries once.
 
